@@ -1,0 +1,9 @@
+services:
+  postgres:
+    image: postgres
+    environment:
+      POSTGRES_DB: bookstore
+      POSTGRES_USER: bookstoreApplication
+      POSTGRES_PASSWORD: bookstoreApplication
+    ports:
+      - '5432:5432'
