@@ -1,4 +1,4 @@
-package com.bookstore.models;
+package com.bookstore.models.entities;
 
 import com.bookstore.enums.Status;
 import jakarta.persistence.*;

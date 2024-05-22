@@ -1,6 +1,6 @@
 package com.bookstore.repositories;
 
-import com.bookstore.models.Book;
+import com.bookstore.models.entities.Book;
 import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
