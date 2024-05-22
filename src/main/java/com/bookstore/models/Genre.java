@@ -18,4 +18,7 @@ public class Genre {
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
     @Column(name = "genre_id")
     private Integer genreId;
+
+    @Column
+    private String name;
 }

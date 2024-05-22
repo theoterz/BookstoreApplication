@@ -41,6 +41,9 @@ public class Book {
     private Genre genre;
 
     @Column
+    private String isbn;
+
+    @Column
     private LocalDate publicationYear;
 
     @Column
