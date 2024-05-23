@@ -1,7 +1,7 @@
 package com.bookstore.controllers;
 
 import com.bookstore.models.dtos.BookDTO;
-import com.bookstore.models.entities.Book;
+import com.bookstore.models.dtos.BookViewDTO;
 import com.bookstore.services.interfaces.IBookService;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,18 +18,18 @@ public class BooksController {
     }
 
     @GetMapping
-    public List<BookDTO> getBooks() {
+    public List<BookViewDTO> getBooks() {
         return bookService.getAllBooks();
     }
 
     @GetMapping("/{id}")
-    public BookDTO getBookById(@PathVariable int id) {
+    public BookViewDTO getBookById(@PathVariable int id) {
         return bookService.getById(id);
     }
 
     @PostMapping
-    public Book createBook(@RequestBody Book book) {
-        return bookService.createBook(book);
+    public BookDTO createBook(@RequestBody BookDTO bookDTO) {
+        return bookService.createBook(bookDTO);
     }
 
     @DeleteMapping("/{id}")
@@ -39,7 +39,7 @@ public class BooksController {
     }
 
     @PutMapping
-    public Book updateBook(@RequestBody Book book) {
-        return bookService.updateBook(book);
+    public BookDTO updateBook(@RequestBody BookDTO bookDTO) {
+        return bookService.updateBook(bookDTO);
     }
 }

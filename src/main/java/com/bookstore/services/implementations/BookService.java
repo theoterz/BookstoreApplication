@@ -2,6 +2,7 @@ package com.bookstore.services.implementations;
 
 import com.bookstore.models.EntityMapper;
 import com.bookstore.models.dtos.BookDTO;
+import com.bookstore.models.dtos.BookViewDTO;
 import com.bookstore.models.entities.Book;
 import com.bookstore.repositories.BookRepository;
 import com.bookstore.services.interfaces.IBookService;
@@ -22,25 +23,42 @@ public class BookService implements IBookService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<BookDTO> getAllBooks() {
-        return bookRepository.findAll().stream().map(EntityMapper.INSTANCE::bookToBookDTO).toList();
+    public List<BookViewDTO> getAllBooks() {
+        return bookRepository.findAll().stream().map(EntityMapper.INSTANCE::bookToBookViewDTO).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
-    public BookDTO getById(Integer id) {
-        return EntityMapper.INSTANCE.bookToBookDTO(bookRepository.findById(id)
+    public BookViewDTO getById(Integer id) {
+        return EntityMapper.INSTANCE.bookToBookViewDTO(bookRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Book with " + id + " not found")));
     }
 
     @Override
-    public Book createBook(Book book) {
-        return bookRepository.save(book);
+    public BookDTO createBook(BookDTO bookDTO) {
+        Book book = EntityMapper.INSTANCE.bookDTOToBook(bookDTO);
+        return EntityMapper.INSTANCE.bookToBookDTO(bookRepository.save(book));
     }
 
     @Override
-    public Book updateBook(Book book) {
-        return bookRepository.save(book);
+    @Transactional
+    public BookDTO updateBook(BookDTO bookDTO) {
+
+        Book book = EntityMapper.INSTANCE.bookDTOToBook(bookDTO);
+        Book fetchedBook = bookRepository.findById(book.getBookId())
+                .orElseThrow(() -> new NoSuchElementException("Book with " + book.getBookId() + " not found"));
+
+        fetchedBook.setTitle(book.getTitle());
+        fetchedBook.setAuthor(book.getAuthor());
+        fetchedBook.setDescription(book.getDescription());
+        fetchedBook.setPrice(book.getPrice());
+        fetchedBook.setAvailability(book.isAvailability());
+        fetchedBook.setGenre(book.getGenre());
+        fetchedBook.setIsbn(book.getIsbn());
+        fetchedBook.setPublicationYear(book.getPublicationYear());
+        fetchedBook.setPublisher(book.getPublisher());
+
+        return EntityMapper.INSTANCE.bookToBookDTO(fetchedBook);
     }
 
     @Override
