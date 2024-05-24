@@ -1,17 +1,12 @@
 package com.bookstore.models.entities;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 @Entity
 @Table(name = "genres")
-@Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Builder
 public class Genre {
 
     @Id
@@ -21,4 +16,20 @@ public class Genre {
 
     @Column
     private String name;
+
+    public Integer getGenreId() {
+        return genreId;
+    }
+
+    public void setGenreId(Integer genreId) {
+        this.genreId = genreId;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
 }

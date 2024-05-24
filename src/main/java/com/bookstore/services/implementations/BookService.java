@@ -4,8 +4,10 @@ import com.bookstore.models.EntityMapper;
 import com.bookstore.models.dtos.BookDTO;
 import com.bookstore.models.dtos.BookViewDTO;
 import com.bookstore.models.entities.Book;
+import com.bookstore.models.entities.Genre;
 import com.bookstore.repositories.BookRepository;
 import com.bookstore.services.interfaces.IBookService;
+import com.bookstore.services.interfaces.IGenreService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,9 +18,11 @@ import java.util.NoSuchElementException;
 public class BookService implements IBookService {
 
     private final BookRepository bookRepository;
+    private final IGenreService genreService;
 
-    public BookService(BookRepository bookRepository) {
+    public BookService(BookRepository bookRepository, IGenreService genreService) {
         this.bookRepository = bookRepository;
+        this.genreService = genreService;
     }
 
     @Override
@@ -35,8 +39,13 @@ public class BookService implements IBookService {
     }
 
     @Override
+    @Transactional
     public BookDTO createBook(BookDTO bookDTO) {
+
+        Genre genre = genreService.getGenreByName(bookDTO.getGenreName());
+
         Book book = EntityMapper.INSTANCE.bookDTOToBook(bookDTO);
+        book.setGenre(genre);
         return EntityMapper.INSTANCE.bookToBookDTO(bookRepository.save(book));
     }
 
@@ -44,16 +53,20 @@ public class BookService implements IBookService {
     @Transactional
     public BookDTO updateBook(BookDTO bookDTO) {
 
+        Book fetchedBook = bookRepository.findById(bookDTO.getBookId())
+                .orElseThrow(() -> new NoSuchElementException("Book with id " + bookDTO.getBookId() + " not found"));
+
+        Genre genre = genreService.getGenreByName(bookDTO.getGenreName());
+
         Book book = EntityMapper.INSTANCE.bookDTOToBook(bookDTO);
-        Book fetchedBook = bookRepository.findById(book.getBookId())
-                .orElseThrow(() -> new NoSuchElementException("Book with " + book.getBookId() + " not found"));
+
 
         fetchedBook.setTitle(book.getTitle());
         fetchedBook.setAuthor(book.getAuthor());
         fetchedBook.setDescription(book.getDescription());
         fetchedBook.setPrice(book.getPrice());
         fetchedBook.setAvailability(book.isAvailability());
-        fetchedBook.setGenre(book.getGenre());
+        fetchedBook.setGenre(genre);
         fetchedBook.setIsbn(book.getIsbn());
         fetchedBook.setPublicationYear(book.getPublicationYear());
         fetchedBook.setPublisher(book.getPublisher());

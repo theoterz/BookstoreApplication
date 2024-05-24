@@ -1,6 +1,8 @@
 package com.bookstore.models.dtos;
 
-import com.bookstore.models.entities.Genre;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 
@@ -12,18 +14,22 @@ public class BookDTO {
 
     private Integer bookId;
 
+    @NotBlank
     private String title;
 
+    @NotBlank
     private String author;
 
     private String description;
 
+    @Positive
     private double price;
 
     private boolean availability;
 
-    private Genre genre;
+    private String genreName;
 
+    @Pattern(regexp = "\\d{13}")
     private String isbn;
 
     private LocalDate publicationYear;
@@ -78,12 +84,12 @@ public class BookDTO {
         this.availability = availability;
     }
 
-    public Genre getGenre() {
-        return genre;
+    public String getGenreName() {
+        return genreName;
     }
 
-    public void setGenre(Genre genre) {
-        this.genre = genre;
+    public void setGenreName(String genre) {
+        this.genreName = genre;
     }
 
     public String getIsbn() {
