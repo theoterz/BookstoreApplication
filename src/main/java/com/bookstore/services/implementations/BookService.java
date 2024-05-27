@@ -6,8 +6,8 @@ import com.bookstore.models.dtos.BookViewDTO;
 import com.bookstore.models.entities.Book;
 import com.bookstore.models.entities.Genre;
 import com.bookstore.repositories.BookRepository;
+import com.bookstore.repositories.GenreRepository;
 import com.bookstore.services.interfaces.IBookService;
-import com.bookstore.services.interfaces.IGenreService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,11 +18,11 @@ import java.util.NoSuchElementException;
 public class BookService implements IBookService {
 
     private final BookRepository bookRepository;
-    private final IGenreService genreService;
+    private final GenreRepository genreRepository;
 
-    public BookService(BookRepository bookRepository, IGenreService genreService) {
+    public BookService(BookRepository bookRepository, GenreRepository genreRepository) {
         this.bookRepository = bookRepository;
-        this.genreService = genreService;
+        this.genreRepository = genreRepository;
     }
 
     @Override
@@ -42,7 +42,7 @@ public class BookService implements IBookService {
     @Transactional
     public BookDTO createBook(BookDTO bookDTO) {
 
-        Genre genre = genreService.getGenreByName(bookDTO.getGenreName());
+        Genre genre = findGenreById(bookDTO.getGenreId());
 
         Book book = EntityMapper.INSTANCE.bookDTOToBook(bookDTO);
         book.setGenre(genre);
@@ -56,7 +56,7 @@ public class BookService implements IBookService {
         Book fetchedBook = bookRepository.findById(bookDTO.getBookId())
                 .orElseThrow(() -> new NoSuchElementException("Book with id " + bookDTO.getBookId() + " not found"));
 
-        Genre genre = genreService.getGenreByName(bookDTO.getGenreName());
+        Genre genre = findGenreById(bookDTO.getGenreId());
 
         Book book = EntityMapper.INSTANCE.bookDTOToBook(bookDTO);
 
@@ -78,5 +78,10 @@ public class BookService implements IBookService {
     @Transactional
     public void deleteBook(int id) {
         bookRepository.deleteById(id);
+    }
+
+    private Genre findGenreById(int genreId) {
+        return genreRepository.findById(genreId)
+                .orElseThrow(() -> new NoSuchElementException("Genre with id " + genreId + " not found"));
     }
 }

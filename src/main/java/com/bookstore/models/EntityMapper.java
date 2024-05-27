@@ -19,7 +19,7 @@ public interface EntityMapper{
 
     Book bookDTOToBook(BookDTO bookDTO);
 
-    @Mapping(source = "genre.name", target = "genreName")
+    @Mapping(source = "genre.genreId", target = "genreId")
     BookDTO bookToBookDTO(Book book);
 
 
