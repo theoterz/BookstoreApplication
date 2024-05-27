@@ -1,17 +1,14 @@
 package com.bookstore.models.entities;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 @Entity
-@Table(name = "cart_items")
+@Table(name = "cart_items",
+        uniqueConstraints = {@UniqueConstraint(columnNames = {"cart_id", "book_id"})})
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Builder
 public class CartItem {
 
     @Id

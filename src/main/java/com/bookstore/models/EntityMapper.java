@@ -1,10 +1,9 @@
 package com.bookstore.models;
 
-import com.bookstore.models.dtos.BookDTO;
-import com.bookstore.models.dtos.BookViewDTO;
-import com.bookstore.models.dtos.UserDTO;
-import com.bookstore.models.dtos.UserViewDTO;
+import com.bookstore.models.dtos.*;
 import com.bookstore.models.entities.Book;
+import com.bookstore.models.entities.Cart;
+import com.bookstore.models.entities.CartItem;
 import com.bookstore.models.entities.User;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -27,4 +26,22 @@ public interface EntityMapper{
     UserViewDTO userToUserViewDTO(User user);
     User userDTOToUser(UserDTO userDTO);
     UserDTO userToUserDTO(User user);
+
+    @Mapping(source = "user.userId", target = "userId")
+    CartViewDTO cartToCartViewDTO(Cart cart);
+
+    Cart cartDTOToCart(CartDTO cartDTO);
+
+    @Mapping(source = "user.userId", target = "userId")
+    CartDTO cartToCartDTO(Cart cart);
+
+    @Mapping(source = "cart.cartId", target = "cartId")
+    @Mapping(source = "book.title", target = "bookTitle")
+    CartItemViewDTO cartItemToCartItemViewDTO(CartItem cartItem);
+
+    CartItem cartItemDTOToCartItem(CartItemDTO cartItemDTO);
+
+    @Mapping(source = "cart.cartId", target = "cartId")
+    @Mapping(source = "book.bookId", target= "bookId")
+    CartItemDTO cartItemToCartItemDTO(CartItem cartItem);
 }
