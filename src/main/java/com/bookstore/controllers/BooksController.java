@@ -2,8 +2,10 @@ package com.bookstore.controllers;
 
 import com.bookstore.models.dtos.BookDTO;
 import com.bookstore.models.dtos.BookViewDTO;
+import com.bookstore.models.validation.OnCreate;
+import com.bookstore.models.validation.OnUpdate;
 import com.bookstore.services.interfaces.IBookService;
-import jakarta.validation.Valid;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -29,7 +31,7 @@ public class BooksController {
     }
 
     @PostMapping
-    public BookDTO createBook(@Valid @RequestBody BookDTO bookDTO) {
+    public BookDTO createBook(@Validated(OnCreate.class) @RequestBody BookDTO bookDTO) {
         return bookService.createBook(bookDTO);
     }
 
@@ -40,7 +42,7 @@ public class BooksController {
     }
 
     @PutMapping
-    public BookDTO updateBook(@Valid @RequestBody BookDTO bookDTO) {
+    public BookDTO updateBook(@Validated(OnUpdate.class) @RequestBody BookDTO bookDTO) {
         return bookService.updateBook(bookDTO);
     }
 }

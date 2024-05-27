@@ -1,8 +1,8 @@
 package com.bookstore.models.dtos;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Positive;
+import com.bookstore.models.validation.OnCreate;
+import com.bookstore.models.validation.OnUpdate;
+import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -14,25 +14,29 @@ import java.time.LocalDate;
 @NoArgsConstructor
 public class BookDTO {
 
+    @Null(groups = OnCreate.class)
+    @NotNull(groups = OnUpdate.class)
+    @Positive(groups = {OnCreate.class, OnUpdate.class})
     private Integer bookId;
 
-    @NotBlank
+    @NotBlank(groups = {OnCreate.class, OnUpdate.class})
     private String title;
 
-    @NotBlank
+    @NotBlank(groups = {OnCreate.class, OnUpdate.class})
     private String author;
 
     private String description;
 
-    @Positive
+    @Positive(groups = {OnCreate.class, OnUpdate.class})
     private double price;
 
     private boolean availability;
 
-    @Positive
+    @NotNull(groups = OnCreate.class)
+    @Positive(groups = {OnCreate.class, OnUpdate.class})
     private int genreId;
 
-    @Pattern(regexp = "\\d{13}")
+    @Pattern(regexp = "\\d{13}", groups = {OnCreate.class, OnUpdate.class})
     private String isbn;
 
     private LocalDate publicationYear;

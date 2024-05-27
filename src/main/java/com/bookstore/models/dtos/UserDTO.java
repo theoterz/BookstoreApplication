@@ -1,44 +1,26 @@
 package com.bookstore.models.dtos;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
+import com.bookstore.models.validation.OnCreate;
+import com.bookstore.models.validation.OnUpdate;
+import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
+import lombok.Data;
 import lombok.NoArgsConstructor;
 
+@Data
 @AllArgsConstructor
 @NoArgsConstructor
 public class UserDTO {
 
+    @Null(groups = OnCreate.class)
+    @NotNull(groups = OnUpdate.class)
+    @Positive(groups = {OnCreate.class, OnUpdate.class})
     private Integer userId;
 
-    @NotBlank
+    @NotBlank(groups = {OnCreate.class, OnUpdate.class})
     private String username;
 
-    @NotBlank
-    @Email
+    @NotBlank(groups = {OnCreate.class, OnUpdate.class})
+    @Email(groups = {OnCreate.class, OnUpdate.class})
     private String email;
-
-    public Integer getUserId() {
-        return userId;
-    }
-
-    public void setUserId(Integer userId) {
-        this.userId = userId;
-    }
-
-    public String getUsername() {
-        return username;
-    }
-
-    public void setUsername(String username) {
-        this.username = username;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
 }

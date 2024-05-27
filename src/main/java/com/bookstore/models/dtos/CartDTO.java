@@ -1,5 +1,9 @@
 package com.bookstore.models.dtos;
 
+import com.bookstore.models.validation.OnCreate;
+import com.bookstore.models.validation.OnUpdate;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Null;
 import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -10,9 +14,11 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class CartDTO {
 
-    @Positive
+    @Null(groups = OnCreate.class)
+    @NotNull(groups = OnUpdate.class)
+    @Positive(groups = {OnCreate.class, OnUpdate.class})
     private Integer cartId;
 
-    @Positive
+    @Positive(groups = {OnCreate.class, OnUpdate.class})
     private int userId;
 }

@@ -1,8 +1,10 @@
 package com.bookstore.controllers;
 
 import com.bookstore.models.dtos.CartItemDTO;
+import com.bookstore.models.validation.OnCreate;
+import com.bookstore.models.validation.OnUpdate;
 import com.bookstore.services.interfaces.ICartItemService;
-import jakarta.validation.Valid;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -16,12 +18,12 @@ public class CartItemsController {
     }
 
     @PostMapping
-    public CartItemDTO createCartItem(@Valid @RequestBody CartItemDTO cartItemDTO) {
+    public CartItemDTO createCartItem(@Validated(OnCreate.class) @RequestBody CartItemDTO cartItemDTO) {
         return cartItemService.createCartItem(cartItemDTO);
     }
 
     @PutMapping
-    public CartItemDTO updateCartItem(@Valid @RequestBody CartItemDTO cartItemDTO) {
+    public CartItemDTO updateCartItem(@Validated(OnUpdate.class) @RequestBody CartItemDTO cartItemDTO) {
         return cartItemService.updateCartItem(cartItemDTO);
     }
 

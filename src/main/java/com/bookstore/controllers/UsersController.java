@@ -2,8 +2,10 @@ package com.bookstore.controllers;
 
 import com.bookstore.models.dtos.UserDTO;
 import com.bookstore.models.dtos.UserViewDTO;
+import com.bookstore.models.validation.OnCreate;
+import com.bookstore.models.validation.OnUpdate;
 import com.bookstore.services.interfaces.IUserService;
-import jakarta.validation.Valid;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -29,12 +31,12 @@ public class UsersController {
     }
 
     @PostMapping
-    public UserDTO createUser(@Valid @RequestBody UserDTO userDTO) {
+    public UserDTO createUser(@Validated(OnCreate.class) @RequestBody UserDTO userDTO) {
         return userService.createUser(userDTO);
     }
 
     @PutMapping
-    public UserDTO updateUser(@Valid @RequestBody UserDTO userDTO) {
+    public UserDTO updateUser(@Validated(OnUpdate.class) @RequestBody UserDTO userDTO) {
         return userService.updateUser(userDTO);
     }
 
