@@ -14,11 +14,11 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class CartDTO {
 
-    @Null(groups = OnCreate.class)
-    @NotNull(groups = OnUpdate.class)
-    @Positive(groups = {OnCreate.class, OnUpdate.class})
+    @Null(groups = OnCreate.class, message = "Cart id shouldn't be provided when creating a cart.")
+    @NotNull(groups = OnUpdate.class, message = "A cart id is required when editing a cart.")
+    @Positive(groups = {OnCreate.class, OnUpdate.class}, message = "Cart id should always be a positive integer.")
     private Integer cartId;
 
-    @Positive(groups = {OnCreate.class, OnUpdate.class})
+    @Positive(groups = {OnCreate.class, OnUpdate.class}, message = "User id should always be a positive integer.")
     private int userId;
 }

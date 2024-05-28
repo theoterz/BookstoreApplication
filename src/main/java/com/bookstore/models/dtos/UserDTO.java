@@ -12,15 +12,15 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class UserDTO {
 
-    @Null(groups = OnCreate.class)
-    @NotNull(groups = OnUpdate.class)
-    @Positive(groups = {OnCreate.class, OnUpdate.class})
+    @Null(groups = OnCreate.class, message = "User id should not be provided when creating a user.")
+    @NotNull(groups = OnUpdate.class, message = "User id is required when editing a user.")
+    @Positive(groups = {OnCreate.class, OnUpdate.class}, message = "User id should always be a positive integer.")
     private Integer userId;
 
-    @NotBlank(groups = {OnCreate.class, OnUpdate.class})
+    @NotBlank(groups = {OnCreate.class, OnUpdate.class}, message = "A username is required.")
     private String username;
 
-    @NotBlank(groups = {OnCreate.class, OnUpdate.class})
-    @Email(groups = {OnCreate.class, OnUpdate.class})
+    @NotBlank(groups = {OnCreate.class, OnUpdate.class}, message = "An email is required.")
+    @Email(groups = {OnCreate.class, OnUpdate.class}, message = "The email format is not correct.")
     private String email;
 }

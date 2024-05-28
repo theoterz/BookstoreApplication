@@ -14,8 +14,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class CartItemDTO {
 
-    @NotNull(groups = OnCreate.class)
-    @Null(groups = OnUpdate.class)
+    @Null(groups = OnCreate.class)
+    @NotNull(groups = OnUpdate.class)
     @Positive(groups = {OnCreate.class, OnUpdate.class})
     private Integer cartItemId;
 
