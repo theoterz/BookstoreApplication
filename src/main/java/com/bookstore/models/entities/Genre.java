@@ -5,6 +5,7 @@ import lombok.*;
 
 @Entity
 @Table(name = "genres")
+@Data
 @AllArgsConstructor
 @NoArgsConstructor
 public class Genre {
@@ -16,20 +17,4 @@ public class Genre {
 
     @Column
     private String name;
-
-    public Integer getGenreId() {
-        return genreId;
-    }
-
-    public void setGenreId(Integer genreId) {
-        this.genreId = genreId;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
 }
