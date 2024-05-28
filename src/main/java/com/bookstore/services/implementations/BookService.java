@@ -1,10 +1,10 @@
 package com.bookstore.services.implementations;
 
-import com.bookstore.models.EntityMapper;
 import com.bookstore.models.dtos.BookDTO;
 import com.bookstore.models.dtos.BookViewDTO;
 import com.bookstore.models.entities.Book;
 import com.bookstore.models.entities.Genre;
+import com.bookstore.models.modelmappers.BookMapper;
 import com.bookstore.repositories.BookRepository;
 import com.bookstore.repositories.GenreRepository;
 import com.bookstore.services.interfaces.IBookService;
@@ -17,10 +17,12 @@ import java.util.NoSuchElementException;
 @Service
 public class BookService implements IBookService {
 
+    private final BookMapper bookMapper;
     private final BookRepository bookRepository;
     private final GenreRepository genreRepository;
 
-    public BookService(BookRepository bookRepository, GenreRepository genreRepository) {
+    public BookService(BookMapper bookMapper, BookRepository bookRepository, GenreRepository genreRepository) {
+        this.bookMapper = bookMapper;
         this.bookRepository = bookRepository;
         this.genreRepository = genreRepository;
     }
@@ -28,13 +30,13 @@ public class BookService implements IBookService {
     @Override
     @Transactional(readOnly = true)
     public List<BookViewDTO> getAllBooks() {
-        return bookRepository.findAll().stream().map(EntityMapper.INSTANCE::bookToBookViewDTO).toList();
+        return bookRepository.findAll().stream().map(bookMapper::bookToBookViewDTO).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public BookViewDTO getById(Integer id) {
-        return EntityMapper.INSTANCE.bookToBookViewDTO(bookRepository.findById(id)
+        return bookMapper.bookToBookViewDTO(bookRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Book with " + id + " not found")));
     }
 
@@ -44,9 +46,9 @@ public class BookService implements IBookService {
 
         Genre genre = findGenreById(bookDTO.getGenreId());
 
-        Book book = EntityMapper.INSTANCE.bookDTOToBook(bookDTO);
+        Book book = bookMapper.bookDTOToBook(bookDTO);
         book.setGenre(genre);
-        return EntityMapper.INSTANCE.bookToBookDTO(bookRepository.save(book));
+        return bookMapper.bookToBookDTO(bookRepository.save(book));
     }
 
     @Override
@@ -58,7 +60,7 @@ public class BookService implements IBookService {
 
         Genre genre = findGenreById(bookDTO.getGenreId());
 
-        Book book = EntityMapper.INSTANCE.bookDTOToBook(bookDTO);
+        Book book = bookMapper.bookDTOToBook(bookDTO);
 
 
         fetchedBook.setTitle(book.getTitle());
@@ -71,7 +73,7 @@ public class BookService implements IBookService {
         fetchedBook.setPublicationYear(book.getPublicationYear());
         fetchedBook.setPublisher(book.getPublisher());
 
-        return EntityMapper.INSTANCE.bookToBookDTO(fetchedBook);
+        return bookMapper.bookToBookDTO(fetchedBook);
     }
 
     @Override

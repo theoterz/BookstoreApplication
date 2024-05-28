@@ -1,11 +1,11 @@
 package com.bookstore.services.implementations;
 
 
-import com.bookstore.models.EntityMapper;
 import com.bookstore.models.dtos.CartItemDTO;
 import com.bookstore.models.entities.Book;
 import com.bookstore.models.entities.Cart;
 import com.bookstore.models.entities.CartItem;
+import com.bookstore.models.modelmappers.CartItemMapper;
 import com.bookstore.repositories.BookRepository;
 import com.bookstore.repositories.CartItemRepository;
 import com.bookstore.repositories.CartRepository;
@@ -18,21 +18,23 @@ import java.util.NoSuchElementException;
 @Service
 public class CartItemService implements ICartItemService {
 
-    private final CartItemRepository cartItemRepository;
+    private final CartItemMapper cartItemMapper;
     private final BookRepository bookRepository;
     private final CartRepository cartRepository;
+    private final CartItemRepository cartItemRepository;
 
-    public CartItemService(CartItemRepository cartItemRepository, BookRepository bookRepository, CartRepository cartRepository) {
-        this.cartItemRepository = cartItemRepository;
+    public CartItemService(CartItemMapper cartItemMapper, CartItemRepository cartItemRepository, BookRepository bookRepository, CartRepository cartRepository) {
+        this.cartItemMapper = cartItemMapper;
         this.bookRepository = bookRepository;
         this.cartRepository = cartRepository;
+        this.cartItemRepository = cartItemRepository;
     }
 
     @Override
     @Transactional
     public CartItemDTO createCartItem(CartItemDTO cartItemDTO) {
 
-        CartItem cartItem = EntityMapper.INSTANCE.cartItemDTOToCartItem(cartItemDTO);
+        CartItem cartItem = cartItemMapper.cartItemDTOToCartItem(cartItemDTO);
 
         cartItem.setCart(findCart(cartItemDTO.getCartId()));
 
@@ -40,7 +42,7 @@ public class CartItemService implements ICartItemService {
 
         cartItem.setTotalPrice(cartItem.getQuantity() * cartItem.getBook().getPrice());
 
-        return EntityMapper.INSTANCE.cartItemToCartItemDTO(cartItemRepository.save(cartItem));
+        return cartItemMapper.cartItemToCartItemDTO(cartItemRepository.save(cartItem));
     }
 
     @Override
@@ -56,7 +58,7 @@ public class CartItemService implements ICartItemService {
 
         cartItem.setTotalPrice(cartItem.getQuantity() * cartItem.getBook().getPrice());
 
-        return EntityMapper.INSTANCE.cartItemToCartItemDTO(cartItem);
+        return cartItemMapper.cartItemToCartItemDTO(cartItem);
     }
 
     @Override
