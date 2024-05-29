@@ -2,12 +2,15 @@ package com.bookstore.models.entities;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 @Entity
 @Table(name = "order_items")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@Builder
 public class OrderItem {
 
     @Id
@@ -16,6 +19,7 @@ public class OrderItem {
     private Integer orderItemId;
 
     @ManyToOne
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn(name = "order_id")
     private Order order;
 
