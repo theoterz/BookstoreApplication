@@ -27,7 +27,7 @@ public class BooksController {
 
     @GetMapping("/{id}")
     public BookViewDTO getBookById(@PathVariable int id) {
-        return bookService.getById(id);
+        return bookService.getBookDTOById(id);
     }
 
     @PostMapping

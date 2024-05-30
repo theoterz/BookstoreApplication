@@ -27,7 +27,7 @@ public class UsersController {
 
     @GetMapping("/{id}")
     public UserViewDTO getUserById(@PathVariable int id) {
-        return userService.getUserById(id);
+        return userService.getUserDTOById(id);
     }
 
     @PostMapping

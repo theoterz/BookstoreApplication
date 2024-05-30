@@ -6,8 +6,8 @@ import com.bookstore.models.entities.Book;
 import com.bookstore.models.entities.Genre;
 import com.bookstore.models.modelmappers.BookMapper;
 import com.bookstore.repositories.BookRepository;
-import com.bookstore.repositories.GenreRepository;
 import com.bookstore.services.interfaces.IBookService;
+import com.bookstore.services.interfaces.IGenreService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,13 +18,13 @@ import java.util.NoSuchElementException;
 public class BookService implements IBookService {
 
     private final BookMapper bookMapper;
+    private final IGenreService genreService;
     private final BookRepository bookRepository;
-    private final GenreRepository genreRepository;
 
-    public BookService(BookMapper bookMapper, BookRepository bookRepository, GenreRepository genreRepository) {
+    public BookService(BookMapper bookMapper, BookRepository bookRepository, GenreService genreService) {
         this.bookMapper = bookMapper;
+        this.genreService = genreService;
         this.bookRepository = bookRepository;
-        this.genreRepository = genreRepository;
     }
 
     @Override
@@ -34,8 +34,15 @@ public class BookService implements IBookService {
     }
 
     @Override
+    @Transactional
+    public Book getBookById(Integer id) {
+        return bookRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Book with " + id + " not found"));
+    }
+
+    @Override
     @Transactional(readOnly = true)
-    public BookViewDTO getById(Integer id) {
+    public BookViewDTO getBookDTOById(Integer id) {
         return bookMapper.bookToBookViewDTO(bookRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Book with " + id + " not found")));
     }
@@ -44,7 +51,7 @@ public class BookService implements IBookService {
     @Transactional
     public BookDTO createBook(BookDTO bookDTO) {
 
-        Genre genre = findGenreById(bookDTO.getGenreId());
+        Genre genre = genreService.getGenreById(bookDTO.getGenreId());
 
         Book book = bookMapper.bookDTOToBook(bookDTO);
         book.setGenre(genre);
@@ -58,7 +65,7 @@ public class BookService implements IBookService {
         Book fetchedBook = bookRepository.findById(bookDTO.getBookId())
                 .orElseThrow(() -> new NoSuchElementException("Book with id " + bookDTO.getBookId() + " not found"));
 
-        Genre genre = findGenreById(bookDTO.getGenreId());
+        Genre genre = genreService.getGenreById(bookDTO.getGenreId());
 
         Book book = bookMapper.bookDTOToBook(bookDTO);
 
@@ -80,10 +87,5 @@ public class BookService implements IBookService {
     @Transactional
     public void deleteBook(int id) {
         bookRepository.deleteById(id);
-    }
-
-    private Genre findGenreById(int genreId) {
-        return genreRepository.findById(genreId)
-                .orElseThrow(() -> new NoSuchElementException("Genre with id " + genreId + " not found"));
     }
 }

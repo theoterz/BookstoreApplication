@@ -31,9 +31,16 @@ public class UserService implements IUserService {
 
     @Override
     @Transactional(readOnly = true)
-    public UserViewDTO getUserById(Integer id) {
+    public UserViewDTO getUserDTOById(Integer id) {
         return userMapper.userToUserViewDTO(userRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("User with id " + id + " not found")));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public User getUserById(Integer id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("User with id " + id + " not found"));
     }
 
     @Override

@@ -23,4 +23,11 @@ public class GenreService implements IGenreService {
         return genreRepository.findByName(genreName)
                 .orElseThrow(() -> new NoSuchElementException("Genre with name " + genreName + " not found"));
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Genre getGenreById(int genreId) {
+        return genreRepository.findById(genreId)
+                .orElseThrow(() -> new NoSuchElementException("Genre not found"));
+    }
 }

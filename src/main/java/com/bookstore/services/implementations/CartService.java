@@ -1,16 +1,13 @@
 package com.bookstore.services.implementations;
 
 import com.bookstore.models.dtos.CartDTO;
-import com.bookstore.models.dtos.CartItemViewDTO;
 import com.bookstore.models.dtos.CartViewDTO;
 import com.bookstore.models.entities.Cart;
 import com.bookstore.models.entities.User;
-import com.bookstore.models.modelmappers.CartItemMapper;
 import com.bookstore.models.modelmappers.CartMapper;
-import com.bookstore.repositories.CartItemRepository;
 import com.bookstore.repositories.CartRepository;
-import com.bookstore.repositories.UserRepository;
 import com.bookstore.services.interfaces.ICartService;
+import com.bookstore.services.interfaces.IUserService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,67 +19,45 @@ import java.util.NoSuchElementException;
 public class CartService implements ICartService {
 
     private final CartMapper cartMapper;
+    private final IUserService userService;
     private final CartRepository cartRepository;
-    private final CartItemMapper cartItemMapper;
-    private final UserRepository userRepository;
-    private final CartItemRepository cartItemRepository;
 
-    public CartService(CartMapper cartMapper, CartRepository cartRepository, CartItemMapper cartItemMapper, CartItemRepository cartItemRepository, UserRepository userRepository) {
+    public CartService(CartMapper cartMapper, IUserService userService, CartRepository cartRepository) {
         this.cartMapper = cartMapper;
+        this.userService = userService;
         this.cartRepository = cartRepository;
-        this.cartItemMapper = cartItemMapper;
-        this.userRepository = userRepository;
-        this.cartItemRepository = cartItemRepository;
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<CartViewDTO> getAllCarts() {
-
-        List<CartViewDTO> carts = cartRepository.findAll().stream().map(cartMapper::cartToCartViewDTO).toList();
-        List<CartItemViewDTO> cartItems = cartItemRepository.
-                findAll().stream().map(cartItemMapper::cartItemToCartItemViewDTO).toList();
-
-        for(CartViewDTO cart: carts) {
-            mapCartItemsToCarts(cart, cartItems);
-        }
-
-        return carts;
+        return cartRepository.findAll().stream().map(cartMapper::cartToCartViewDTO).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<CartViewDTO> getCartsByUserId(Integer userId) {
+        return cartRepository.findByUserUserId(userId).stream().map(cartMapper::cartToCartViewDTO).toList();
+    }
 
-
-            List<CartViewDTO> carts = cartRepository.findByUserUserId(userId).stream().map(cartMapper::cartToCartViewDTO).toList();
-            List<CartItemViewDTO> cartItems = cartItemRepository
-                    .findByCartUserUserId(userId).stream().map(cartItemMapper::cartItemToCartItemViewDTO).toList();
-
-            for(CartViewDTO cart: carts) {
-                mapCartItemsToCarts(cart, cartItems);
-        }
-        return carts;
+    @Override
+    public Cart getCartById(Integer cartId) {
+        return cartRepository.findById(cartId)
+                .orElseThrow(() -> new NoSuchElementException("Cart with id " + " not found"));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public CartViewDTO getCartById(Integer cartId) {
-        CartViewDTO cart =  cartMapper.cartToCartViewDTO(cartRepository.findById(cartId)
+    public CartViewDTO getCartDTOById(Integer cartId) {
+        return cartMapper.cartToCartViewDTO(cartRepository.findById(cartId)
                 .orElseThrow(() -> new NoSuchElementException("Cart with id " + " not found")));
-
-        cart.setCartItems(cartItemRepository.findByCartCartId(cartId)
-                .stream().map(cartItemMapper::cartItemToCartItemViewDTO).toList());
-
-        return cart;
     }
 
     @Override
     @Transactional
     public CartDTO createCart(CartDTO cartDTO) {
 
-        User user =  userRepository.findById(cartDTO.getUserId())
-                .orElseThrow(() -> new NoSuchElementException("User with id" + cartDTO.getUserId() + " not found"));
+        User user =  userService.getUserById(cartDTO.getUserId());
 
         Cart cart = cartMapper.cartDTOToCart(cartDTO);
 
@@ -99,11 +74,7 @@ public class CartService implements ICartService {
         Cart cart = cartRepository.findById(cartDTO.getCartId())
                 .orElseThrow(() -> new NoSuchElementException("Cart with id" + cartDTO.getCartId() +" not found"));
 
-        User user =  userRepository.findById(cartDTO.getUserId())
-                .orElseThrow(() -> new NoSuchElementException("User with id" + cartDTO.getUserId() + " not found"));
-
-
-        cart.setUser(user);
+        cart.setUser(userService.getUserById(cartDTO.getUserId()));
 
         return cartMapper.cartToCartDTO(cart);
     }
@@ -112,14 +83,5 @@ public class CartService implements ICartService {
     @Transactional
     public void deleteCart(Integer cartId) {
         cartRepository.deleteById(cartId);
-    }
-
-    private void mapCartItemsToCarts(CartViewDTO cartViewDTO, List<CartItemViewDTO> cartItems) {
-        cartViewDTO.setCartItems(
-               cartItems
-                       .stream()
-                       .filter(cartItem -> cartItem.getCartId().equals(cartViewDTO.getCartId()))
-                       .toList()
-        );
     }
 }

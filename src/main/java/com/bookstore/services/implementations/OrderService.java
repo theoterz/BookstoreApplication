@@ -6,16 +6,16 @@ import com.bookstore.models.dtos.OrderItemViewDTO;
 import com.bookstore.models.dtos.OrderViewDTO;
 import com.bookstore.models.entities.CartItem;
 import com.bookstore.models.entities.Order;
-import com.bookstore.models.modelmappers.OrderItemMapper;
 import com.bookstore.models.modelmappers.OrderMapper;
 import com.bookstore.repositories.*;
+import com.bookstore.services.interfaces.ICartItemService;
+import com.bookstore.services.interfaces.ICartService;
 import com.bookstore.services.interfaces.IOrderItemService;
 import com.bookstore.services.interfaces.IOrderService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.util.Collections;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -23,21 +23,17 @@ import java.util.NoSuchElementException;
 public class OrderService implements IOrderService {
 
     private final OrderMapper orderMapper;
-    private final CartRepository cartRepository;
+    private final ICartService cartService;
     private final OrderRepository orderRepository;
-    private final OrderItemMapper orderItemMapper;
+    private final ICartItemService cartItemService;
     private final IOrderItemService orderItemService;
-    private final CartItemRepository cartItemRepository;
-    private final OrderItemRepository orderItemRepository;
 
-    public OrderService(OrderMapper orderMapper, CartRepository cartRepository, OrderRepository orderRepository, OrderItemMapper orderItemMapper, IOrderItemService orderItemService, CartItemRepository cartItemRepository, OrderItemRepository orderItemRepository) {
+    public OrderService(OrderMapper orderMapper, ICartService cartService, ICartItemService cartItemService, OrderRepository orderRepository, IOrderItemService orderItemService) {
         this.orderMapper = orderMapper;
-        this.cartRepository = cartRepository;
+        this.cartService = cartService;
+        this.cartItemService = cartItemService;
         this.orderRepository = orderRepository;
-        this.orderItemMapper = orderItemMapper;
         this.orderItemService = orderItemService;
-        this.cartItemRepository = cartItemRepository;
-        this.orderItemRepository = orderItemRepository;
     }
 
 
@@ -52,10 +48,7 @@ public class OrderService implements IOrderService {
                 .toList();
 
         //Get order items
-        List<OrderItemViewDTO> orderItems = orderItemRepository.findAll()
-                .stream()
-                .map(orderItemMapper::orderItemToOrderItemViewDTO)
-                .toList();
+        List<OrderItemViewDTO> orderItems = orderItemService.getAllOrderItems();
 
         //Map order items to orders
         for(OrderViewDTO order: orders) {
@@ -70,10 +63,7 @@ public class OrderService implements IOrderService {
         OrderViewDTO order = orderMapper.orderToOrderViewDTO(orderRepository.findById(orderId)
                 .orElseThrow(() -> new NoSuchElementException("No order found")));
 
-        order.setOrderItems(orderItemRepository.findByOrderOrderId(orderId)
-                .stream()
-                .map(orderItemMapper::orderItemToOrderItemViewDTO)
-                .toList());
+        order.setOrderItems(orderItemService.getOrderItemDTOsByOrderId(orderId));
 
         return order;
     }
@@ -83,13 +73,12 @@ public class OrderService implements IOrderService {
     public OrderDTO createOrder(OrderDTO orderDTO) {
 
         //Fetch the cart items that belong to the cart with the current cart id
-        List<CartItem> cartItems = cartItemRepository.findByCartCartId(orderDTO.getCartId());
+        List<CartItem> cartItems = cartItemService.getCartItemsByCartId(orderDTO.getCartId());
 
         //Create and save the new order
         Order createdOrder = orderMapper.orderDTOToOrder(orderDTO);
 
-        createdOrder.setUser(cartRepository.findById(orderDTO.getCartId())
-                .orElseThrow(() -> new NoSuchElementException("No cart found")).getUser());
+        createdOrder.setUser(cartService.getCartById(orderDTO.getCartId()).getUser());
         createdOrder.setOrderDate(LocalDate.now());
         createdOrder.setStatus(Status.PROCESSING);
 

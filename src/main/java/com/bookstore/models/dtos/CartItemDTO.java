@@ -25,8 +25,8 @@ public class CartItemDTO {
 
     @NotNull(groups = OnCreate.class)
     @Null(groups = OnUpdate.class)
-    @Positive(groups = {OnCreate.class, OnUpdate.class})
-    private int bookId;
+    @Positive(groups = OnCreate.class)
+    private Integer bookId;
 
     @NotNull(groups = OnCreate.class)
     @Positive(groups = {OnCreate.class, OnUpdate.class})

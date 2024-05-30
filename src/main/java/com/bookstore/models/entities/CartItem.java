@@ -2,6 +2,8 @@ package com.bookstore.models.entities;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 @Entity
 @Table(name = "cart_items",
@@ -17,6 +19,7 @@ public class CartItem {
     private Integer cartItemId;
 
     @ManyToOne
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn(name = "cart_id")
     private Cart cart;
 

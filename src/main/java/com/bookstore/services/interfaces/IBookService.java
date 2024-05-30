@@ -8,7 +8,8 @@ import java.util.List;
 
 public interface IBookService {
     List<BookViewDTO> getAllBooks();
-    BookViewDTO getById(Integer id);
+    Book getBookById(Integer id);
+    BookViewDTO getBookDTOById(Integer id);
     BookDTO createBook(BookDTO book);
     BookDTO updateBook(BookDTO book);
     void deleteBook(int id);

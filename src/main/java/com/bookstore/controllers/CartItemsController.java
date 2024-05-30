@@ -8,7 +8,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/cartItems")
+@RequestMapping("/cart-items")
 public class CartItemsController {
 
     private final ICartItemService cartItemService;
@@ -27,8 +27,8 @@ public class CartItemsController {
         return cartItemService.updateCartItem(cartItemDTO);
     }
 
-    @DeleteMapping("/{cartItemId}")
-    public void deleteCartItem(@PathVariable int cartItemId) {
-        cartItemService.deleteCartItem(cartItemId);
+    @DeleteMapping("/{id}")
+    public void deleteCartItem(@PathVariable int id) {
+        cartItemService.deleteCartItem(id);
     }
 }
