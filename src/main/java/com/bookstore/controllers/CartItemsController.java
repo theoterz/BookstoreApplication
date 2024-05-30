@@ -1,6 +1,6 @@
 package com.bookstore.controllers;
 
-import com.bookstore.models.dtos.CartItemDTO;
+import com.bookstore.models.dtos.requestdtos.CartItemRequestDTO;
 import com.bookstore.models.validation.OnCreate;
 import com.bookstore.models.validation.OnUpdate;
 import com.bookstore.services.interfaces.ICartItemService;
@@ -18,12 +18,12 @@ public class CartItemsController {
     }
 
     @PostMapping
-    public CartItemDTO createCartItem(@Validated(OnCreate.class) @RequestBody CartItemDTO cartItemDTO) {
+    public CartItemRequestDTO createCartItem(@Validated(OnCreate.class) @RequestBody CartItemRequestDTO cartItemDTO) {
         return cartItemService.createCartItem(cartItemDTO);
     }
 
     @PutMapping
-    public CartItemDTO updateCartItem(@Validated(OnUpdate.class) @RequestBody CartItemDTO cartItemDTO) {
+    public CartItemRequestDTO updateCartItem(@Validated(OnUpdate.class) @RequestBody CartItemRequestDTO cartItemDTO) {
         return cartItemService.updateCartItem(cartItemDTO);
     }
 

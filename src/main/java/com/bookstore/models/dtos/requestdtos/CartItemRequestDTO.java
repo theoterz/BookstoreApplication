@@ -1,4 +1,4 @@
-package com.bookstore.models.dtos;
+package com.bookstore.models.dtos.requestdtos;
 
 import com.bookstore.models.validation.OnCreate;
 import com.bookstore.models.validation.OnUpdate;
@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class CartItemDTO {
+public class CartItemRequestDTO {
 
     @Null(groups = OnCreate.class)
     @NotNull(groups = OnUpdate.class)

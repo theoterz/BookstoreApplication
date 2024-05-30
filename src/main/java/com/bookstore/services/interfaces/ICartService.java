@@ -1,18 +1,18 @@
 package com.bookstore.services.interfaces;
 
-import com.bookstore.models.dtos.CartDTO;
-import com.bookstore.models.dtos.CartViewDTO;
+import com.bookstore.models.dtos.requestdtos.CartRequestDTO;
+import com.bookstore.models.dtos.responsedtos.CartResponseDTO;
 import com.bookstore.models.entities.Cart;
 
 import java.util.List;
 
 public interface ICartService {
 
-    List<CartViewDTO> getAllCarts();
-    List<CartViewDTO> getCartsByUserId(Integer userId);
+    List<CartResponseDTO> getAllCarts();
+    List<CartResponseDTO> getCartsByUserId(Integer userId);
     Cart getCartById(Integer cartId);
-    CartViewDTO getCartDTOById(Integer cartId);
-    CartDTO createCart(CartDTO cartDTO);
-    CartDTO updateCart(CartDTO cartDTO);
+    CartResponseDTO getCartDTOById(Integer cartId);
+    CartRequestDTO createCart(CartRequestDTO cartDTO);
+    CartRequestDTO updateCart(CartRequestDTO cartDTO);
     void deleteCart(Integer cartId);
 }

@@ -1,7 +1,7 @@
 package com.bookstore.controllers;
 
-import com.bookstore.models.dtos.OrderDTO;
-import com.bookstore.models.dtos.OrderViewDTO;
+import com.bookstore.models.dtos.requestdtos.OrderRequestDTO;
+import com.bookstore.models.dtos.responsedtos.OrderResponseDTO;
 import com.bookstore.services.interfaces.IOrderService;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,22 +18,22 @@ public class OrdersController {
     }
 
     @GetMapping
-    public List<OrderViewDTO> getAllOrders() {
+    public List<OrderResponseDTO> getAllOrders() {
         return orderService.getAllOrders();
     }
 
     @GetMapping("/{orderId}")
-    public OrderViewDTO getOrderById(@PathVariable int orderId) {
+    public OrderResponseDTO getOrderById(@PathVariable int orderId) {
         return orderService.getOrderById(orderId);
     }
 
     @PostMapping
-    public OrderDTO placeOrder(@RequestBody OrderDTO orderDTO) {
+    public OrderRequestDTO placeOrder(@RequestBody OrderRequestDTO orderDTO) {
         return orderService.createOrder(orderDTO);
     }
 
     @PutMapping
-    public OrderDTO updateOrder(@RequestBody OrderDTO orderDTO) {
+    public OrderRequestDTO updateOrder(@RequestBody OrderRequestDTO orderDTO) {
         return orderService.updateOrder(orderDTO);
     }
 

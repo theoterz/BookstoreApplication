@@ -1,4 +1,4 @@
-package com.bookstore.models.dtos;
+package com.bookstore.models.dtos.requestdtos;
 
 import com.bookstore.enums.Status;
 import com.bookstore.models.validation.OnCreate;
@@ -14,7 +14,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class OrderDTO {
+public class OrderRequestDTO {
 
     @Null(groups = OnCreate.class, message = "Order id shouldn't be provided when placing an order.")
     @NotNull(groups = OnUpdate.class, message = "Order id required when editing an order.")

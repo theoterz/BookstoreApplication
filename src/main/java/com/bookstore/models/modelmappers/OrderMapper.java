@@ -1,7 +1,7 @@
 package com.bookstore.models.modelmappers;
 
-import com.bookstore.models.dtos.OrderDTO;
-import com.bookstore.models.dtos.OrderViewDTO;
+import com.bookstore.models.dtos.requestdtos.OrderRequestDTO;
+import com.bookstore.models.dtos.responsedtos.OrderResponseDTO;
 import com.bookstore.models.entities.Order;
 import org.mapstruct.InjectionStrategy;
 import org.mapstruct.Mapper;
@@ -12,9 +12,9 @@ import org.mapstruct.MappingConstants;
 public interface OrderMapper {
 
     @Mapping(source = "user.userId", target = "userId")
-    OrderViewDTO orderToOrderViewDTO(Order order);
+    OrderResponseDTO orderToOrderResponseDTO(Order order);
 
-    Order orderDTOToOrder(OrderDTO orderDTO);
+    Order orderRequestDTOToOrder(OrderRequestDTO orderDTO);
 
-    OrderDTO orderToOrderDTO(Order order);
+    OrderRequestDTO orderToOrderRequestDTO(Order order);
 }

@@ -1,7 +1,7 @@
 package com.bookstore.services.implementations;
 
-import com.bookstore.models.dtos.UserDTO;
-import com.bookstore.models.dtos.UserViewDTO;
+import com.bookstore.models.dtos.requestdtos.UserRequestDTO;
+import com.bookstore.models.dtos.responsedtos.UserResponseDTO;
 import com.bookstore.models.entities.User;
 import com.bookstore.models.modelmappers.UserMapper;
 import com.bookstore.repositories.UserRepository;
@@ -25,14 +25,14 @@ public class UserService implements IUserService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<UserViewDTO> getAllUsers() {
-        return userRepository.findAll().stream().map(userMapper::userToUserViewDTO).toList();
+    public List<UserResponseDTO> getAllUsers() {
+        return userRepository.findAll().stream().map(userMapper::userToUserResponseDTO).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
-    public UserViewDTO getUserDTOById(Integer id) {
-        return userMapper.userToUserViewDTO(userRepository.findById(id)
+    public UserResponseDTO getUserDTOById(Integer id) {
+        return userMapper.userToUserResponseDTO(userRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("User with id " + id + " not found")));
     }
 
@@ -45,9 +45,9 @@ public class UserService implements IUserService {
 
     @Override
     @Transactional
-    public UserDTO createUser(UserDTO userDTO) {
-        User user = userMapper.userDTOToUser(userDTO);
-        return userMapper.userToUserDTO(userRepository.save(user));
+    public UserRequestDTO createUser(UserRequestDTO userDTO) {
+        User user = userMapper.userRequestDTOToUser(userDTO);
+        return userMapper.userToUserRequestDTO(userRepository.save(user));
     }
 
     @Override
@@ -58,9 +58,9 @@ public class UserService implements IUserService {
 
     @Override
     @Transactional
-    public UserDTO updateUser(UserDTO userDTO) {
+    public UserRequestDTO updateUser(UserRequestDTO userDTO) {
 
-        User user = userMapper.userDTOToUser(userDTO);
+        User user = userMapper.userRequestDTOToUser(userDTO);
 
         var fetchedUser = userRepository.findById(user.getUserId())
                 .orElseThrow(() -> new NoSuchElementException("User with id " + user.getUserId() + " not found"));
@@ -68,6 +68,6 @@ public class UserService implements IUserService {
         fetchedUser.setUsername(user.getUsername());
         fetchedUser.setEmail(user.getEmail());
 
-        return userMapper.userToUserDTO(fetchedUser);
+        return userMapper.userToUserRequestDTO(fetchedUser);
     }
 }

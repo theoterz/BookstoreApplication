@@ -1,6 +1,6 @@
 package com.bookstore.services.implementations;
 
-import com.bookstore.models.dtos.OrderItemViewDTO;
+import com.bookstore.models.dtos.responsedtos.OrderItemResponseDTO;
 import com.bookstore.models.entities.CartItem;
 import com.bookstore.models.entities.Order;
 import com.bookstore.models.entities.OrderItem;
@@ -26,19 +26,19 @@ public class OrderItemService implements IOrderItemService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<OrderItemViewDTO> getAllOrderItems() {
+    public List<OrderItemResponseDTO> getAllOrderItems() {
         return orderItemRepository.findAll()
                 .stream()
-                .map(orderItemMapper::orderItemToOrderItemViewDTO)
+                .map(orderItemMapper::orderItemToOrderItemResponseDTO)
                 .toList();
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<OrderItemViewDTO> getOrderItemDTOsByOrderId(int orderId) {
+    public List<OrderItemResponseDTO> getOrderItemDTOsByOrderId(int orderId) {
         return orderItemRepository.findByOrderOrderId(orderId)
                 .stream()
-                .map(orderItemMapper::orderItemToOrderItemViewDTO)
+                .map(orderItemMapper::orderItemToOrderItemResponseDTO)
                 .toList();
     }
 

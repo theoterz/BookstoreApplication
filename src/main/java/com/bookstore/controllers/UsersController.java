@@ -1,7 +1,7 @@
 package com.bookstore.controllers;
 
-import com.bookstore.models.dtos.UserDTO;
-import com.bookstore.models.dtos.UserViewDTO;
+import com.bookstore.models.dtos.requestdtos.UserRequestDTO;
+import com.bookstore.models.dtos.responsedtos.UserResponseDTO;
 import com.bookstore.models.validation.OnCreate;
 import com.bookstore.models.validation.OnUpdate;
 import com.bookstore.services.interfaces.IUserService;
@@ -21,22 +21,22 @@ public class UsersController {
     }
 
     @GetMapping()
-    public List<UserViewDTO> getUsers() {
+    public List<UserResponseDTO> getUsers() {
         return userService.getAllUsers();
     }
 
     @GetMapping("/{id}")
-    public UserViewDTO getUserById(@PathVariable int id) {
+    public UserResponseDTO getUserById(@PathVariable int id) {
         return userService.getUserDTOById(id);
     }
 
     @PostMapping
-    public UserDTO createUser(@Validated(OnCreate.class) @RequestBody UserDTO userDTO) {
+    public UserRequestDTO createUser(@Validated(OnCreate.class) @RequestBody UserRequestDTO userDTO) {
         return userService.createUser(userDTO);
     }
 
     @PutMapping
-    public UserDTO updateUser(@Validated(OnUpdate.class) @RequestBody UserDTO userDTO) {
+    public UserRequestDTO updateUser(@Validated(OnUpdate.class) @RequestBody UserRequestDTO userDTO) {
         return userService.updateUser(userDTO);
     }
 

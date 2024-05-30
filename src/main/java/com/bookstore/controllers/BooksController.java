@@ -1,7 +1,7 @@
 package com.bookstore.controllers;
 
-import com.bookstore.models.dtos.BookDTO;
-import com.bookstore.models.dtos.BookViewDTO;
+import com.bookstore.models.dtos.requestdtos.BookRequestDTO;
+import com.bookstore.models.dtos.responsedtos.BookResponseDTO;
 import com.bookstore.models.validation.OnCreate;
 import com.bookstore.models.validation.OnUpdate;
 import com.bookstore.services.interfaces.IBookService;
@@ -21,17 +21,17 @@ public class BooksController {
     }
 
     @GetMapping
-    public List<BookViewDTO> getBooks() {
+    public List<BookResponseDTO> getBooks() {
         return bookService.getAllBooks();
     }
 
     @GetMapping("/{id}")
-    public BookViewDTO getBookById(@PathVariable int id) {
+    public BookResponseDTO getBookById(@PathVariable int id) {
         return bookService.getBookDTOById(id);
     }
 
     @PostMapping
-    public BookDTO createBook(@Validated(OnCreate.class) @RequestBody BookDTO bookDTO) {
+    public BookRequestDTO createBook(@Validated(OnCreate.class) @RequestBody BookRequestDTO bookDTO) {
         return bookService.createBook(bookDTO);
     }
 
@@ -42,7 +42,7 @@ public class BooksController {
     }
 
     @PutMapping
-    public BookDTO updateBook(@Validated(OnUpdate.class) @RequestBody BookDTO bookDTO) {
+    public BookRequestDTO updateBook(@Validated(OnUpdate.class) @RequestBody BookRequestDTO bookDTO) {
         return bookService.updateBook(bookDTO);
     }
 }

@@ -1,7 +1,7 @@
 package com.bookstore.models.modelmappers;
 
-import com.bookstore.models.dtos.CartDTO;
-import com.bookstore.models.dtos.CartViewDTO;
+import com.bookstore.models.dtos.requestdtos.CartRequestDTO;
+import com.bookstore.models.dtos.responsedtos.CartResponseDTO;
 import com.bookstore.models.entities.Cart;
 import org.mapstruct.InjectionStrategy;
 import org.mapstruct.Mapper;
@@ -12,10 +12,10 @@ import org.mapstruct.MappingConstants;
 public interface CartMapper {
 
     @Mapping(source = "user.userId", target = "userId")
-    CartViewDTO cartToCartViewDTO(Cart cart);
+    CartResponseDTO cartToCartResponseDTO(Cart cart);
 
-    Cart cartDTOToCart(CartDTO cartDTO);
+    Cart cartRequestDTOToCart(CartRequestDTO cartDTO);
 
     @Mapping(source = "user.userId", target = "userId")
-    CartDTO cartToCartDTO(Cart cart);
+    CartRequestDTO cartToCartRequestDTO(Cart cart);
 }

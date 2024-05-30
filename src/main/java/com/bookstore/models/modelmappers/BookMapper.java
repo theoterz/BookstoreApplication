@@ -1,7 +1,7 @@
 package com.bookstore.models.modelmappers;
 
-import com.bookstore.models.dtos.BookDTO;
-import com.bookstore.models.dtos.BookViewDTO;
+import com.bookstore.models.dtos.requestdtos.BookRequestDTO;
+import com.bookstore.models.dtos.responsedtos.BookResponseDTO;
 import com.bookstore.models.entities.Book;
 import org.mapstruct.InjectionStrategy;
 import org.mapstruct.Mapper;
@@ -12,10 +12,10 @@ import org.mapstruct.MappingConstants;
 public interface BookMapper {
 
     @Mapping(source = "genre.name", target = "genreName")
-    BookViewDTO bookToBookViewDTO(Book book);
+    BookResponseDTO bookToBookResponseDTO(Book book);
 
-    Book bookDTOToBook(BookDTO bookDTO);
+    Book bookRequestDTOToBook(BookRequestDTO bookDTO);
 
     @Mapping(source = "genre.genreId", target = "genreId")
-    BookDTO bookToBookDTO(Book book);
+    BookRequestDTO bookToBookRequestDTO(Book book);
 }

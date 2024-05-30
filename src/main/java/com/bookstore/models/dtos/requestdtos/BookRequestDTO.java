@@ -1,4 +1,4 @@
-package com.bookstore.models.dtos;
+package com.bookstore.models.dtos.requestdtos;
 
 import com.bookstore.models.validation.OnCreate;
 import com.bookstore.models.validation.OnUpdate;
@@ -12,7 +12,7 @@ import java.time.LocalDate;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class BookDTO {
+public class BookRequestDTO {
 
     @Null(groups = OnCreate.class, message = "Book id shouldn't be provided when a book is created.")
     @NotNull(groups = OnUpdate.class, message = "A book id is required when editing a book.")

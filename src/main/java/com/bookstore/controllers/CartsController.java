@@ -1,8 +1,8 @@
 package com.bookstore.controllers;
 
-import com.bookstore.models.dtos.CartDTO;
-import com.bookstore.models.dtos.CartItemViewDTO;
-import com.bookstore.models.dtos.CartViewDTO;
+import com.bookstore.models.dtos.requestdtos.CartRequestDTO;
+import com.bookstore.models.dtos.responsedtos.CartItemResponseDTO;
+import com.bookstore.models.dtos.responsedtos.CartResponseDTO;
 import com.bookstore.models.validation.OnCreate;
 import com.bookstore.models.validation.OnUpdate;
 import com.bookstore.services.interfaces.ICartItemService;
@@ -25,12 +25,12 @@ public class CartsController {
     }
 
     @GetMapping
-    public List<CartViewDTO> getAllCarts() {
+    public List<CartResponseDTO> getAllCarts() {
 
-        List<CartViewDTO> carts = cartService.getAllCarts();
-        List<CartItemViewDTO> cartItems = cartItemService.getAllCartItemDTOs();
+        List<CartResponseDTO> carts = cartService.getAllCarts();
+        List<CartItemResponseDTO> cartItems = cartItemService.getAllCartItemDTOs();
 
-        for(CartViewDTO cart: carts) {
+        for(CartResponseDTO cart: carts) {
             cartItemService.mapCartItemsToCarts(cart, cartItems);
         }
 
@@ -38,12 +38,12 @@ public class CartsController {
     }
 
     @GetMapping("/user")
-    public List<CartViewDTO> getCartsByUserId(@RequestParam int userId) {
+    public List<CartResponseDTO> getCartsByUserId(@RequestParam int userId) {
 
-        List<CartViewDTO> carts = cartService.getCartsByUserId(userId);
-        List<CartItemViewDTO> cartItems = cartItemService.getCartItemDTOsByUserId(userId);
+        List<CartResponseDTO> carts = cartService.getCartsByUserId(userId);
+        List<CartItemResponseDTO> cartItems = cartItemService.getCartItemDTOsByUserId(userId);
 
-        for (CartViewDTO cart: carts) {
+        for (CartResponseDTO cart: carts) {
             cartItemService.mapCartItemsToCarts(cart, cartItems);
         }
 
@@ -51,21 +51,21 @@ public class CartsController {
     }
 
     @GetMapping("/{id}")
-    public CartViewDTO getCartById(@PathVariable int id) {
+    public CartResponseDTO getCartById(@PathVariable int id) {
 
-        CartViewDTO cart = cartService.getCartDTOById(id);
+        CartResponseDTO cart = cartService.getCartDTOById(id);
         cart.setCartItems(cartItemService.getCartItemDTOsByCartId(id));
 
         return  cart;
     }
 
     @PostMapping
-    public CartDTO createCart(@Validated(OnCreate.class) @RequestBody CartDTO cartDTO) {
+    public CartRequestDTO createCart(@Validated(OnCreate.class) @RequestBody CartRequestDTO cartDTO) {
         return  cartService.createCart(cartDTO);
     }
 
     @PutMapping
-    public CartDTO updateCart(@Validated(OnUpdate.class) @RequestBody CartDTO cartDTO) {
+    public CartRequestDTO updateCart(@Validated(OnUpdate.class) @RequestBody CartRequestDTO cartDTO) {
         return  cartService.updateCart(cartDTO);
     }
 

@@ -1,15 +1,15 @@
 package com.bookstore.services.interfaces;
 
-import com.bookstore.models.dtos.OrderDTO;
-import com.bookstore.models.dtos.OrderViewDTO;
+import com.bookstore.models.dtos.requestdtos.OrderRequestDTO;
+import com.bookstore.models.dtos.responsedtos.OrderResponseDTO;
 
 import java.util.List;
 
 public interface IOrderService {
 
-    List<OrderViewDTO> getAllOrders();
-    OrderViewDTO getOrderById(Integer orderId);
-    OrderDTO createOrder(OrderDTO orderDTO);
-    OrderDTO updateOrder(OrderDTO orderDTO);
+    List<OrderResponseDTO> getAllOrders();
+    OrderResponseDTO getOrderById(Integer orderId);
+    OrderRequestDTO createOrder(OrderRequestDTO orderDTO);
+    OrderRequestDTO updateOrder(OrderRequestDTO orderDTO);
     void deleteOrder(int orderId);
 }

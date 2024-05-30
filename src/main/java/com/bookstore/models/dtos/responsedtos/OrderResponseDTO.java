@@ -1,4 +1,4 @@
-package com.bookstore.models.dtos;
+package com.bookstore.models.dtos.responsedtos;
 
 import com.bookstore.enums.Status;
 import lombok.AllArgsConstructor;
@@ -11,7 +11,7 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class OrderViewDTO {
+public class OrderResponseDTO {
     private Integer orderId;
     private Integer userId;
     private LocalDate orderDate;
@@ -19,5 +19,5 @@ public class OrderViewDTO {
     private double totalPrice;
     private String billingAddress;
     private String shippingAddress;
-    private List<OrderItemViewDTO> orderItems;
+    private List<OrderItemResponseDTO> orderItems;
 }

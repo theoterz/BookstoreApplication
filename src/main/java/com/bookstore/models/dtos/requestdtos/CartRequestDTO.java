@@ -1,4 +1,4 @@
-package com.bookstore.models.dtos;
+package com.bookstore.models.dtos.requestdtos;
 
 import com.bookstore.models.validation.OnCreate;
 import com.bookstore.models.validation.OnUpdate;
@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class CartDTO {
+public class CartRequestDTO {
 
     @Null(groups = OnCreate.class, message = "Cart id shouldn't be provided when creating a cart.")
     @NotNull(groups = OnUpdate.class, message = "A cart id is required when editing a cart.")

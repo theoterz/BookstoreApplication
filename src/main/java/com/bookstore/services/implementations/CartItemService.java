@@ -1,9 +1,9 @@
 package com.bookstore.services.implementations;
 
 
-import com.bookstore.models.dtos.CartItemDTO;
-import com.bookstore.models.dtos.CartItemViewDTO;
-import com.bookstore.models.dtos.CartViewDTO;
+import com.bookstore.models.dtos.requestdtos.CartItemRequestDTO;
+import com.bookstore.models.dtos.responsedtos.CartItemResponseDTO;
+import com.bookstore.models.dtos.responsedtos.CartResponseDTO;
 import com.bookstore.models.entities.CartItem;
 import com.bookstore.models.modelmappers.CartItemMapper;
 import com.bookstore.repositories.CartItemRepository;
@@ -33,9 +33,9 @@ public class CartItemService implements ICartItemService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<CartItemViewDTO> getAllCartItemDTOs() {
+    public List<CartItemResponseDTO> getAllCartItemDTOs() {
         return cartItemRepository.
-                findAll().stream().map(cartItemMapper::cartItemToCartItemViewDTO).toList();
+                findAll().stream().map(cartItemMapper::cartItemToCartItemResponseDTO).toList();
     }
 
     @Override
@@ -45,25 +45,25 @@ public class CartItemService implements ICartItemService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<CartItemViewDTO> getCartItemDTOsByCartId(int cartId) {
+    public List<CartItemResponseDTO> getCartItemDTOsByCartId(int cartId) {
         return cartItemRepository.findByCartCartId(cartId)
-                .stream().map(cartItemMapper::cartItemToCartItemViewDTO).toList();
+                .stream().map(cartItemMapper::cartItemToCartItemResponseDTO).toList();
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<CartItemViewDTO> getCartItemDTOsByUserId(int userId) {
+    public List<CartItemResponseDTO> getCartItemDTOsByUserId(int userId) {
         return cartItemRepository.findByCartUserUserId(userId)
                 .stream()
-                .map(cartItemMapper::cartItemToCartItemViewDTO)
+                .map(cartItemMapper::cartItemToCartItemResponseDTO)
                 .toList();
     }
 
     @Override
     @Transactional
-    public CartItemDTO createCartItem(CartItemDTO cartItemDTO) {
+    public CartItemRequestDTO createCartItem(CartItemRequestDTO cartItemDTO) {
 
-        CartItem cartItem = cartItemMapper.cartItemDTOToCartItem(cartItemDTO);
+        CartItem cartItem = cartItemMapper.cartItemRequestDTOToCartItem(cartItemDTO);
 
         cartItem.setCart(cartService.getCartById(cartItemDTO.getCartId()));
 
@@ -71,12 +71,12 @@ public class CartItemService implements ICartItemService {
 
         cartItem.setTotalPrice(cartItem.getQuantity() * cartItem.getBook().getPrice());
 
-        return cartItemMapper.cartItemToCartItemDTO(cartItemRepository.save(cartItem));
+        return cartItemMapper.cartItemToCartItemRequestDTO(cartItemRepository.save(cartItem));
     }
 
     @Override
     @Transactional
-    public CartItemDTO updateCartItem(CartItemDTO cartItemDTO) {
+    public CartItemRequestDTO updateCartItem(CartItemRequestDTO cartItemDTO) {
 
         CartItem cartItem = cartItemRepository.findById(cartItemDTO.getCartItemId())
                 .orElseThrow(() -> new NoSuchElementException("Cart Item with id" + cartItemDTO.getCartItemId() + " not found"));
@@ -87,7 +87,7 @@ public class CartItemService implements ICartItemService {
 
         cartItem.setTotalPrice(cartItem.getQuantity() * cartItem.getBook().getPrice());
 
-        return cartItemMapper.cartItemToCartItemDTO(cartItem);
+        return cartItemMapper.cartItemToCartItemRequestDTO(cartItem);
     }
 
     @Override
@@ -96,7 +96,7 @@ public class CartItemService implements ICartItemService {
         cartItemRepository.deleteById(cartItemId);
     }
 
-    public void mapCartItemsToCarts(CartViewDTO cartViewDTO, List<CartItemViewDTO> cartItems) {
+    public void mapCartItemsToCarts(CartResponseDTO cartViewDTO, List<CartItemResponseDTO> cartItems) {
         cartViewDTO.setCartItems(
                 cartItems
                         .stream()

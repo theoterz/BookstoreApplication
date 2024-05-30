@@ -1,16 +1,16 @@
 package com.bookstore.services.interfaces;
 
-import com.bookstore.models.dtos.BookDTO;
-import com.bookstore.models.dtos.BookViewDTO;
+import com.bookstore.models.dtos.requestdtos.BookRequestDTO;
+import com.bookstore.models.dtos.responsedtos.BookResponseDTO;
 import com.bookstore.models.entities.Book;
 
 import java.util.List;
 
 public interface IBookService {
-    List<BookViewDTO> getAllBooks();
+    List<BookResponseDTO> getAllBooks();
     Book getBookById(Integer id);
-    BookViewDTO getBookDTOById(Integer id);
-    BookDTO createBook(BookDTO book);
-    BookDTO updateBook(BookDTO book);
+    BookResponseDTO getBookDTOById(Integer id);
+    BookRequestDTO createBook(BookRequestDTO book);
+    BookRequestDTO updateBook(BookRequestDTO book);
     void deleteBook(int id);
 }

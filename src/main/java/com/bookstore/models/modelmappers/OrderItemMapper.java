@@ -1,6 +1,6 @@
 package com.bookstore.models.modelmappers;
 
-import com.bookstore.models.dtos.OrderItemViewDTO;
+import com.bookstore.models.dtos.responsedtos.OrderItemResponseDTO;
 import com.bookstore.models.entities.OrderItem;
 import org.mapstruct.InjectionStrategy;
 import org.mapstruct.Mapper;
@@ -12,5 +12,5 @@ public interface OrderItemMapper {
 
     @Mapping(source = "order.orderId", target = "orderId")
     @Mapping(source = "book.title", target = "bookTitle")
-    OrderItemViewDTO orderItemToOrderItemViewDTO(OrderItem orderItem);
+    OrderItemResponseDTO orderItemToOrderItemResponseDTO(OrderItem orderItem);
 }

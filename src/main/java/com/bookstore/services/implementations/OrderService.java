@@ -1,9 +1,9 @@
 package com.bookstore.services.implementations;
 
 import com.bookstore.enums.Status;
-import com.bookstore.models.dtos.OrderDTO;
-import com.bookstore.models.dtos.OrderItemViewDTO;
-import com.bookstore.models.dtos.OrderViewDTO;
+import com.bookstore.models.dtos.requestdtos.OrderRequestDTO;
+import com.bookstore.models.dtos.responsedtos.OrderItemResponseDTO;
+import com.bookstore.models.dtos.responsedtos.OrderResponseDTO;
 import com.bookstore.models.entities.CartItem;
 import com.bookstore.models.entities.Order;
 import com.bookstore.models.modelmappers.OrderMapper;
@@ -39,19 +39,19 @@ public class OrderService implements IOrderService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<OrderViewDTO> getAllOrders() {
+    public List<OrderResponseDTO> getAllOrders() {
 
         //Get orders
-        List<OrderViewDTO> orders = orderRepository.findAll()
+        List<OrderResponseDTO> orders = orderRepository.findAll()
                 .stream()
-                .map(orderMapper::orderToOrderViewDTO)
+                .map(orderMapper::orderToOrderResponseDTO)
                 .toList();
 
         //Get order items
-        List<OrderItemViewDTO> orderItems = orderItemService.getAllOrderItems();
+        List<OrderItemResponseDTO> orderItems = orderItemService.getAllOrderItems();
 
         //Map order items to orders
-        for(OrderViewDTO order: orders) {
+        for(OrderResponseDTO order: orders) {
             mapOrderItemsToOrder(order, orderItems);
         }
 
@@ -59,8 +59,8 @@ public class OrderService implements IOrderService {
     }
 
     @Override
-    public OrderViewDTO getOrderById(Integer orderId) {
-        OrderViewDTO order = orderMapper.orderToOrderViewDTO(orderRepository.findById(orderId)
+    public OrderResponseDTO getOrderById(Integer orderId) {
+        OrderResponseDTO order = orderMapper.orderToOrderResponseDTO(orderRepository.findById(orderId)
                 .orElseThrow(() -> new NoSuchElementException("No order found")));
 
         order.setOrderItems(orderItemService.getOrderItemDTOsByOrderId(orderId));
@@ -70,13 +70,13 @@ public class OrderService implements IOrderService {
 
     @Override
     @Transactional
-    public OrderDTO createOrder(OrderDTO orderDTO) {
+    public OrderRequestDTO createOrder(OrderRequestDTO orderDTO) {
 
         //Fetch the cart items that belong to the cart with the current cart id
         List<CartItem> cartItems = cartItemService.getCartItemsByCartId(orderDTO.getCartId());
 
         //Create and save the new order
-        Order createdOrder = orderMapper.orderDTOToOrder(orderDTO);
+        Order createdOrder = orderMapper.orderRequestDTOToOrder(orderDTO);
 
         createdOrder.setUser(cartService.getCartById(orderDTO.getCartId()).getUser());
         createdOrder.setOrderDate(LocalDate.now());
@@ -94,12 +94,12 @@ public class OrderService implements IOrderService {
         createdOrder.setTotalPrice(totalPrice);
 
         //Return the orderDTO
-        return orderMapper.orderToOrderDTO(createdOrder);
+        return orderMapper.orderToOrderRequestDTO(createdOrder);
     }
 
     @Override
     @Transactional
-    public OrderDTO updateOrder(OrderDTO orderDTO) {
+    public OrderRequestDTO updateOrder(OrderRequestDTO orderDTO) {
 
         Order fetchedOrder = orderRepository.findById(orderDTO.getOrderId())
                 .orElseThrow(() -> new NoSuchElementException("Order not found"));
@@ -108,7 +108,7 @@ public class OrderService implements IOrderService {
         fetchedOrder.setBillingAddress(orderDTO.getBillingAddress());
         fetchedOrder.setShippingAddress(orderDTO.getShippingAddress());
 
-        return orderMapper.orderToOrderDTO(fetchedOrder);
+        return orderMapper.orderToOrderRequestDTO(fetchedOrder);
     }
 
     @Override
@@ -116,7 +116,7 @@ public class OrderService implements IOrderService {
         orderRepository.deleteById(orderId);
     }
 
-    private void mapOrderItemsToOrder(OrderViewDTO order, List<OrderItemViewDTO> orderItems) {
+    private void mapOrderItemsToOrder(OrderResponseDTO order, List<OrderItemResponseDTO> orderItems) {
          order.setOrderItems(orderItems
                  .stream()
                  .filter(orderItem -> orderItem.getOrderId().equals(order.getOrderId()))

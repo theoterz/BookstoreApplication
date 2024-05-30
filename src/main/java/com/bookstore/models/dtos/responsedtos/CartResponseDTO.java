@@ -1,4 +1,4 @@
-package com.bookstore.models.dtos;
+package com.bookstore.models.dtos.responsedtos;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -10,10 +10,10 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class CartViewDTO {
+public class CartResponseDTO {
 
     private Integer cartId;
     private String userId;
     private LocalDate createdAt;
-    private List<CartItemViewDTO> cartItems;
+    private List<CartItemResponseDTO> cartItems;
 }

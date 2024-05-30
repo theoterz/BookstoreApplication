@@ -1,4 +1,4 @@
-package com.bookstore.models.dtos;
+package com.bookstore.models.dtos.requestdtos;
 
 import com.bookstore.models.validation.OnCreate;
 import com.bookstore.models.validation.OnUpdate;
@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class UserDTO {
+public class UserRequestDTO {
 
     @Null(groups = OnCreate.class, message = "User id should not be provided when creating a user.")
     @NotNull(groups = OnUpdate.class, message = "User id is required when editing a user.")
