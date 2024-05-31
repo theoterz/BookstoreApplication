@@ -1,6 +1,8 @@
 package com.bookstore.services.implementations;
 
 
+import com.bookstore.exceptions.DuplicateEntityException;
+import com.bookstore.exceptions.ErrorMessages;
 import com.bookstore.models.dtos.requestdtos.CartItemRequestDTO;
 import com.bookstore.models.dtos.responsedtos.CartItemResponseDTO;
 import com.bookstore.models.dtos.responsedtos.CartResponseDTO;
@@ -61,7 +63,10 @@ public class CartItemService implements ICartItemService {
 
     @Override
     @Transactional
-    public CartItemRequestDTO createCartItem(CartItemRequestDTO cartItemDTO) {
+    public CartItemRequestDTO createCartItem(CartItemRequestDTO cartItemDTO) throws DuplicateEntityException{
+
+        if (cartItemRepository.existsByCartCartIdAndBookBookId(cartItemDTO.getCartId(), cartItemDTO.getBookId()))
+            throw new DuplicateEntityException(ErrorMessages.BOOK_ALREADY_IN_CART);
 
         CartItem cartItem = cartItemMapper.cartItemRequestDTOToCartItem(cartItemDTO);
 
@@ -79,7 +84,7 @@ public class CartItemService implements ICartItemService {
     public CartItemRequestDTO updateCartItem(CartItemRequestDTO cartItemDTO) {
 
         CartItem cartItem = cartItemRepository.findById(cartItemDTO.getCartItemId())
-                .orElseThrow(() -> new NoSuchElementException("Cart Item with id" + cartItemDTO.getCartItemId() + " not found"));
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessages.CART_ITEM_NOT_FOUND));
 
         cartItem.setCart(cartService.getCartById(cartItemDTO.getCartId()));
 

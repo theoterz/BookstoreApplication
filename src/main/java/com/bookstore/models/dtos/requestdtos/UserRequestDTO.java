@@ -1,5 +1,6 @@
 package com.bookstore.models.dtos.requestdtos;
 
+import com.bookstore.exceptions.ErrorMessages;
 import com.bookstore.models.validation.OnCreate;
 import com.bookstore.models.validation.OnUpdate;
 import jakarta.validation.constraints.*;
@@ -12,15 +13,15 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class UserRequestDTO {
 
-    @Null(groups = OnCreate.class, message = "User id should not be provided when creating a user.")
-    @NotNull(groups = OnUpdate.class, message = "User id is required when editing a user.")
-    @Positive(groups = {OnCreate.class, OnUpdate.class}, message = "User id should always be a positive integer.")
+    @Null(groups = OnCreate.class, message = ErrorMessages.USER_ID_NOT_REQUIRED)
+    @NotNull(groups = OnUpdate.class, message = ErrorMessages.USER_ID_REQUIRED)
+    @Positive(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.USER_ID_POSITIVE)
     private Integer userId;
 
-    @NotBlank(groups = {OnCreate.class, OnUpdate.class}, message = "A username is required.")
+    @NotBlank(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.USER_USERNAME_REQUIRED)
     private String username;
 
-    @NotBlank(groups = {OnCreate.class, OnUpdate.class}, message = "An email is required.")
-    @Email(groups = {OnCreate.class, OnUpdate.class}, message = "The email format is not correct.")
+    @NotBlank(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.USER_EMAIL_REQUIRED)
+    @Email(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.USER_EMAIL_FORMAT)
     private String email;
 }

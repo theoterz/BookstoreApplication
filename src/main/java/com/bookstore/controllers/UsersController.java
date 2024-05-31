@@ -1,5 +1,6 @@
 package com.bookstore.controllers;
 
+import com.bookstore.exceptions.DuplicateEntityException;
 import com.bookstore.models.dtos.requestdtos.UserRequestDTO;
 import com.bookstore.models.dtos.responsedtos.UserResponseDTO;
 import com.bookstore.models.validation.OnCreate;
@@ -31,7 +32,8 @@ public class UsersController {
     }
 
     @PostMapping
-    public UserRequestDTO createUser(@Validated(OnCreate.class) @RequestBody UserRequestDTO userDTO) {
+    public UserRequestDTO createUser(@Validated(OnCreate.class) @RequestBody UserRequestDTO userDTO)
+            throws DuplicateEntityException {
         return userService.createUser(userDTO);
     }
 

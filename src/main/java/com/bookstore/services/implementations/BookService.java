@@ -1,5 +1,7 @@
 package com.bookstore.services.implementations;
 
+import com.bookstore.exceptions.DuplicateEntityException;
+import com.bookstore.exceptions.ErrorMessages;
 import com.bookstore.models.dtos.requestdtos.BookRequestDTO;
 import com.bookstore.models.dtos.responsedtos.BookResponseDTO;
 import com.bookstore.models.entities.Book;
@@ -34,22 +36,25 @@ public class BookService implements IBookService {
     }
 
     @Override
-    @Transactional
+    @Transactional(readOnly = true)
     public Book getBookById(Integer id) {
         return bookRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Book with " + id + " not found"));
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessages.BOOK_NOT_FOUND));
     }
 
     @Override
     @Transactional(readOnly = true)
     public BookResponseDTO getBookDTOById(Integer id) {
         return bookMapper.bookToBookResponseDTO(bookRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Book with " + id + " not found")));
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessages.BOOK_NOT_FOUND)));
     }
 
     @Override
     @Transactional
-    public BookRequestDTO createBook(BookRequestDTO bookDTO) {
+    public BookRequestDTO createBook(BookRequestDTO bookDTO) throws DuplicateEntityException {
+
+        if (bookRepository.existsByIsbn(bookDTO.getIsbn()))
+            throw new DuplicateEntityException(ErrorMessages.BOOK_ISBN_REGISTERED);
 
         Genre genre = genreService.getGenreById(bookDTO.getGenreId());
 
@@ -63,7 +68,7 @@ public class BookService implements IBookService {
     public BookRequestDTO updateBook(BookRequestDTO bookDTO) {
 
         Book fetchedBook = bookRepository.findById(bookDTO.getBookId())
-                .orElseThrow(() -> new NoSuchElementException("Book with id " + bookDTO.getBookId() + " not found"));
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessages.BOOK_NOT_FOUND));
 
         Genre genre = genreService.getGenreById(bookDTO.getGenreId());
 

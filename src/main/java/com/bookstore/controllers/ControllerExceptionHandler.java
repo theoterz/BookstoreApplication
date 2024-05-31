@@ -1,5 +1,6 @@
 package com.bookstore.controllers;
 
+import com.bookstore.exceptions.DuplicateEntityException;
 import com.bookstore.models.validation.ValidationErrorResponse;
 import com.bookstore.models.validation.ConstrainViolation;
 import org.springframework.http.HttpStatus;
@@ -21,6 +22,12 @@ public class ControllerExceptionHandler {
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ErrorResponse handleNoSuchElementException(NoSuchElementException exception) {
         return ErrorResponse.create(exception, HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
+    @ExceptionHandler(DuplicateEntityException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse handleDuplicateEntityException(DuplicateEntityException exception) {
+        return ErrorResponse.create(exception, HttpStatus.BAD_REQUEST, exception.getMessage());
     }
 
     /**

@@ -1,5 +1,7 @@
 package com.bookstore.services.implementations;
 
+import com.bookstore.exceptions.DuplicateEntityException;
+import com.bookstore.exceptions.ErrorMessages;
 import com.bookstore.models.dtos.requestdtos.UserRequestDTO;
 import com.bookstore.models.dtos.responsedtos.UserResponseDTO;
 import com.bookstore.models.entities.User;
@@ -33,19 +35,23 @@ public class UserService implements IUserService {
     @Transactional(readOnly = true)
     public UserResponseDTO getUserDTOById(Integer id) {
         return userMapper.userToUserResponseDTO(userRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("User with id " + id + " not found")));
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessages.USER_NOT_FOUND)));
     }
 
     @Override
     @Transactional(readOnly = true)
     public User getUserById(Integer id) {
         return userRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("User with id " + id + " not found"));
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessages.USER_NOT_FOUND));
     }
 
     @Override
     @Transactional
-    public UserRequestDTO createUser(UserRequestDTO userDTO) {
+    public UserRequestDTO createUser(UserRequestDTO userDTO) throws DuplicateEntityException {
+
+        if(userRepository.existsByEmail(userDTO.getEmail()))
+            throw new DuplicateEntityException(ErrorMessages.USER_EMAIL_ASSIGNED);
+
         User user = userMapper.userRequestDTOToUser(userDTO);
         return userMapper.userToUserRequestDTO(userRepository.save(user));
     }
@@ -63,7 +69,7 @@ public class UserService implements IUserService {
         User user = userMapper.userRequestDTOToUser(userDTO);
 
         var fetchedUser = userRepository.findById(user.getUserId())
-                .orElseThrow(() -> new NoSuchElementException("User with id " + user.getUserId() + " not found"));
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessages.USER_NOT_FOUND));
 
         fetchedUser.setUsername(user.getUsername());
         fetchedUser.setEmail(user.getEmail());

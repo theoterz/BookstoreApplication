@@ -36,7 +36,7 @@ public class Book {
     @JoinColumn(name = "genre_id")
     private Genre genre;
 
-    @Column
+    @Column(unique = true, nullable = false)
     private String isbn;
 
     @Column
@@ -44,5 +44,4 @@ public class Book {
 
     @Column
     private String publisher;
-
 }

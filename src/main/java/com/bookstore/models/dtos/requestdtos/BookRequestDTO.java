@@ -1,5 +1,6 @@
 package com.bookstore.models.dtos.requestdtos;
 
+import com.bookstore.exceptions.ErrorMessages;
 import com.bookstore.models.validation.OnCreate;
 import com.bookstore.models.validation.OnUpdate;
 import jakarta.validation.constraints.*;
@@ -14,29 +15,31 @@ import java.time.LocalDate;
 @NoArgsConstructor
 public class BookRequestDTO {
 
-    @Null(groups = OnCreate.class, message = "Book id shouldn't be provided when a book is created.")
-    @NotNull(groups = OnUpdate.class, message = "A book id is required when editing a book.")
-    @Positive(groups = {OnCreate.class, OnUpdate.class}, message = "Book id should always be a positive integer.")
+    @Null(groups = OnCreate.class, message = ErrorMessages.BOOK_ID_NOT_REQUIRED)
+    @NotNull(groups = OnUpdate.class, message = ErrorMessages.BOOK_ID_REQUIRED)
+    @Positive(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.BOOK_ID_POSITIVE)
     private Integer bookId;
 
-    @NotBlank(groups = {OnCreate.class, OnUpdate.class}, message = "Book title is required.")
+    @NotBlank(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.BOOK_TITLE_REQUIRED)
     private String title;
 
-    @NotBlank(groups = {OnCreate.class, OnUpdate.class}, message = "Author name is required.")
+    @NotBlank(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.BOOK_AUTHOR_REQUIRED)
     private String author;
 
     private String description;
 
-    @Positive(groups = {OnCreate.class, OnUpdate.class}, message = "The book price should always be a positive double")
+    @Positive(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.BOOK_POSITIVE_PRICE)
     private double price;
 
     private boolean availability;
 
-    @NotNull(groups = OnCreate.class, message = "Genre id is required.")
-    @Positive(groups = {OnCreate.class, OnUpdate.class}, message = "Genre id should always be a positive integer.")
+    @NotNull(groups = OnCreate.class, message = ErrorMessages.GENRE_ID_REQUIRED)
+    @Positive(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.GENRE_ID_POSITIVE)
     private int genreId;
 
-    @Pattern(regexp = "\\d{13}", groups = {OnCreate.class, OnUpdate.class}, message = "The isbn value should always consist of 13 digits.")
+    @NotBlank(groups = OnCreate.class, message = ErrorMessages.BOOK_ISBN_REQUIRED)
+    @Null(groups = OnUpdate.class, message = ErrorMessages.BOOK_ISBN_NOT_REQUIRED)
+    @Pattern(regexp = "\\d{13}", groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.BOOK_ISBN_PATTERN)
     private String isbn;
 
     private LocalDate publicationYear;

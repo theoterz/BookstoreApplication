@@ -1,5 +1,6 @@
 package com.bookstore.services.implementations;
 
+import com.bookstore.exceptions.ErrorMessages;
 import com.bookstore.models.dtos.requestdtos.CartRequestDTO;
 import com.bookstore.models.dtos.responsedtos.CartResponseDTO;
 import com.bookstore.models.entities.Cart;
@@ -43,14 +44,14 @@ public class CartService implements ICartService {
     @Override
     public Cart getCartById(Integer cartId) {
         return cartRepository.findById(cartId)
-                .orElseThrow(() -> new NoSuchElementException("Cart with id " + " not found"));
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessages.CART_NOT_FOUND));
     }
 
     @Override
     @Transactional(readOnly = true)
     public CartResponseDTO getCartDTOById(Integer cartId) {
         return cartMapper.cartToCartResponseDTO(cartRepository.findById(cartId)
-                .orElseThrow(() -> new NoSuchElementException("Cart with id " + " not found")));
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessages.CART_NOT_FOUND)));
     }
 
     @Override
@@ -72,7 +73,7 @@ public class CartService implements ICartService {
     public CartRequestDTO updateCart(CartRequestDTO cartDTO) {
 
         Cart cart = cartRepository.findById(cartDTO.getCartId())
-                .orElseThrow(() -> new NoSuchElementException("Cart with id" + cartDTO.getCartId() +" not found"));
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessages.CART_NOT_FOUND));
 
         cart.setUser(userService.getUserById(cartDTO.getUserId()));
 

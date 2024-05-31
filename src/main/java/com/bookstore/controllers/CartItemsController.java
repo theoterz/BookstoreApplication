@@ -1,5 +1,6 @@
 package com.bookstore.controllers;
 
+import com.bookstore.exceptions.DuplicateEntityException;
 import com.bookstore.models.dtos.requestdtos.CartItemRequestDTO;
 import com.bookstore.models.validation.OnCreate;
 import com.bookstore.models.validation.OnUpdate;
@@ -18,7 +19,8 @@ public class CartItemsController {
     }
 
     @PostMapping
-    public CartItemRequestDTO createCartItem(@Validated(OnCreate.class) @RequestBody CartItemRequestDTO cartItemDTO) {
+    public CartItemRequestDTO createCartItem(@Validated(OnCreate.class) @RequestBody CartItemRequestDTO cartItemDTO)
+            throws DuplicateEntityException {
         return cartItemService.createCartItem(cartItemDTO);
     }
 

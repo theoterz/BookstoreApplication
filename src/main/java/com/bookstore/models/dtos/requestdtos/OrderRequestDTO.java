@@ -1,6 +1,7 @@
 package com.bookstore.models.dtos.requestdtos;
 
 import com.bookstore.enums.Status;
+import com.bookstore.exceptions.ErrorMessages;
 import com.bookstore.models.validation.OnCreate;
 import com.bookstore.models.validation.OnUpdate;
 import jakarta.validation.constraints.NotBlank;
@@ -16,24 +17,24 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class OrderRequestDTO {
 
-    @Null(groups = OnCreate.class, message = "Order id shouldn't be provided when placing an order.")
-    @NotNull(groups = OnUpdate.class, message = "Order id required when editing an order.")
-    @Positive(groups = {OnCreate.class, OnUpdate.class}, message = "Order id should be a positive integer.")
+    @Null(groups = OnCreate.class, message = ErrorMessages.ORDER_ID_NOT_REQUIRED)
+    @NotNull(groups = OnUpdate.class, message = ErrorMessages.ORDER_ID_REQUIRED)
+    @Positive(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.ORDER_ID_POSITIVE)
     private Integer orderId;
 
-    @NotNull(groups = OnCreate.class, message = "Cart id should be provided when placing an order.")
-    @Null(groups = OnUpdate.class, message = "Cart id shouldn't be provided when editing an order.")
-    @Positive(groups = {OnCreate.class, OnUpdate.class}, message = "Cart id should be a positive integer.")
+    @NotNull(groups = OnCreate.class, message = ErrorMessages.CART_ID_REQUIRED)
+    @Null(groups = OnUpdate.class, message = ErrorMessages.CART_ID_NOT_REQUIRED)
+    @Positive(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.CART_ID_POSITIVE)
     private Integer cartId;
 
-    @Null(groups = OnCreate.class, message = "The order status should by null on order placement.")
-    @NotNull(groups = OnUpdate.class, message = "The order status should be provided when editing an order.")
+    @Null(groups = OnCreate.class, message = ErrorMessages.ORDER_STATUS_NOT_REQUIRED)
+    @NotNull(groups = OnUpdate.class, message = ErrorMessages.ORDER_STATUS_REQUIRED)
     private Status status;
 
-    @NotBlank(groups = {OnCreate.class, OnUpdate.class}, message = "Billing address is required.")
+    @NotBlank(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.ORDER_BILLING_ADDRESS_REQUIRED)
     private String billingAddress;
 
-    @NotBlank(groups = {OnCreate.class, OnUpdate.class}, message = "Shipping address is required.")
+    @NotBlank(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.SHIPPING_ADDRESS_REQUIRED)
     private String shippingAddress;
 
 }

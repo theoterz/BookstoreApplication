@@ -10,4 +10,5 @@ import java.util.List;
 public interface CartItemRepository extends JpaRepository<CartItem, Integer> {
     List<CartItem> findByCartUserUserId(Integer userId);
     List<CartItem> findByCartCartId(Integer cartId);
+    boolean existsByCartCartIdAndBookBookId(Integer bookId, Integer cartId);
 }

@@ -1,6 +1,7 @@
 package com.bookstore.services.implementations;
 
 import com.bookstore.enums.Status;
+import com.bookstore.exceptions.ErrorMessages;
 import com.bookstore.models.dtos.requestdtos.OrderRequestDTO;
 import com.bookstore.models.dtos.responsedtos.OrderItemResponseDTO;
 import com.bookstore.models.dtos.responsedtos.OrderResponseDTO;
@@ -61,7 +62,7 @@ public class OrderService implements IOrderService {
     @Override
     public OrderResponseDTO getOrderById(Integer orderId) {
         OrderResponseDTO order = orderMapper.orderToOrderResponseDTO(orderRepository.findById(orderId)
-                .orElseThrow(() -> new NoSuchElementException("No order found")));
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessages.ORDER_NOT_FOUND)));
 
         order.setOrderItems(orderItemService.getOrderItemDTOsByOrderId(orderId));
 
@@ -102,7 +103,7 @@ public class OrderService implements IOrderService {
     public OrderRequestDTO updateOrder(OrderRequestDTO orderDTO) {
 
         Order fetchedOrder = orderRepository.findById(orderDTO.getOrderId())
-                .orElseThrow(() -> new NoSuchElementException("Order not found"));
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessages.ORDER_NOT_FOUND));
 
         fetchedOrder.setStatus(orderDTO.getStatus());
         fetchedOrder.setBillingAddress(orderDTO.getBillingAddress());

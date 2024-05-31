@@ -1,5 +1,6 @@
 package com.bookstore.models.dtos.requestdtos;
 
+import com.bookstore.exceptions.ErrorMessages;
 import com.bookstore.models.validation.OnCreate;
 import com.bookstore.models.validation.OnUpdate;
 import jakarta.validation.constraints.NotNull;
@@ -14,11 +15,11 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class CartRequestDTO {
 
-    @Null(groups = OnCreate.class, message = "Cart id shouldn't be provided when creating a cart.")
-    @NotNull(groups = OnUpdate.class, message = "A cart id is required when editing a cart.")
-    @Positive(groups = {OnCreate.class, OnUpdate.class}, message = "Cart id should always be a positive integer.")
+    @Null(groups = OnCreate.class, message = ErrorMessages.CART_ID_NOT_REQUIRED)
+    @NotNull(groups = OnUpdate.class, message = ErrorMessages.CART_ID_REQUIRED)
+    @Positive(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.CART_ID_POSITIVE)
     private Integer cartId;
 
-    @Positive(groups = {OnCreate.class, OnUpdate.class}, message = "User id should always be a positive integer.")
+    @Positive(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.USER_ID_POSITIVE)
     private int userId;
 }

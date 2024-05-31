@@ -1,5 +1,6 @@
 package com.bookstore.services.implementations;
 
+import com.bookstore.exceptions.ErrorMessages;
 import com.bookstore.models.entities.Genre;
 import com.bookstore.repositories.GenreRepository;
 import com.bookstore.services.interfaces.IGenreService;
@@ -21,13 +22,13 @@ public class GenreService implements IGenreService {
     @Transactional(readOnly = true)
     public Genre getGenreByName(String genreName) {
         return genreRepository.findByName(genreName)
-                .orElseThrow(() -> new NoSuchElementException("Genre with name " + genreName + " not found"));
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessages.GENRE_NOT_FOUND));
     }
 
     @Override
     @Transactional(readOnly = true)
     public Genre getGenreById(int genreId) {
         return genreRepository.findById(genreId)
-                .orElseThrow(() -> new NoSuchElementException("Genre not found"));
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessages.GENRE_NOT_FOUND));
     }
 }
