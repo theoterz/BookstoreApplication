@@ -1,6 +1,7 @@
 package com.bookstore.controllers;
 
 import com.bookstore.exceptions.DuplicateEntityException;
+import com.bookstore.exceptions.ErrorMessages;
 import com.bookstore.models.validation.ValidationErrorResponse;
 import com.bookstore.models.validation.ConstrainViolation;
 import org.springframework.http.HttpStatus;
@@ -10,7 +11,6 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.sql.SQLException;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
@@ -48,15 +48,14 @@ public class ControllerExceptionHandler {
                 .toList();
 
         return ValidationErrorResponse.builder()
-                .message("Validation failed with errors.")
+                .message(ErrorMessages.VALIDATION_ERROR)
                 .errors(errors)
                 .build();
     }
 
-    //TODO: Improve the error messages returned to the user
-    @ExceptionHandler(SQLException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ErrorResponse handleSQLException(SQLException exception) {
-        return ErrorResponse.create(exception, HttpStatus.BAD_REQUEST, exception.getMessage());
+    @ExceptionHandler(Exception.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public ErrorResponse handleAllExceptions(Exception exception) {
+        return ErrorResponse.create(exception, HttpStatus.INTERNAL_SERVER_ERROR, ErrorMessages.GENERIC_ERROR_MESSAGE);
     }
 }

@@ -6,8 +6,10 @@ public class ErrorMessages {
     private ErrorMessages() {}
 
     //General Error Messages
-    public static final String POSITIVE_QUANTITY = "Quantity should always be a positive integer";
+    public static final String GENERIC_ERROR_MESSAGE = "Something went wrong";
     public static final String REQUIRED_QUANTITY = "Quantity field is required";
+    public static final String VALIDATION_ERROR = "Validation failed with errors";
+    public static final String POSITIVE_QUANTITY = "Quantity should always be a positive integer";
 
     //Book Error Messages
 
