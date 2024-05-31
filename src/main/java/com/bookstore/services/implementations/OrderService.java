@@ -85,11 +85,12 @@ public class OrderService implements IOrderService {
 
         orderRepository.save(createdOrder);
 
-        //Create the order items and calculate the total price of the order
+        //Create the order items, calculate the total price of the order and delete cart items
         double totalPrice = 0;
         for(CartItem cartItem: cartItems) {
             orderItemService.createOrderItem(cartItem, createdOrder);
             totalPrice += cartItem.getTotalPrice();
+            cartItemService.deleteCartItem(cartItem.getCartItemId());
         }
 
         createdOrder.setTotalPrice(totalPrice);
