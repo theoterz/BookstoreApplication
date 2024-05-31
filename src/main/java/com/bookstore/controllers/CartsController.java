@@ -1,5 +1,6 @@
 package com.bookstore.controllers;
 
+import com.bookstore.exceptions.DuplicateEntityException;
 import com.bookstore.models.dtos.requestdtos.CartRequestDTO;
 import com.bookstore.models.dtos.responsedtos.CartItemResponseDTO;
 import com.bookstore.models.dtos.responsedtos.CartResponseDTO;
@@ -38,16 +39,14 @@ public class CartsController {
     }
 
     @GetMapping("/user")
-    public List<CartResponseDTO> getCartsByUserId(@RequestParam int userId) {
+    public CartResponseDTO getCartByUserId(@RequestParam int userId) {
 
-        List<CartResponseDTO> carts = cartService.getCartsByUserId(userId);
+        CartResponseDTO cart = cartService.getCartByUserId(userId);
         List<CartItemResponseDTO> cartItems = cartItemService.getCartItemDTOsByUserId(userId);
 
-        for (CartResponseDTO cart: carts) {
-            cartItemService.mapCartItemsToCarts(cart, cartItems);
-        }
+        cart.setCartItems(cartItems);
 
-        return carts;
+        return cart;
     }
 
     @GetMapping("/{id}")
@@ -60,7 +59,8 @@ public class CartsController {
     }
 
     @PostMapping
-    public CartRequestDTO createCart(@Validated(OnCreate.class) @RequestBody CartRequestDTO cartDTO) {
+    public CartRequestDTO createCart(@Validated(OnCreate.class) @RequestBody CartRequestDTO cartDTO)
+            throws DuplicateEntityException {
         return  cartService.createCart(cartDTO);
     }
 

@@ -31,6 +31,7 @@ public class ErrorMessages {
     public static final String CART_ID_REQUIRED = "Cart id is required";
     public static final String CART_ID_NOT_REQUIRED = "Cart id is not required";
     public static final String CART_ID_POSITIVE = "The cart id should be a positive integer";
+    public static final String CART_USER_ASSIGNMENT = "Only one cart can be assigned to each user";
 
     //Cart Item Error Messages
     public static final String CART_ITEM_NOT_FOUND = "Cart item not found";

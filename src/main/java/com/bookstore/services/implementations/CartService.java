@@ -1,5 +1,6 @@
 package com.bookstore.services.implementations;
 
+import com.bookstore.exceptions.DuplicateEntityException;
 import com.bookstore.exceptions.ErrorMessages;
 import com.bookstore.models.dtos.requestdtos.CartRequestDTO;
 import com.bookstore.models.dtos.responsedtos.CartResponseDTO;
@@ -37,8 +38,8 @@ public class CartService implements ICartService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<CartResponseDTO> getCartsByUserId(Integer userId) {
-        return cartRepository.findByUserUserId(userId).stream().map(cartMapper::cartToCartResponseDTO).toList();
+    public CartResponseDTO getCartByUserId(Integer userId) {
+        return cartMapper.cartToCartResponseDTO(cartRepository.findByUserUserId(userId));
     }
 
     @Override
@@ -56,7 +57,10 @@ public class CartService implements ICartService {
 
     @Override
     @Transactional
-    public CartRequestDTO createCart(CartRequestDTO cartDTO) {
+    public CartRequestDTO createCart(CartRequestDTO cartDTO) throws DuplicateEntityException {
+
+        if (cartRepository.existsByUserUserId(cartDTO.getUserId()))
+            throw new DuplicateEntityException(ErrorMessages.CART_USER_ASSIGNMENT);
 
         User user =  userService.getUserById(cartDTO.getUserId());
 
