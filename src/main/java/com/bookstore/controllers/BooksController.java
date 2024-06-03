@@ -6,6 +6,7 @@ import com.bookstore.models.dtos.responsedtos.BookResponseDTO;
 import com.bookstore.models.validation.OnCreate;
 import com.bookstore.models.validation.OnUpdate;
 import com.bookstore.services.interfaces.IBookService;
+import jakarta.validation.constraints.Positive;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,8 +23,12 @@ public class BooksController {
     }
 
     @GetMapping
-    public List<BookResponseDTO> getBooks() {
-        return bookService.getAllBooks();
+    public List<BookResponseDTO> getBooks(@RequestParam(name = "bookTitle", required = false) String bookTitle,
+                                          @RequestParam(name = "authorName", required = false) String authorName,
+                                          @RequestParam(name = "genreName", required = false) String genreName,
+                                          @RequestParam(name = "minPrice", required = false) @Positive Double minPrice,
+                                          @RequestParam(name = "maxPrice", required = false) @Positive Double maxPrice) {
+        return bookService.getAllBooks(bookTitle, authorName, genreName, minPrice, maxPrice);
     }
 
     @GetMapping("/{id}")

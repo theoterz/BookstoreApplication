@@ -10,6 +10,8 @@ import com.bookstore.models.modelmappers.BookMapper;
 import com.bookstore.repositories.BookRepository;
 import com.bookstore.services.interfaces.IBookService;
 import com.bookstore.services.interfaces.IGenreService;
+import com.bookstore.specifications.BookSpecifications;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,8 +33,17 @@ public class BookService implements IBookService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<BookResponseDTO> getAllBooks() {
-        return bookRepository.findAll().stream().map(bookMapper::bookToBookResponseDTO).toList();
+    public List<BookResponseDTO> getAllBooks(String bookTitle, String authorName, String genreName, Double minPrice, Double maxPrice) {
+
+        Specification<Book> specification =
+                BookSpecifications
+                        .hasTitle(bookTitle)
+                        .and(BookSpecifications.hasAuthor(authorName))
+                        .and(BookSpecifications.hasGenre(genreName))
+                        .and(BookSpecifications.hasMinimumPrice(minPrice))
+                        .and(BookSpecifications.hasMaximumPrice(maxPrice));
+
+        return bookRepository.findAll(specification).stream().map(bookMapper::bookToBookResponseDTO).toList();
     }
 
     @Override

@@ -8,7 +8,7 @@ import com.bookstore.models.entities.Book;
 import java.util.List;
 
 public interface IBookService {
-    List<BookResponseDTO> getAllBooks();
+    List<BookResponseDTO> getAllBooks(String bookTitle, String authorName, String genreName, Double minPrice, Double maxPrice);
     Book getBookById(Integer id);
     BookResponseDTO getBookDTOById(Integer id);
     BookRequestDTO createBook(BookRequestDTO book) throws DuplicateEntityException;
