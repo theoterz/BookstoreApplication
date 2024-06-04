@@ -8,6 +8,7 @@ import com.bookstore.models.validation.OnCreate;
 import com.bookstore.models.validation.OnUpdate;
 import com.bookstore.services.interfaces.ICartItemService;
 import com.bookstore.services.interfaces.ICartService;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -27,12 +28,9 @@ public class CartsController {
     }
 
     @GetMapping
-    public List<CartResponseDTO> getAllCarts(@RequestParam(name = "page", required = false) Integer page,
-                                             @RequestParam(name = "size", required = false) Integer size,
-                                             @RequestParam(name = "sort", required = false) String sort,
-                                             Pageable pageable) {
+    public Page<CartResponseDTO> getAllCarts(Pageable pageable) {
 
-        List<CartResponseDTO> carts = cartService.getAllCarts(pageable);
+        Page<CartResponseDTO> carts = cartService.getAllCarts(pageable);
         List<CartItemResponseDTO> cartItems = cartItemService.getAllCartItemDTOs();
 
         for(CartResponseDTO cart: carts) {

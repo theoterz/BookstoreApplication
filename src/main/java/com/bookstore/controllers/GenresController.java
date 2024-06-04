@@ -6,11 +6,10 @@ import com.bookstore.models.dtos.responsedtos.GenreResponseDTO;
 import com.bookstore.models.validation.OnCreate;
 import com.bookstore.models.validation.OnUpdate;
 import com.bookstore.services.interfaces.IGenreService;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/genres")
@@ -23,7 +22,7 @@ public class GenresController {
     }
 
     @GetMapping
-    public List<GenreResponseDTO> getAllGenres(Pageable pageable) {
+    public Page<GenreResponseDTO> getAllGenres(Pageable pageable) {
         return genreService.getGenres(pageable);
     }
 

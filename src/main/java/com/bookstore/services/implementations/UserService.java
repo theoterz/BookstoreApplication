@@ -10,6 +10,8 @@ import com.bookstore.models.entities.User;
 import com.bookstore.models.modelmappers.UserMapper;
 import com.bookstore.repositories.UserRepository;
 import com.bookstore.services.interfaces.IUserService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,8 +34,8 @@ public class UserService implements IUserService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<UserResponseDTO> getAllUsers(Pageable pageable) {
-        return userRepository.findAll(pageable).stream().map(userMapper::userToUserResponseDTO).toList();
+    public Page<UserResponseDTO> getAllUsers(Pageable pageable) {
+        return new PageImpl<>(userRepository.findAll(pageable).stream().map(userMapper::userToUserResponseDTO).toList());
     }
 
     @Override
