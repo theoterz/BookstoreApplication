@@ -4,12 +4,15 @@ import com.bookstore.exceptions.DuplicateEntityException;
 import com.bookstore.exceptions.ErrorMessages;
 import com.bookstore.models.validation.ValidationErrorResponse;
 import com.bookstore.models.validation.ConstrainViolation;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -18,10 +21,23 @@ import java.util.Objects;
 @RestControllerAdvice("com.bookstore")
 public class ControllerExceptionHandler {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(ControllerExceptionHandler.class);
+
     @ExceptionHandler(NoSuchElementException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ErrorResponse handleNoSuchElementException(NoSuchElementException exception) {
         return ErrorResponse.create(exception, HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
+    /**
+     * This method handles the validation exceptions that are thrown by the controller
+     * @param exception A HandlerMethodValidationException type exception
+     * @return An error response which contains the exception message
+     */
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ErrorResponse handleHandlerMethodValidationException(HandlerMethodValidationException exception) {
+        return ErrorResponse.create(exception, HttpStatus.BAD_REQUEST, exception.getMessage());
     }
 
     @ExceptionHandler(DuplicateEntityException.class)
@@ -38,6 +54,7 @@ public class ControllerExceptionHandler {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ValidationErrorResponse handleMethodArgumentNotValidException(MethodArgumentNotValidException exception) {
 
+        LOGGER.info(exception.getMessage());
         List<ConstrainViolation> errors = exception.getFieldErrors()
                 .stream()
                 .map(violation -> ConstrainViolation.builder()
@@ -56,6 +73,7 @@ public class ControllerExceptionHandler {
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ErrorResponse handleAllExceptions(Exception exception) {
+        LOGGER.error(exception.getMessage(), exception.fillInStackTrace());
         return ErrorResponse.create(exception, HttpStatus.INTERNAL_SERVER_ERROR, ErrorMessages.GENERIC_ERROR_MESSAGE);
     }
 }
