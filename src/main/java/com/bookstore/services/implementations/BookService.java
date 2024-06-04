@@ -11,6 +11,7 @@ import com.bookstore.repositories.BookRepository;
 import com.bookstore.services.interfaces.IBookService;
 import com.bookstore.services.interfaces.IGenreService;
 import com.bookstore.specifications.BookSpecifications;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,7 +34,8 @@ public class BookService implements IBookService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<BookResponseDTO> getAllBooks(String bookTitle, String authorName, String genreName, Double minPrice, Double maxPrice) {
+    public List<BookResponseDTO> getAllBooks(String bookTitle, String authorName, String genreName, Double minPrice,
+                                             Double maxPrice, Pageable pageable) {
 
         Specification<Book> specification =
                 BookSpecifications
@@ -43,7 +45,7 @@ public class BookService implements IBookService {
                         .and(BookSpecifications.hasMinimumPrice(minPrice))
                         .and(BookSpecifications.hasMaximumPrice(maxPrice));
 
-        return bookRepository.findAll(specification).stream().map(bookMapper::bookToBookResponseDTO).toList();
+        return bookRepository.findAll(specification, pageable).stream().map(bookMapper::bookToBookResponseDTO).toList();
     }
 
     @Override

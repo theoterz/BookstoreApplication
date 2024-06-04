@@ -10,6 +10,7 @@ import com.bookstore.models.modelmappers.CartMapper;
 import com.bookstore.repositories.CartRepository;
 import com.bookstore.services.interfaces.ICartService;
 import com.bookstore.services.interfaces.IUserService;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,8 +33,8 @@ public class CartService implements ICartService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<CartResponseDTO> getAllCarts() {
-        return cartRepository.findAll().stream().map(cartMapper::cartToCartResponseDTO).toList();
+    public List<CartResponseDTO> getAllCarts(Pageable pageable) {
+        return cartRepository.findAll(pageable).stream().map(cartMapper::cartToCartResponseDTO).toList();
     }
 
     @Override

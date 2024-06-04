@@ -13,6 +13,7 @@ import com.bookstore.services.interfaces.ICartItemService;
 import com.bookstore.services.interfaces.ICartService;
 import com.bookstore.services.interfaces.IOrderItemService;
 import com.bookstore.services.interfaces.IOrderService;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -40,10 +41,10 @@ public class OrderService implements IOrderService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<OrderResponseDTO> getAllOrders() {
+    public List<OrderResponseDTO> getAllOrders(Pageable pageable) {
 
         //Get orders
-        List<OrderResponseDTO> orders = orderRepository.findAll()
+        List<OrderResponseDTO> orders = orderRepository.findAll(pageable)
                 .stream()
                 .map(orderMapper::orderToOrderResponseDTO)
                 .toList();
