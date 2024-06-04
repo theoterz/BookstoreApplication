@@ -1,5 +1,6 @@
 package com.bookstore.specifications;
 
+import com.bookstore.exceptions.ErrorMessages;
 import com.bookstore.models.entities.Book;
 import com.bookstore.models.entities.Genre;
 import jakarta.persistence.criteria.Join;
@@ -8,7 +9,7 @@ import org.springframework.data.jpa.domain.Specification;
 public class BookSpecifications {
 
     private BookSpecifications() {
-        throw new IllegalStateException("Utility class");
+        throw new IllegalStateException(ErrorMessages.UTIL_CLASS);
     }
 
     public static Specification<Book> hasTitle(String bookTitle) {
