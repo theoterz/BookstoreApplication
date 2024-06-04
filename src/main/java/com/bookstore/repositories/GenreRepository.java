@@ -9,4 +9,5 @@ import java.util.Optional;
 @Transactional
 public interface GenreRepository extends JpaRepository<Genre, Integer> {
     Optional<Genre> findByName(String name);
+    boolean existsByName(String name);
 }

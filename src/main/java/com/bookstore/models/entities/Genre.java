@@ -15,6 +15,6 @@ public class Genre {
     @Column(name = "genre_id")
     private Integer genreId;
 
-    @Column
+    @Column(unique = true)
     private String name;
 }
