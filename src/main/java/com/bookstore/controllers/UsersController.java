@@ -2,6 +2,7 @@ package com.bookstore.controllers;
 
 import com.bookstore.exceptions.DuplicateEntityException;
 import com.bookstore.models.dtos.requestdtos.UserRequestDTO;
+import com.bookstore.models.dtos.responsedtos.BookResponseDTO;
 import com.bookstore.models.dtos.responsedtos.UserResponseDTO;
 import com.bookstore.models.validation.OnCreate;
 import com.bookstore.models.validation.OnUpdate;
@@ -41,6 +42,12 @@ public class UsersController {
         return userService.createUser(userDTO);
     }
 
+    @PostMapping("favorite-books/{userId}")
+    public BookResponseDTO addFavoriteBook(@PathVariable int userId, @RequestParam int bookId)
+            throws DuplicateEntityException {
+        return userService.addFavouriteBook(userId, bookId);
+    }
+
     @PutMapping
     public UserRequestDTO updateUser(@Validated(OnUpdate.class) @RequestBody UserRequestDTO userDTO) {
         return userService.updateUser(userDTO);
@@ -49,5 +56,10 @@ public class UsersController {
     @DeleteMapping("/{id}")
     public void deleteUser(@PathVariable int id) {
         userService.deleteUser(id);
+    }
+
+    @DeleteMapping("favorite-books/{userId}")
+    public void deleteFavoriteBook(@PathVariable int userId, @RequestParam int bookId) {
+        userService.deleteFavoriteBook(userId, bookId);
     }
 }

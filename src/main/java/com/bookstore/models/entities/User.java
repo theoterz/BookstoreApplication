@@ -6,7 +6,7 @@ import lombok.*;
 import java.util.List;
 
 @Entity
-@Table(name = "_users")
+@Table(name = "users")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -27,7 +27,8 @@ public class User {
     @JoinTable(
             name = "user_favorite_books",
             joinColumns = @JoinColumn(name = "user_id"),
-            inverseJoinColumns = @JoinColumn(name = "book_id")
+            inverseJoinColumns = @JoinColumn(name = "book_id"),
+            uniqueConstraints = {@UniqueConstraint(columnNames = {"user_id", "book_id"})}
     )
     private List<Book> favoriteBooks;
 }

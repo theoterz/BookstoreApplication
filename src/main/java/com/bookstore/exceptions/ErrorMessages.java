@@ -64,4 +64,5 @@ public class ErrorMessages {
     public static final String USER_EMAIL_FORMAT = "Please provide a correct email format";
     public static final String USER_ID_POSITIVE = "The user id should be a positive integer";
     public static final String USER_EMAIL_ASSIGNED = "This email is already assigned to a user";
+    public static final String USER_FAVORITE_BOOK_EXISTS = "This book is already listed as favorite by the user";
 }

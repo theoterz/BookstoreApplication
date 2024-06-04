@@ -3,7 +3,9 @@ package com.bookstore.services.implementations;
 import com.bookstore.exceptions.DuplicateEntityException;
 import com.bookstore.exceptions.ErrorMessages;
 import com.bookstore.models.dtos.requestdtos.UserRequestDTO;
+import com.bookstore.models.dtos.responsedtos.BookResponseDTO;
 import com.bookstore.models.dtos.responsedtos.UserResponseDTO;
+import com.bookstore.models.entities.Book;
 import com.bookstore.models.entities.User;
 import com.bookstore.models.modelmappers.UserMapper;
 import com.bookstore.repositories.UserRepository;
@@ -19,10 +21,12 @@ import java.util.NoSuchElementException;
 public class UserService implements IUserService {
 
     private final UserMapper userMapper;
+    private final BookService bookService;
     private final UserRepository userRepository;
 
-    public UserService(UserMapper userMapper, UserRepository userRepository) {
+    public UserService(UserMapper userMapper, BookService bookService, UserRepository userRepository) {
         this.userMapper = userMapper;
+        this.bookService = bookService;
         this.userRepository = userRepository;
     }
 
@@ -76,5 +80,33 @@ public class UserService implements IUserService {
         fetchedUser.setEmail(user.getEmail());
 
         return userMapper.userToUserRequestDTO(fetchedUser);
+    }
+
+    @Override
+    @Transactional
+    public BookResponseDTO addFavouriteBook(Integer userId, Integer bookId) throws DuplicateEntityException {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessages.USER_NOT_FOUND));
+
+        Book book = bookService.getBookById(bookId);
+        List<Book> favoriteBooks = user.getFavoriteBooks();
+
+        if (favoriteBooks.contains(book))
+            throw  new DuplicateEntityException(ErrorMessages.USER_FAVORITE_BOOK_EXISTS);
+
+        favoriteBooks.add(book);
+
+        return bookService.getBookDTOById(bookId);
+    }
+
+    @Override
+    @Transactional
+    public void deleteFavoriteBook(Integer userId, Integer bookId) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessages.USER_NOT_FOUND));
+
+        user.getFavoriteBooks().remove(bookService.getBookById(bookId));
     }
 }
