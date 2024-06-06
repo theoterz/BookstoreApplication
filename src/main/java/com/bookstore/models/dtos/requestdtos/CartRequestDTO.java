@@ -17,7 +17,7 @@ public class CartRequestDTO {
 
     @Null(groups = OnCreate.class, message = ErrorMessages.CART_ID_NOT_REQUIRED)
     @NotNull(groups = OnUpdate.class, message = ErrorMessages.CART_ID_REQUIRED)
-    @Positive(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.CART_ID_POSITIVE)
+    @Positive(groups = OnUpdate.class, message = ErrorMessages.CART_ID_POSITIVE)
     private Integer cartId;
 
     @Positive(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.USER_ID_POSITIVE)

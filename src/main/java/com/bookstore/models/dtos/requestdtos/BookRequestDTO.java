@@ -17,7 +17,7 @@ public class BookRequestDTO {
 
     @Null(groups = OnCreate.class, message = ErrorMessages.BOOK_ID_NOT_REQUIRED)
     @NotNull(groups = OnUpdate.class, message = ErrorMessages.BOOK_ID_REQUIRED)
-    @Positive(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.BOOK_ID_POSITIVE)
+    @Positive(groups = OnUpdate.class, message = ErrorMessages.BOOK_ID_POSITIVE)
     private Integer bookId;
 
     @NotBlank(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.BOOK_TITLE_REQUIRED)
@@ -35,11 +35,11 @@ public class BookRequestDTO {
 
     @NotNull(groups = OnCreate.class, message = ErrorMessages.GENRE_ID_REQUIRED)
     @Positive(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.GENRE_ID_POSITIVE)
-    private int genreId;
+    private Integer genreId;
 
     @NotBlank(groups = OnCreate.class, message = ErrorMessages.BOOK_ISBN_REQUIRED)
     @Null(groups = OnUpdate.class, message = ErrorMessages.BOOK_ISBN_NOT_REQUIRED)
-    @Pattern(regexp = "\\d{13}", groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.BOOK_ISBN_PATTERN)
+    @Pattern(regexp = "\\d{13}", groups = OnCreate.class, message = ErrorMessages.BOOK_ISBN_PATTERN)
     private String isbn;
 
     private LocalDate publicationYear;
