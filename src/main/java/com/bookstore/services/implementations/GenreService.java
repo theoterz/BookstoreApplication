@@ -9,7 +9,6 @@ import com.bookstore.models.modelmappers.GenreMapper;
 import com.bookstore.repositories.GenreRepository;
 import com.bookstore.services.interfaces.IGenreService;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,7 +29,7 @@ public class GenreService implements IGenreService {
     @Override
     @Transactional(readOnly = true)
     public Page<GenreResponseDTO> getGenres(Pageable pageable) {
-        return new PageImpl<>(genreRepository.findAll(pageable).stream().map(genreMapper::genreToGenreResponseDTO).toList());
+        return genreRepository.findAll(pageable).map(genreMapper::genreToGenreResponseDTO);
     }
 
     @Override

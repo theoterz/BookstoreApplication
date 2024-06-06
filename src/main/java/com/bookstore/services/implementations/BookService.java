@@ -12,7 +12,6 @@ import com.bookstore.services.interfaces.IBookService;
 import com.bookstore.services.interfaces.IGenreService;
 import com.bookstore.specifications.BookSpecifications;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -46,7 +45,7 @@ public class BookService implements IBookService {
                         .and(BookSpecifications.hasMinimumPrice(minPrice))
                         .and(BookSpecifications.hasMaximumPrice(maxPrice));
 
-        return new PageImpl<>(bookRepository.findAll(specification, pageable).stream().map(bookMapper::bookToBookResponseDTO).toList());
+        return bookRepository.findAll(specification, pageable).map(bookMapper::bookToBookResponseDTO);
     }
 
     @Override
