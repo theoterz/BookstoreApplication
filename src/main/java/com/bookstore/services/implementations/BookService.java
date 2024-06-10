@@ -104,6 +104,10 @@ public class BookService implements IBookService {
     @Override
     @Transactional
     public void deleteBook(int id) {
+
+        if (!bookRepository.existsById(id))
+            throw new NoSuchElementException(ErrorMessages.BOOK_NOT_FOUND);
+
         bookRepository.deleteById(id);
     }
 }
