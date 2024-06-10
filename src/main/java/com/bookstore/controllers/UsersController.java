@@ -1,11 +1,13 @@
 package com.bookstore.controllers;
 
 import com.bookstore.exceptions.DuplicateEntityException;
+import com.bookstore.models.dtos.requestdtos.CartRequestDTO;
 import com.bookstore.models.dtos.requestdtos.UserRequestDTO;
 import com.bookstore.models.dtos.responsedtos.BookResponseDTO;
 import com.bookstore.models.dtos.responsedtos.UserResponseDTO;
 import com.bookstore.models.validation.OnCreate;
 import com.bookstore.models.validation.OnUpdate;
+import com.bookstore.services.interfaces.ICartService;
 import com.bookstore.services.interfaces.IUserService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -19,9 +21,11 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 public class UsersController {
 
     private final IUserService userService;
+    private final ICartService cartService;
 
-    public UsersController(IUserService userService) {
+    public UsersController(IUserService userService, ICartService cartService) {
         this.userService = userService;
+        this.cartService = cartService;
     }
 
     @GetMapping()
@@ -43,6 +47,11 @@ public class UsersController {
             throws DuplicateEntityException {
 
         UserRequestDTO newUser = userService.createUser(userDTO);
+
+        cartService.createCart(CartRequestDTO
+                .builder()
+                .userId(newUser.getUserId())
+                .build());
 
         return ResponseEntity
                 .created(ServletUriComponentsBuilder
@@ -68,12 +77,16 @@ public class UsersController {
     }
 
     @DeleteMapping("/{id}")
-    public void deleteUser(@PathVariable int id) {
+    public ResponseEntity<UserResponseDTO> deleteUser(@PathVariable int id) {
+
         userService.deleteUser(id);
+
+        return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("favorite-books/{userId}")
     public ResponseEntity<UserResponseDTO> deleteFavoriteBook(@PathVariable int userId, @RequestParam int bookId) {
+
         userService.deleteFavoriteBook(userId, bookId);
 
         return ResponseEntity.noContent().build();
