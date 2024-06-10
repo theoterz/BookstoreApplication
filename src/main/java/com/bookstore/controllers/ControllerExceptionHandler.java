@@ -7,6 +7,7 @@ import com.bookstore.models.validation.ConstrainViolation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -25,8 +26,10 @@ public class ControllerExceptionHandler {
 
     @ExceptionHandler(NoSuchElementException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    public ErrorResponse handleNoSuchElementException(NoSuchElementException exception) {
-        return ErrorResponse.create(exception, HttpStatus.NOT_FOUND, exception.getMessage());
+    public ResponseEntity<ErrorResponse> handleNoSuchElementException(NoSuchElementException exception) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(ErrorResponse.create(exception, HttpStatus.NOT_FOUND, exception.getMessage()));
     }
 
     /**
@@ -36,14 +39,18 @@ public class ControllerExceptionHandler {
      */
     @ExceptionHandler(HandlerMethodValidationException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ErrorResponse handleHandlerMethodValidationException(HandlerMethodValidationException exception) {
-        return ErrorResponse.create(exception, HttpStatus.BAD_REQUEST, exception.getMessage());
+    public ResponseEntity<ErrorResponse> handleHandlerMethodValidationException(HandlerMethodValidationException exception) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ErrorResponse.create(exception, HttpStatus.BAD_REQUEST, exception.getMessage()));
     }
 
     @ExceptionHandler(DuplicateEntityException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ErrorResponse handleDuplicateEntityException(DuplicateEntityException exception) {
-        return ErrorResponse.create(exception, HttpStatus.BAD_REQUEST, exception.getMessage());
+    public ResponseEntity<ErrorResponse> handleDuplicateEntityException(DuplicateEntityException exception) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ErrorResponse.create(exception, HttpStatus.BAD_REQUEST, exception.getMessage()));
     }
 
     /**
@@ -52,9 +59,8 @@ public class ControllerExceptionHandler {
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ValidationErrorResponse handleMethodArgumentNotValidException(MethodArgumentNotValidException exception) {
+    public ResponseEntity<ValidationErrorResponse> handleMethodArgumentNotValidException(MethodArgumentNotValidException exception) {
 
-        LOGGER.info(exception.getMessage());
         List<ConstrainViolation> errors = exception.getFieldErrors()
                 .stream()
                 .map(violation -> ConstrainViolation.builder()
@@ -64,16 +70,20 @@ public class ControllerExceptionHandler {
                         .build())
                 .toList();
 
-        return ValidationErrorResponse.builder()
-                .message(ErrorMessages.VALIDATION_ERROR)
-                .errors(errors)
-                .build();
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ValidationErrorResponse.builder()
+                        .message(ErrorMessages.VALIDATION_ERROR)
+                        .errors(errors)
+                        .build());
     }
 
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public ErrorResponse handleAllExceptions(Exception exception) {
+    public ResponseEntity<ErrorResponse> handleAllExceptions(Exception exception) {
         LOGGER.error(exception.getMessage(), exception.fillInStackTrace());
-        return ErrorResponse.create(exception, HttpStatus.INTERNAL_SERVER_ERROR, ErrorMessages.GENERIC_ERROR_MESSAGE);
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(ErrorResponse.create(exception, HttpStatus.INTERNAL_SERVER_ERROR, ErrorMessages.GENERIC_ERROR_MESSAGE));
     }
 }

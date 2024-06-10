@@ -9,8 +9,10 @@ import com.bookstore.models.validation.OnUpdate;
 import com.bookstore.services.interfaces.IUserService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 @RestController
 @RequestMapping("/users")
@@ -23,30 +25,46 @@ public class UsersController {
     }
 
     @GetMapping()
-    public Page<UserResponseDTO> getUsers(Pageable pageable) {
-        return userService.getAllUsers(pageable);
+    public ResponseEntity<Page<UserResponseDTO>> getUsers(Pageable pageable) {
+        return ResponseEntity
+                .ok()
+                .body(userService.getAllUsers(pageable));
     }
 
     @GetMapping("/{id}")
-    public UserResponseDTO getUserById(@PathVariable int id) {
-        return userService.getUserDTOById(id);
+    public ResponseEntity<UserResponseDTO> getUserById(@PathVariable int id) {
+        return ResponseEntity
+                .ok()
+                .body(userService.getUserDTOById(id));
     }
 
     @PostMapping
-    public UserRequestDTO createUser(@Validated(OnCreate.class) @RequestBody UserRequestDTO userDTO)
+    public ResponseEntity<UserRequestDTO> createUser(@Validated(OnCreate.class) @RequestBody UserRequestDTO userDTO)
             throws DuplicateEntityException {
-        return userService.createUser(userDTO);
+
+        UserRequestDTO newUser = userService.createUser(userDTO);
+
+        return ResponseEntity
+                .created(ServletUriComponentsBuilder
+                        .fromCurrentRequest()
+                        .path("/{id}")
+                        .buildAndExpand(newUser.getUserId()).toUri())
+                .body(newUser);
     }
 
     @PostMapping("favorite-books/{userId}")
-    public BookResponseDTO addFavoriteBook(@PathVariable int userId, @RequestParam int bookId)
+    public ResponseEntity<BookResponseDTO> addFavoriteBook(@PathVariable int userId, @RequestParam int bookId)
             throws DuplicateEntityException {
-        return userService.addFavouriteBook(userId, bookId);
+        return ResponseEntity
+                .ok()
+                .body(userService.addFavouriteBook(userId, bookId));
     }
 
     @PutMapping
-    public UserRequestDTO updateUser(@Validated(OnUpdate.class) @RequestBody UserRequestDTO userDTO) {
-        return userService.updateUser(userDTO);
+    public ResponseEntity<UserRequestDTO> updateUser(@Validated(OnUpdate.class) @RequestBody UserRequestDTO userDTO) {
+        return ResponseEntity
+                .ok()
+                .body(userService.updateUser(userDTO));
     }
 
     @DeleteMapping("/{id}")
@@ -55,7 +73,9 @@ public class UsersController {
     }
 
     @DeleteMapping("favorite-books/{userId}")
-    public void deleteFavoriteBook(@PathVariable int userId, @RequestParam int bookId) {
+    public ResponseEntity<UserResponseDTO> deleteFavoriteBook(@PathVariable int userId, @RequestParam int bookId) {
         userService.deleteFavoriteBook(userId, bookId);
+
+        return ResponseEntity.noContent().build();
     }
 }
