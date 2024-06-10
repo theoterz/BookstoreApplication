@@ -14,7 +14,7 @@ import org.hibernate.annotations.OnDeleteAction;
 public class CartItem {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "cart_item_id")
     private Integer cartItemId;
 
