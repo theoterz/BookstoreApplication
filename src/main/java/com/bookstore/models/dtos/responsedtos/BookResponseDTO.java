@@ -1,17 +1,5 @@
 package com.bookstore.models.dtos.responsedtos;
 
-import lombok.*;
-
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
-public class BookResponseDTO {
-
-    private Integer bookId;
-    private String title;
-    private String author;
-    private String description;
-    private double price;
-    private boolean availability;
-    private String genreName;
+public record BookResponseDTO(int bookId, String title, String author, String description, double price,
+                              boolean availability, String genreName) {
 }

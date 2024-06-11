@@ -8,11 +8,10 @@ import com.bookstore.models.entities.Genre;
 import com.bookstore.models.modelmappers.GenreMapper;
 import com.bookstore.repositories.GenreRepository;
 import com.bookstore.services.interfaces.IGenreService;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.NoSuchElementException;
 
 @Service
@@ -28,8 +27,8 @@ public class GenreService implements IGenreService {
 
     @Override
     @Transactional(readOnly = true)
-    public Page<GenreResponseDTO> getGenres(Pageable pageable) {
-        return genreRepository.findAll(pageable).map(genreMapper::genreToGenreResponseDTO);
+    public List<GenreResponseDTO> getGenres() {
+        return genreRepository.findAllGenreDTOs();
     }
 
     @Override
@@ -49,8 +48,8 @@ public class GenreService implements IGenreService {
     @Override
     @Transactional(readOnly = true)
     public GenreResponseDTO getGenreDTOById(int genreId) {
-        return genreMapper.genreToGenreResponseDTO(genreRepository.findById(genreId)
-                .orElseThrow(() -> new NoSuchElementException(ErrorMessages.GENRE_NOT_FOUND)));
+        return genreRepository.findDTOById(genreId)
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessages.GENRE_NOT_FOUND));
     }
 
     @Override

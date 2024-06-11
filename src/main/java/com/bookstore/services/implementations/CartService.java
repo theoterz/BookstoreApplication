@@ -10,12 +10,11 @@ import com.bookstore.models.modelmappers.CartMapper;
 import com.bookstore.repositories.CartRepository;
 import com.bookstore.services.interfaces.ICartService;
 import com.bookstore.services.interfaces.IUserService;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.NoSuchElementException;
 
 @Service
@@ -33,8 +32,11 @@ public class CartService implements ICartService {
 
     @Override
     @Transactional(readOnly = true)
-    public Page<CartResponseDTO> getAllCarts(Pageable pageable) {
-        return cartRepository.findAll(pageable).map(cartMapper::cartToCartResponseDTO);
+    public List<CartResponseDTO> getAllCarts() {
+        return cartRepository.findAll()
+                .stream()
+                .map(cartMapper::cartToCartResponseDTO)
+                .toList();
     }
 
     @Override

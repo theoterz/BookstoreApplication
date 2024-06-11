@@ -36,8 +36,7 @@ public class CartItemService implements ICartItemService {
     @Override
     @Transactional(readOnly = true)
     public List<CartItemResponseDTO> getAllCartItemDTOs() {
-        return cartItemRepository.
-                findAll().stream().map(cartItemMapper::cartItemToCartItemResponseDTO).toList();
+        return cartItemRepository.findAllDTOs();
     }
 
     @Override
@@ -48,17 +47,13 @@ public class CartItemService implements ICartItemService {
     @Override
     @Transactional(readOnly = true)
     public List<CartItemResponseDTO> getCartItemDTOsByCartId(int cartId) {
-        return cartItemRepository.findByCartCartId(cartId)
-                .stream().map(cartItemMapper::cartItemToCartItemResponseDTO).toList();
+        return cartItemRepository.findCartItemDTOsByCartId(cartId);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<CartItemResponseDTO> getCartItemDTOsByUserId(int userId) {
-        return cartItemRepository.findByCartUserUserId(userId)
-                .stream()
-                .map(cartItemMapper::cartItemToCartItemResponseDTO)
-                .toList();
+        return cartItemRepository.findCartItemByUserId(userId);
     }
 
     @Override
@@ -109,7 +104,7 @@ public class CartItemService implements ICartItemService {
         cartViewDTO.setCartItems(
                 cartItems
                         .stream()
-                        .filter(cartItem -> cartItem.getCartId().equals(cartViewDTO.getCartId()))
+                        .filter(cartItem -> cartItem.cartId() == cartViewDTO.getCartId())
                         .toList()
         );
     }

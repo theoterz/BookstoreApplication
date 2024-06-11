@@ -124,7 +124,7 @@ public class OrderService implements IOrderService {
     private void mapOrderItemsToOrder(OrderResponseDTO order, List<OrderItemResponseDTO> orderItems) {
          order.setOrderItems(orderItems
                  .stream()
-                 .filter(orderItem -> orderItem.getOrderId().equals(order.getOrderId()))
+                 .filter(orderItem -> orderItem.orderId() == order.getOrderId())
                  .toList());
     }
 }
