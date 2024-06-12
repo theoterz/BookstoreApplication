@@ -9,6 +9,8 @@ import com.bookstore.models.entities.Book;
 import com.bookstore.models.entities.User;
 import com.bookstore.models.modelmappers.UserMapper;
 import com.bookstore.repositories.UserRepository;
+import com.bookstore.services.interfaces.IBookService;
+import com.bookstore.services.interfaces.ICartService;
 import com.bookstore.services.interfaces.IUserService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -22,11 +24,13 @@ import java.util.NoSuchElementException;
 public class UserService implements IUserService {
 
     private final UserMapper userMapper;
-    private final BookService bookService;
+    private final ICartService cartService;
+    private final IBookService bookService;
     private final UserRepository userRepository;
 
-    public UserService(UserMapper userMapper, BookService bookService, UserRepository userRepository) {
+    public UserService(UserMapper userMapper, ICartService cartService, IBookService bookService, UserRepository userRepository) {
         this.userMapper = userMapper;
+        this.cartService = cartService;
         this.bookService = bookService;
         this.userRepository = userRepository;
     }
@@ -59,7 +63,11 @@ public class UserService implements IUserService {
             throw new DuplicateEntityException(ErrorMessages.USER_EMAIL_ASSIGNED);
 
         User user = userMapper.userRequestDTOToUser(userDTO);
-        return userMapper.userToUserRequestDTO(userRepository.save(user));
+        User newUser = userRepository.save(user);
+
+        cartService.createCart(newUser);
+
+        return userMapper.userToUserRequestDTO(newUser);
     }
 
     @Override

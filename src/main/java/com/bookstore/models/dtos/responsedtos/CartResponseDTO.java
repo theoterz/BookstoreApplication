@@ -13,7 +13,7 @@ import java.util.List;
 public class CartResponseDTO {
 
     private Integer cartId;
-    private String userId;
+    private int userId;
     private LocalDate createdAt;
     private List<CartItemResponseDTO> cartItems;
 }

@@ -2,14 +2,12 @@ package com.bookstore.services.implementations;
 
 import com.bookstore.exceptions.DuplicateEntityException;
 import com.bookstore.exceptions.ErrorMessages;
-import com.bookstore.models.dtos.requestdtos.CartRequestDTO;
 import com.bookstore.models.dtos.responsedtos.CartResponseDTO;
 import com.bookstore.models.entities.Cart;
 import com.bookstore.models.entities.User;
 import com.bookstore.models.modelmappers.CartMapper;
 import com.bookstore.repositories.CartRepository;
 import com.bookstore.services.interfaces.ICartService;
-import com.bookstore.services.interfaces.IUserService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,12 +19,10 @@ import java.util.NoSuchElementException;
 public class CartService implements ICartService {
 
     private final CartMapper cartMapper;
-    private final IUserService userService;
     private final CartRepository cartRepository;
 
-    public CartService(CartMapper cartMapper, IUserService userService, CartRepository cartRepository) {
+    public CartService(CartMapper cartMapper, CartRepository cartRepository) {
         this.cartMapper = cartMapper;
-        this.userService = userService;
         this.cartRepository = cartRepository;
     }
 
@@ -42,7 +38,8 @@ public class CartService implements ICartService {
     @Override
     @Transactional(readOnly = true)
     public CartResponseDTO getCartByUserId(Integer userId) {
-        return cartMapper.cartToCartResponseDTO(cartRepository.findByUserUserId(userId));
+        return cartMapper.cartToCartResponseDTO(cartRepository.findByUserUserId(userId)
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessages.CART_NOT_FOUND)));
     }
 
     @Override
@@ -60,40 +57,16 @@ public class CartService implements ICartService {
 
     @Override
     @Transactional
-    public CartRequestDTO createCart(CartRequestDTO cartDTO) throws DuplicateEntityException {
+    public void createCart(User user) throws DuplicateEntityException {
 
-        if (cartRepository.existsByUserUserId(cartDTO.getUserId()))
+        if (cartRepository.existsByUserUserId(user.getUserId()))
             throw new DuplicateEntityException(ErrorMessages.CART_USER_ASSIGNMENT);
 
-        User user =  userService.getUserById(cartDTO.getUserId());
-
-        Cart cart = cartMapper.cartRequestDTOToCart(cartDTO);
+        Cart cart = new Cart();
 
         cart.setUser(user);
         cart.setCreatedAt(LocalDate.now());
 
-        return cartMapper.cartToCartRequestDTO(cartRepository.save(cart));
-    }
-
-    @Override
-    @Transactional
-    public CartRequestDTO updateCart(CartRequestDTO cartDTO) {
-
-        Cart cart = cartRepository.findById(cartDTO.getCartId())
-                .orElseThrow(() -> new NoSuchElementException(ErrorMessages.CART_NOT_FOUND));
-
-        cart.setUser(userService.getUserById(cartDTO.getUserId()));
-
-        return cartMapper.cartToCartRequestDTO(cart);
-    }
-
-    @Override
-    @Transactional
-    public void deleteCart(Integer cartId) {
-
-        if (!cartRepository.existsById(cartId))
-            throw new NoSuchElementException(ErrorMessages.CART_NOT_FOUND);
-
-        cartRepository.deleteById(cartId);
+        cartRepository.save(cart);
     }
 }
