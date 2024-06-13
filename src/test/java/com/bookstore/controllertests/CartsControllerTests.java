@@ -5,8 +5,6 @@ import com.bookstore.models.dtos.responsedtos.CartResponseDTO;
 import com.bookstore.services.implementations.CartItemService;
 import com.bookstore.services.implementations.CartService;
 import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,11 +17,11 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-import java.io.UnsupportedEncodingException;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.NoSuchElementException;
 
+import static com.bookstore.util.JSONHelperClass.getJSONArray;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
@@ -119,14 +117,4 @@ class CartsControllerTests {
                 .andExpect(status().isNotFound());
     }
 
-    private JSONArray getJSONArray(MvcResult result, String arrayName) {
-
-        try {
-            String responseContent = result.getResponse().getContentAsString();
-            JSONObject jsonObject = new JSONObject(responseContent);
-            return jsonObject.getJSONArray(arrayName);
-        } catch (JSONException | UnsupportedEncodingException e) {
-            throw new RuntimeException(e);
-        }
-    }
 }

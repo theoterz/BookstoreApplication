@@ -4,12 +4,7 @@ import com.bookstore.exceptions.DuplicateEntityException;
 import com.bookstore.models.dtos.requestdtos.BookRequestDTO;
 import com.bookstore.models.dtos.responsedtos.BookResponseDTO;
 import com.bookstore.services.implementations.BookService;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -22,10 +17,11 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-import java.io.UnsupportedEncodingException;
 import java.time.LocalDate;
 import java.util.NoSuchElementException;
 
+import static com.bookstore.util.JSONHelperClass.getJSONArray;
+import static com.bookstore.util.JSONHelperClass.toJson;
 import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -153,7 +149,7 @@ class BooksControllerTests {
                         .andExpect(status().isBadRequest())
                 .andReturn();
 
-        JSONArray errorsArray = getErrorsArray(result);
+        JSONArray errorsArray = getJSONArray(result, "errors");
 
         //Tests if all the validation errors are caught
         assertNotNull(errorsArray);
@@ -222,7 +218,7 @@ class BooksControllerTests {
                 .andExpect(status().isBadRequest())
                 .andReturn();
 
-        JSONArray errorsArray = getErrorsArray(result);
+        JSONArray errorsArray = getJSONArray(result, "errors");
 
         //Tests if all the validation errors are caught
         assertNotNull(errorsArray);
@@ -249,23 +245,4 @@ class BooksControllerTests {
                 .andExpect(status().isNotFound());
     }
 
-    private String toJson(Object object) {
-
-        try {
-            return new ObjectMapper().registerModule(new JavaTimeModule()).writeValueAsString(object);
-        } catch (JsonProcessingException exception) {
-            throw new RuntimeException(exception);
-        }
-    }
-
-    private JSONArray getErrorsArray(MvcResult result) {
-
-        try {
-            String responseContent = result.getResponse().getContentAsString();
-            JSONObject jsonObject = new JSONObject(responseContent);
-            return jsonObject.getJSONArray("errors");
-        } catch (JSONException | UnsupportedEncodingException e) {
-            throw new RuntimeException(e);
-        }
-    }
 }
