@@ -81,8 +81,6 @@ public class CartItemService implements ICartItemService {
         CartItem cartItem = cartItemRepository.findById(cartItemDTO.getCartItemId())
                 .orElseThrow(() -> new NoSuchElementException(ErrorMessages.CART_ITEM_NOT_FOUND));
 
-        cartItem.setCart(cartService.getCartById(cartItemDTO.getCartId()));
-
         cartItem.setQuantity(cartItemDTO.getQuantity());
 
         cartItem.setTotalPrice(cartItem.getQuantity() * cartItem.getBook().getPrice());
