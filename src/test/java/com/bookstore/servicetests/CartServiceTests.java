@@ -4,8 +4,11 @@ import com.bookstore.exceptions.DuplicateEntityException;
 import com.bookstore.models.dtos.responsedtos.CartResponseDTO;
 import com.bookstore.models.entities.Cart;
 import com.bookstore.models.entities.User;
+import com.bookstore.models.modelmappers.CartMapper;
 import com.bookstore.repositories.CartRepository;
 import com.bookstore.services.implementations.CartService;
+import com.bookstore.services.interfaces.ICartService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -26,102 +29,124 @@ import static org.mockito.Mockito.*;
 @SpringBootTest
 class CartServiceTests {
 
-    @Autowired
-    CartService cartService;
+    private ICartService sut;
 
     @MockBean
     CartRepository repository;
+
+    @Autowired
+    CartMapper cartMapper;
+
+    private Cart cart;
+    private User user;
+    private CartResponseDTO cartResponseDTO;
+
+    @BeforeEach
+    void setUp() {
+
+        sut = new CartService(cartMapper, repository);
+
+        user = User.builder().userId(1).build();
+
+        cart = Cart
+                .builder()
+                .cartId(1)
+                .user(user)
+                .createdAt(LocalDate.now())
+                .build();
+
+        cartResponseDTO = cartMapper.cartToCartResponseDTO(cart);
+    }
 
     @Test
     @DisplayName("Get Cart By Id - FOUND")
     void getCartByIdFound() {
 
-        Optional<Cart> mockCart = Optional.of(new Cart(1, new User(1, null, null, null), LocalDate.now()));
-        doReturn(mockCart).when(repository).findById(1);
+        doReturn(Optional.of(cart)).when(repository).findById(cart.getCartId());
 
-        Cart returnedCart = cartService.getCartById(1);
+        Cart returnedCart = sut.getCartById(cart.getCartId());
 
-        assertEquals(mockCart.get(), returnedCart);
+        assertEquals(cart, returnedCart);
     }
 
     @Test
     @DisplayName("Get Cart By Id - NOT FOUND")
-    void getCartByIdNotFound() {
+    void getCartByIdThrowsNoSuchElementException() {
 
         doReturn(Optional.empty()).when(repository).findById(1);
 
         assertThrows(NoSuchElementException.class, () ->
-                cartService.getCartById(1));
+                sut.getCartById(1));
     }
 
     @Test
     @DisplayName("Get Cart DTO By Id - FOUND")
     void getCartDTOByIdFound() {
 
-        Optional<Cart> mockCart = Optional.of(new Cart(1, new User(1, null, null, null), LocalDate.now()));
-        CartResponseDTO expectedCart = new CartResponseDTO(1, 1, LocalDate.now(), null);
+        doReturn(Optional.of(cart)).when(repository).findById(cart.getCartId());
 
-        doReturn(mockCart).when(repository).findById(1);
+        CartResponseDTO returnedCart = sut.getCartDTOById(1);
 
-        CartResponseDTO returnedCart = cartService.getCartDTOById(1);
-
-        assertEquals(expectedCart, returnedCart);
+        assertEquals(cartResponseDTO, returnedCart);
     }
 
     @Test
     @DisplayName("Get CartDTO By Id - NOT FOUND")
-    void getCartDTOByIdNotFound() {
+    void getCartDTOByIdThrowsNoSuchElementException() {
 
         doReturn(Optional.empty()).when(repository).findById(1);
 
         assertThrows(NoSuchElementException.class, () ->
-                cartService.getCartDTOById(1));
+                sut.getCartDTOById(1));
     }
 
     @Test
     @DisplayName("Get CartDTO By User Id - FOUND")
     void getCartDTOByUserId() {
 
-        Optional<Cart> mockCart = Optional.of(new Cart(1, new User(1, null, null, null), LocalDate.now()));
-        CartResponseDTO expectedCart = new CartResponseDTO(1, 1, LocalDate.now(), null);
+        doReturn(Optional.of(cart)).when(repository).findByUserUserId(cart.getUser().getUserId());
 
-        doReturn(mockCart).when(repository).findByUserUserId(1);
+        CartResponseDTO returnedCart = sut.getCartByUserId(cart.getUser().getUserId());
 
-        CartResponseDTO returnedCart = cartService.getCartByUserId(1);
-
-        assertEquals(expectedCart, returnedCart);
+        assertEquals(cartResponseDTO, returnedCart);
     }
 
     @Test
     @DisplayName("Get CartDTO By User Id - NOT FOUND")
-    void getCartDTOByUserIdNotFound() {
+    void getCartDTOByUserIdThrowsNoSuchElementException() {
 
         doReturn(Optional.empty()).when(repository).findByUserUserId(1);
 
         assertThrows(NoSuchElementException.class, () ->
-                cartService.getCartByUserId(1));
+                sut.getCartByUserId(1));
     }
 
     @Test
     @DisplayName("Create Cart - SUCCESS")
     void createCartSuccess() throws DuplicateEntityException {
 
-        User mockUser = new User(1, null, null, null);
-        doReturn(false).when(repository).existsByUserUserId(1);
+        doReturn(false).when(repository).existsByUserUserId(any());
+        doReturn(cart).when(repository).save(any());
 
-        cartService.createCart(mockUser);
+        sut.createCart(user);
 
-        verify(repository, times(1)).save(any());
+        Cart cartToBeSaved = Cart
+                .builder()
+                .user(user)
+                .createdAt(LocalDate.now())
+                .build();
+
+        verify(repository).existsByUserUserId(user.getUserId());
+        verify(repository).save(cartToBeSaved);
     }
 
     @Test
     @DisplayName("Create Cart - DUPLICATE")
-    void createCartDuplicate() {
+    void createCartThrowsDuplicateEntityException() {
 
-        User mockUser = new User(1, null, null, null);
-        doReturn(true).when(repository).existsByUserUserId(1);
+        doReturn(true).when(repository).existsByUserUserId(user.getUserId());
 
         assertThrows(DuplicateEntityException.class, () ->
-                cartService.createCart(mockUser));
+                sut.createCart(user));
     }
 }

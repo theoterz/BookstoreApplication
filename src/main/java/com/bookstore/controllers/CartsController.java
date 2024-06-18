@@ -4,7 +4,6 @@ import com.bookstore.models.dtos.responsedtos.CartItemResponseDTO;
 import com.bookstore.models.dtos.responsedtos.CartResponseDTO;
 import com.bookstore.services.interfaces.ICartItemService;
 import com.bookstore.services.interfaces.ICartService;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,7 +22,7 @@ public class CartsController {
     }
 
     @GetMapping
-    public ResponseEntity<List<CartResponseDTO>> getAllCarts(Pageable pageable) {
+    public ResponseEntity<List<CartResponseDTO>> getAllCarts() {
 
         List<CartResponseDTO> carts = cartService.getAllCarts();
         List<CartItemResponseDTO> cartItems = cartItemService.getAllCartItemDTOs();

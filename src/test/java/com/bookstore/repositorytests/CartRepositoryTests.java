@@ -1,7 +1,6 @@
 package com.bookstore.repositorytests;
 
 import com.bookstore.models.entities.Cart;
-import com.bookstore.models.entities.User;
 import com.bookstore.repositories.CartRepository;
 import com.bookstore.repositories.UserRepository;
 import org.junit.jupiter.api.DisplayName;
@@ -11,7 +10,6 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.test.context.jdbc.Sql;
 
 import java.time.LocalDate;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -29,12 +27,18 @@ class CartRepositoryTests{
     @DisplayName("Find Cart By User Id - FOUND")
     void findCartByUserIdSuccess() {
 
-        Optional<User> user = userRepository.findById(1);
+        var user = userRepository.findById(1);
         assertTrue(user.isPresent());
 
         //Execute methods
-        Cart expectedCart = new Cart(1, user.get() , LocalDate.of(2024,5,28));
-        Optional<Cart> returnedCart = cartRepository.findByUserUserId(1);
+        Cart expectedCart = Cart
+                .builder()
+                .cartId(1)
+                .user(user.get())
+                .createdAt(LocalDate.of(2024, 5, 28))
+                .build();
+
+        var returnedCart = cartRepository.findByUserUserId(1);
 
         //Assert results
         assertTrue(returnedCart.isPresent());
@@ -45,7 +49,7 @@ class CartRepositoryTests{
     @DisplayName("Find Cart By User Id - NOT FOUND")
     void findCartByUserIdNotFound() {
 
-        Optional<Cart> returnedCart = cartRepository.findByUserUserId(3);
+        var returnedCart = cartRepository.findByUserUserId(3);
 
         assertTrue(returnedCart.isEmpty());
     }
