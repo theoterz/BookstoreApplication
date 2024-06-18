@@ -1,30 +1,36 @@
 package com.bookstore.controllertests;
 
+import com.bookstore.controllers.BooksController;
+import com.bookstore.controllers.ControllerExceptionHandler;
 import com.bookstore.exceptions.DuplicateEntityException;
 import com.bookstore.models.dtos.requestdtos.BookRequestDTO;
 import com.bookstore.models.dtos.responsedtos.BookResponseDTO;
-import com.bookstore.services.implementations.BookService;
-import org.json.JSONArray;
+import com.bookstore.services.interfaces.IBookService;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectWriter;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.data.domain.*;
+import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
 
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.NoSuchElementException;
 
-import static com.bookstore.util.JSONHelperClass.getJSONArray;
 import static com.bookstore.util.JSONHelperClass.toJson;
-import static org.hamcrest.Matchers.nullValue;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -35,10 +41,74 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class BooksControllerTests {
 
     @MockBean
-    BookService bookService;
+    private IBookService bookService;
 
-    @Autowired
-    MockMvc mockMvc;
+    private MockMvc mockMvc;
+
+    private BookRequestDTO putBookRequest;
+    private BookRequestDTO postBookRequest;
+    private final List<BookResponseDTO> books = new ArrayList<>();
+
+    @BeforeEach
+    void setUp() {
+
+        this.mockMvc = MockMvcBuilders.standaloneSetup(new BooksController(bookService))
+                .setControllerAdvice(ControllerExceptionHandler.class)
+                .setCustomArgumentResolvers(new PageableHandlerMethodArgumentResolver())
+                .build();
+
+        postBookRequest = BookRequestDTO
+                .builder()
+                .title("Book Title")
+                .author("Book Author")
+                .description("Description")
+                .price(12.99)
+                .availability(true)
+                .genreId(1)
+                .isbn("9780452278905")
+                .publicationYear(LocalDate.of(1996, 1, 1))
+                .build();
+
+        putBookRequest = BookRequestDTO
+                .builder()
+                .bookId(1)
+                .title("Another Title")
+                .author("Book Author")
+                .description("Description")
+                .price(12.99)
+                .availability(true)
+                .genreId(1)
+                .publicationYear(LocalDate.of(1996,1,1))
+                .build();
+    }
+
+    @Test
+    @DisplayName("Get All Books")
+    void getAllBooks() throws Exception {
+
+        Pageable pageable = PageRequest.of(0, 2, Sort.by(Sort.Order.asc("title")));
+
+        Page<BookResponseDTO> page = new PageImpl<>(books, pageable, books.size());
+
+        ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
+        ObjectWriter ow = mapper.writer().withDefaultPrettyPrinter();
+        String expectedResponse = ow.writeValueAsString(page);
+
+        doReturn(page).when(bookService).getAllBooks("Book", "Author", "Fantasy",
+                9.99, 20.00, pageable);
+
+        mockMvc.perform(get("/books")
+                        .param("bookTitle", "Book")
+                        .param("authorName", "Author")
+                        .param("genreName", "Fantasy")
+                        .param("minPrice", "9.99")
+                        .param("maxPrice", "20.00")
+                        .param("page", "0")
+                        .param("size", "2")
+                        .param("sort", "title,asc"))
+                .andExpect(status().isOk())
+                .andExpect(content().json(expectedResponse));
+    }
 
     @Test
     @DisplayName("Get Book by Id - FOUND")
@@ -52,18 +122,12 @@ class BooksControllerTests {
         mockMvc.perform(get("/books/{id}", 1))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.bookId").value(1))
-                .andExpect(jsonPath("$.title").value("Book Title"))
-                .andExpect(jsonPath("$.author").value("Book Author"))
-                .andExpect(jsonPath("$.description").value("Description"))
-                .andExpect(jsonPath("$.price").value(9.99))
-                .andExpect(jsonPath("$.availability").value(true))
-                .andExpect(jsonPath("$.genreName").value("Fantasy"));
+                .andExpect(content().json(toJson(book)));
     }
 
     @Test
     @DisplayName("Get book by Id - NOT FOUND")
-    void getBookByIdNotFound() throws Exception {
+    void getBookByIdThrowsNoSuchElementException() throws Exception {
 
         doThrow(NoSuchElementException.class).when(bookService).getBookDTOById(1);
 
@@ -75,154 +139,133 @@ class BooksControllerTests {
     @DisplayName("Create Book - SUCCESS")
     void createBookSuccess() throws Exception {
 
-        BookRequestDTO postBook = new BookRequestDTO(null, "Book Title", "Book Author",
-                "Description", 12.99, true, 1, "9780452278905",
-                LocalDate.of(1996,1,1), null);
+        BookRequestDTO createdBook = BookRequestDTO
+                .builder()
+                .bookId(1)
+                .title("Book Title")
+                .author("Book Author")
+                .description("Description")
+                .price(12.99)
+                .availability(true)
+                .genreId(1)
+                .isbn("9780452278905")
+                .publicationYear(LocalDate.of(1996, 1, 1))
+                .build();
 
-        BookRequestDTO createdBook = new BookRequestDTO(1, "Book Title", "Book Author",
-                "Description", 12.99, true, 1, "9780452278905",
-                LocalDate.of(1996,1,1), null);
-
-        doReturn(createdBook).when(bookService).createBook(postBook);
+        doReturn(createdBook).when(bookService).createBook(postBookRequest);
 
         mockMvc.perform(post("/books")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(toJson(postBook)))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(toJson(postBookRequest)))
                 .andExpect(status().isCreated())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.bookId").value(1))
-                .andExpect(jsonPath("$.title").value("Book Title"))
-                .andExpect(jsonPath("$.author").value("Book Author"))
-                .andExpect(jsonPath("$.description").value("Description"))
-                .andExpect(jsonPath("$.price").value(12.99))
-                .andExpect(jsonPath("$.availability").value(true))
-                .andExpect(jsonPath("$.genreId").value(1))
-                .andExpect(jsonPath("$.isbn").value("9780452278905"))
-                .andExpect(jsonPath("$.publicationYear").value("1996-01-01"))
-                .andExpect(jsonPath("$.publisher").value(nullValue()));
+                .andExpect(content().json(toJson(createdBook)));
     }
 
     @Test
     @DisplayName("Create Book - DUPLICATE BOOK")
-    void createBookDuplicate() throws Exception {
+    void createBookThrowsDuplicateEntityException() throws Exception {
 
-        BookRequestDTO postBook = new BookRequestDTO(null, "Book Title", "Book Author",
-                "Description", 12.99, true, 1, "9780452278905",
-                LocalDate.of(1996,1,1), null);
-
-        doThrow(DuplicateEntityException.class).when(bookService).createBook(postBook);
+        doThrow(DuplicateEntityException.class).when(bookService).createBook(postBookRequest);
 
         mockMvc.perform(post("/books")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(toJson(postBook)))
+                .content(toJson(postBookRequest)))
                 .andExpect(status().isBadRequest());
     }
 
     @Test
     @DisplayName("Create Book - GENRE NOT FOUND")
-    void createBookGenreNotFound() throws Exception {
+    void createBookThrowsNoSuchElementException() throws Exception {
 
-        BookRequestDTO postBook = new BookRequestDTO(null, "Book Title", "Book Author",
-                "Description", 12.99, true, 100, "9780452278905",
-                LocalDate.of(1996,1,1), null);
-
-        doThrow(NoSuchElementException.class).when(bookService).createBook(postBook);
+        doThrow(NoSuchElementException.class).when(bookService).createBook(postBookRequest);
 
         mockMvc.perform(post("/books")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(toJson(postBook)))
+                        .content(toJson(postBookRequest)))
                 .andExpect(status().isNotFound());
     }
 
     @Test
     @DisplayName("Create Book - VALIDATION ERROR")
-    void createBookValidationError() throws Exception {
+    void createBookThrowsMethodArgumentNotValidException() throws Exception {
 
-        BookRequestDTO postBook = new BookRequestDTO(1, " ", " ",
-                "Description", -1, true, -1, "9780452-278905",
-                LocalDate.of(1996,1,1), null);
+        BookRequestDTO notValidPostBook = BookRequestDTO
+                .builder()
+                .bookId(1)
+                .description("Description")
+                .price(-1)
+                .availability(true)
+                .genreId(-1)
+                .isbn("9780452-278905")
+                .publicationYear(LocalDate.of(1996,1,1))
+                .build();
 
-
-        MvcResult result = mockMvc.perform(post("/books")
+        mockMvc.perform(post("/books")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(toJson(postBook)))
-                        .andExpect(status().isBadRequest())
-                .andReturn();
-
-        JSONArray errorsArray = getJSONArray(result, "errors");
-
-        //Tests if all the validation errors are caught
-        assertNotNull(errorsArray);
-        assertEquals(6, errorsArray.length());
+                        .content(toJson(notValidPostBook)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.length()").value(6));
     }
 
     @Test
     @DisplayName("Update Book - SUCCESS")
     void updateBookSuccess() throws Exception {
 
-        BookRequestDTO putBook = new BookRequestDTO(1, "Another Title", "Book Author",
-                "Description", 12.99, true, 1, null,
-                LocalDate.of(1996,1,1), null);
+        BookRequestDTO updatedBook = BookRequestDTO
+                .builder()
+                .bookId(1)
+                .title("Another Title")
+                .author("Book Author")
+                .description("Description")
+                .price(12.99)
+                .availability(true)
+                .genreId(1)
+                .isbn("9780452278905")
+                .publicationYear(LocalDate.of(1996,1,1))
+                .build();
 
-        BookRequestDTO updatedBook = new BookRequestDTO(1, "Another Title", "Book Author",
-                "Description", 12.99, true, 1, "9780452278905",
-                LocalDate.of(1996,1,1), null);
-
-        doReturn(updatedBook).when(bookService).updateBook(putBook);
+        doReturn(updatedBook).when(bookService).updateBook(putBookRequest);
 
         mockMvc.perform(put("/books")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(toJson(putBook)))
+                        .content(toJson(putBookRequest)))
                 .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.bookId").value(1))
-                .andExpect(jsonPath("$.title").value("Another Title"))
-                .andExpect(jsonPath("$.author").value("Book Author"))
-                .andExpect(jsonPath("$.description").value("Description"))
-                .andExpect(jsonPath("$.price").value(12.99))
-                .andExpect(jsonPath("$.availability").value(true))
-                .andExpect(jsonPath("$.genreId").value(1))
-                .andExpect(jsonPath("$.isbn").value("9780452278905"))
-                .andExpect(jsonPath("$.publicationYear").value("1996-01-01"))
-                .andExpect(jsonPath("$.publisher").value(nullValue()));
+                .andExpect(content().json(toJson(updatedBook)));
     }
 
     //A NoSuchElementException is thrown when a book or genre doesn't exist, so the test covers both cases.
     @Test
     @DisplayName("Update Book - NOT FOUND")
-    void updateBookNotFound() throws Exception {
+    void updateBookThrowsNoSuchElementException() throws Exception {
 
-        BookRequestDTO putBook = new BookRequestDTO(1, "Another Title", "Book Author",
-                "Description", 12.99, true, 1, null,
-                LocalDate.of(1996,1,1), null);
-
-        doThrow(NoSuchElementException.class).when(bookService).updateBook(putBook);
+        doThrow(NoSuchElementException.class).when(bookService).updateBook(putBookRequest);
 
         mockMvc.perform(put("/books")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(toJson(putBook)))
+                        .content(toJson(putBookRequest)))
                 .andExpect(status().isNotFound());
     }
 
     @Test
     @DisplayName("Update Book - VALIDATION ERROR")
-    void updateBookValidationError() throws Exception {
+    void updateBookThrowsMethodArgumentNotValidException() throws Exception {
 
-        BookRequestDTO putBook = new BookRequestDTO(null ," ", " ",
-                "Description", -1, true, -1, "9780452-278905",
-                LocalDate.of(1996,1,1), null);
+        BookRequestDTO notValidPutBook = BookRequestDTO
+                .builder()
+                .description("Description")
+                .price(-1)
+                .availability(true)
+                .genreId(-1)
+                .isbn("9780452-278905")
+                .publicationYear(LocalDate.of(1996,1,1))
+                .build();
 
-        MvcResult result = mockMvc.perform(put("/books")
+        mockMvc.perform(put("/books")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(toJson(putBook)))
+                        .content(toJson(notValidPutBook)))
                 .andExpect(status().isBadRequest())
-                .andReturn();
-
-        JSONArray errorsArray = getJSONArray(result, "errors");
-
-        //Tests if all the validation errors are caught
-        assertNotNull(errorsArray);
-        assertEquals(6, errorsArray.length());
+                .andExpect(jsonPath("$.errors.length()").value(6));
     }
 
     @Test
@@ -237,7 +280,7 @@ class BooksControllerTests {
 
     @Test
     @DisplayName("Delete Book - NOT FOUND")
-    void deleteBookFailure() throws Exception {
+    void deleteBookThrowsNoSuchElementException() throws Exception {
 
         doThrow(NoSuchElementException.class).when(bookService).deleteBook(1);
 
