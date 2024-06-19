@@ -2,6 +2,8 @@ package com.bookstore.models.entities;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import java.time.LocalDate;
 
@@ -35,6 +37,7 @@ public class Book {
 
     @ManyToOne
     @JoinColumn(name = "genre_id")
+    @OnDelete(action = OnDeleteAction.NO_ACTION)
     private Genre genre;
 
     @Column(unique = true, nullable = false)
