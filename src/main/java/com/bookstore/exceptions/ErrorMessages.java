@@ -59,6 +59,7 @@ public class ErrorMessages {
     public static final String GENRE_NAME_REQUIRED = "Genre is name required";
     public static final String GENRE_ID_NOT_REQUIRED = "Genre id is not required";
     public static final String GENRE_ALREADY_EXISTS = "This genre already exists";
+    public static final String GENRE_REFERENCED_BY_BOOKS = "This genre is referenced by books";
     public static final String GENRE_ID_POSITIVE = "The genre id should always be a positive integer";
 
     //User Error Messages

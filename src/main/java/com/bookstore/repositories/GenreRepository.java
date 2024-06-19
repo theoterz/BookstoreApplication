@@ -32,4 +32,16 @@ public interface GenreRepository extends JpaRepository<Genre, Integer> {
              WHERE g.genreId = ?1
             """)
     Optional<GenreResponseDTO> findDTOById(int genreId);
+
+    @Query(value =
+            """
+            SELECT CASE WHEN EXISTS
+            (SELECT genre_id
+            FROM books WHERE genre_id = ?1)
+            THEN TRUE
+            ELSE FALSE
+            END;
+            """,
+    nativeQuery = true)
+    boolean genreReferencedByBook(Integer genreId);
 }

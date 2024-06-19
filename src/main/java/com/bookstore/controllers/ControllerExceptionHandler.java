@@ -2,6 +2,7 @@ package com.bookstore.controllers;
 
 import com.bookstore.exceptions.DuplicateEntityException;
 import com.bookstore.exceptions.ErrorMessages;
+import com.bookstore.exceptions.ForeignKeyReferenceException;
 import com.bookstore.models.validation.ValidationErrorResponse;
 import com.bookstore.models.validation.ConstrainViolation;
 import lombok.extern.slf4j.Slf4j;
@@ -36,7 +37,7 @@ public class ControllerExceptionHandler {
     }
 
     /**
-     * This method handles the validation exceptions that are thrown by the controller
+     * This method handles the validation exceptions regarding the request parameters
      * @param exception A HandlerMethodValidationException type exception
      * @return An error response which contains the exception message
      */
@@ -84,6 +85,20 @@ public class ControllerExceptionHandler {
                         .message(ErrorMessages.VALIDATION_ERROR)
                         .errors(errors)
                         .build());
+    }
+
+    /**
+     * This method handles the custom exception thrown by the service layer, when a foreign key is referenced
+     * by another entity
+     * @param exception A ForeignKeyReferenceException type exception
+     * @return An error response which contains the exception message
+     */
+    @ExceptionHandler(ForeignKeyReferenceException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ResponseEntity<ErrorResponse> handleForeignKeyReferenceException(ForeignKeyReferenceException exception) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ErrorResponse.create(exception, HttpStatus.BAD_REQUEST, exception.getMessage()));
     }
 
     /**
