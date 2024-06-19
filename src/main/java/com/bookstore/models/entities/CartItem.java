@@ -28,6 +28,7 @@ public class CartItem {
     @JoinColumn(name = "book_id")
     private Book book;
 
+    @Column
     private int quantity;
 
     @Column(name = "total_price")
