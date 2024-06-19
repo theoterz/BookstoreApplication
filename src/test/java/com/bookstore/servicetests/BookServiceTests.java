@@ -246,12 +246,4 @@ class BookServiceTests {
 
         verify(repository).deleteById(1);
     }
-
-    @Test
-    @DisplayName("Delete Book - NOT FOUND")
-    void deleteBookThrowsNotSuchElementException() {
-        doReturn(false).when(repository).existsById(1);
-        assertThrows(NoSuchElementException.class, () ->
-                sut.deleteBook(1), ErrorMessages.BOOK_NOT_FOUND);
-    }
 }

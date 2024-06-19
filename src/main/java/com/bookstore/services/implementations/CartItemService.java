@@ -92,10 +92,6 @@ public class CartItemService implements ICartItemService {
     @Override
     @Transactional
     public void deleteCartItem(int cartItemId) {
-
-        if (!cartItemRepository.existsById(cartItemId))
-            throw new NoSuchElementException(ErrorMessages.CART_ITEM_NOT_FOUND);
-
         cartItemRepository.deleteById(cartItemId);
     }
 

@@ -167,22 +167,12 @@ class CartItemsControllerTests {
     }
 
     @Test
-    @DisplayName("Delete Cart Item - SUCCESS")
-    void deleteCartItemSuccess() throws Exception {
+    @DisplayName("Delete Cart Item")
+    void deleteCartItem() throws Exception {
 
         mockMvc.perform(delete("/cart-items/{id}",1))
                 .andExpect(status().isNoContent());
 
         verify(cartItemService, times(1)).deleteCartItem(1);
-    }
-
-    @Test
-    @DisplayName("Delete Cart Item - NOT FOUND")
-    void deleteCartItemThrowsNoSuchElementException() throws Exception {
-
-        doThrow(NoSuchElementException.class).when(cartItemService).deleteCartItem(1);
-
-        mockMvc.perform(delete("/cart-items/{id}",1))
-                .andExpect(status().isNotFound());
     }
 }

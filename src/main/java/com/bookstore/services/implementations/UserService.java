@@ -73,10 +73,6 @@ public class UserService implements IUserService {
     @Override
     @Transactional
     public void deleteUser(Integer id) {
-
-        if (!userRepository.existsById(id))
-            throw new NoSuchElementException(ErrorMessages.USER_NOT_FOUND);
-
         userRepository.deleteById(id);
     }
 
@@ -123,7 +119,7 @@ public class UserService implements IUserService {
         Book favoriteBook = bookService.getBookById(bookId);
 
         if (user.getFavoriteBooks().contains(favoriteBook))
-            user.getFavoriteBooks().remove(bookService.getBookById(bookId));
+            user.getFavoriteBooks().remove(favoriteBook);
         else
             throw new NoSuchElementException(ErrorMessages.BOOK_NOT_FOUND);
     }

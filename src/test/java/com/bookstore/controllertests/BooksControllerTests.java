@@ -269,23 +269,12 @@ class BooksControllerTests {
     }
 
     @Test
-    @DisplayName("Delete Book - SUCCESS")
-    void deleteBookSuccess() throws Exception {
+    @DisplayName("Delete Book")
+    void deleteBook() throws Exception {
 
         doNothing().when(bookService).deleteBook(1);
 
         mockMvc.perform(delete("/books/{id}", 1))
                 .andExpect(status().isNoContent());
     }
-
-    @Test
-    @DisplayName("Delete Book - NOT FOUND")
-    void deleteBookThrowsNoSuchElementException() throws Exception {
-
-        doThrow(NoSuchElementException.class).when(bookService).deleteBook(1);
-
-        mockMvc.perform(delete("/books/{id}", 1))
-                .andExpect(status().isNotFound());
-    }
-
 }

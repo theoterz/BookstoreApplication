@@ -80,10 +80,6 @@ public class GenreService implements IGenreService {
     @Override
     @Transactional
     public void deleteGenre(int genreId) {
-
-        if (!genreRepository.existsById(genreId))
-            throw new NoSuchElementException(ErrorMessages.GENRE_NOT_FOUND);
-
         genreRepository.deleteById(genreId);
     }
 }

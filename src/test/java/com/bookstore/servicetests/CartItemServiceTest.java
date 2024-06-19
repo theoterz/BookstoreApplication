@@ -232,22 +232,12 @@ class CartItemServiceTest {
     }
 
     @Test
-    @DisplayName("Delete Cart Item - SUCCESS")
-    void deleteCartItemSuccess() {
+    @DisplayName("Delete Cart Item")
+    void deleteCartItem() {
 
         doReturn(true).when(cartItemRepository).existsById(1);
 
         sut.deleteCartItem(1);
         verify(cartItemRepository).deleteById(1);
-    }
-
-    @Test
-    @DisplayName("Delete Cart Item - NOT FOUND")
-    void deleteCartItemThrowsNoSuchElementException() {
-
-        doReturn(false).when(cartItemRepository).existsById(1);
-
-        assertThrows(NoSuchElementException.class, () ->
-                sut.deleteCartItem(1), ErrorMessages.CART_ITEM_NOT_FOUND);
     }
 }
