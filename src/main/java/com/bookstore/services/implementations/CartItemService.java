@@ -71,7 +71,8 @@ public class CartItemService implements ICartItemService {
 
         cartItem.setTotalPrice(cartItem.getQuantity() * cartItem.getBook().getPrice());
 
-        return cartItemMapper.cartItemToCartItemRequestDTO(cartItemRepository.save(cartItem));
+        cartItemRepository.save(cartItem);
+        return cartItemMapper.cartItemToCartItemRequestDTO(cartItem);
     }
 
     @Override

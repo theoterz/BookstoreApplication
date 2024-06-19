@@ -73,7 +73,9 @@ public class BookService implements IBookService {
 
         Book book = bookMapper.bookRequestDTOToBook(bookDTO);
         book.setGenre(genre);
-        return bookMapper.bookToBookRequestDTO(bookRepository.save(book));
+
+        bookRepository.save(book);
+        return bookMapper.bookToBookRequestDTO(book);
     }
 
     @Override

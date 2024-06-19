@@ -61,7 +61,8 @@ public class GenreService implements IGenreService {
 
         Genre genre = genreMapper.genreRequestDTOToGenre(genreRequestDTO);
 
-        return genreMapper.genreToGenreRequestDTO(genreRepository.save(genre));
+        genreRepository.save(genre);
+        return genreMapper.genreToGenreRequestDTO(genre);
     }
 
     @Override
