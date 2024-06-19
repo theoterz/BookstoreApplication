@@ -52,7 +52,7 @@ class CartItemRepositoryTests {
                 .title("The Green Mile")
                 .author("Stephen King")
                 .price(13.0)
-                .availability(true)
+                .available(true)
                 .genre(genre)
                 .isbn("9780452278905")
                 .publicationYear(LocalDate.of(1996, 1, 1))

@@ -74,7 +74,7 @@ class BookServiceTests {
                 .author("Book Author")
                 .description("Description")
                 .price(9.99)
-                .availability(true)
+                .available(true)
                 .genre(genre)
                 .isbn("9780452278905")
                 .publicationYear(LocalDate.of(1996, 1, 1))
@@ -86,7 +86,7 @@ class BookServiceTests {
                 .author("Book Author")
                 .description("Description")
                 .price(9.99)
-                .availability(true)
+                .available(true)
                 .genreId(genre.getGenreId())
                 .isbn("9780452278905")
                 .publicationYear(LocalDate.of(1996, 1, 1))
@@ -143,7 +143,7 @@ class BookServiceTests {
                 book.getAuthor(),
                 book.getDescription(),
                 book.getPrice(),
-                book.isAvailability(),
+                book.isAvailable(),
                 book.getGenre().getName());
 
         doReturn(Optional.of(book)).when(repository).findById(anyInt());
@@ -174,7 +174,7 @@ class BookServiceTests {
                 .author(postBook.getAuthor())
                 .description(postBook.getDescription())
                 .price(postBook.getPrice())
-                .availability(postBook.isAvailability())
+                .available(postBook.isAvailable())
                 .genre(genre)
                 .isbn(postBook.getIsbn())
                 .publicationYear(postBook.getPublicationYear())

@@ -31,7 +31,7 @@ public class Book {
     private double price;
 
     @Column
-    private boolean availability;
+    private boolean available;
 
     @ManyToOne
     @JoinColumn(name = "genre_id")
