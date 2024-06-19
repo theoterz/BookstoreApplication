@@ -1,6 +1,7 @@
 package com.bookstore.servicetests;
 
 import com.bookstore.exceptions.DuplicateEntityException;
+import com.bookstore.exceptions.ErrorMessages;
 import com.bookstore.models.dtos.responsedtos.CartResponseDTO;
 import com.bookstore.models.entities.Cart;
 import com.bookstore.models.entities.User;
@@ -18,11 +19,11 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(SpringExtension.class)
@@ -32,10 +33,10 @@ class CartServiceTests {
     private ICartService sut;
 
     @MockBean
-    CartRepository repository;
+    private CartRepository repository;
 
     @Autowired
-    CartMapper cartMapper;
+    private CartMapper cartMapper;
 
     private Cart cart;
     private User user;
@@ -59,6 +60,22 @@ class CartServiceTests {
     }
 
     @Test
+    @DisplayName("Get All Carts")
+    void getAllCarts() {
+
+        List<Cart> carts = List.of(cart);
+        List<CartResponseDTO> expectedList = List.of(cartResponseDTO);
+
+        doReturn(carts).when(repository).findAll();
+
+        List<CartResponseDTO> fetchedList = sut.getAllCarts();
+
+        assertFalse(fetchedList.isEmpty());
+        assertEquals(expectedList, fetchedList);
+        verify(repository).findAll();
+    }
+
+    @Test
     @DisplayName("Get Cart By Id - FOUND")
     void getCartByIdFound() {
 
@@ -76,7 +93,7 @@ class CartServiceTests {
         doReturn(Optional.empty()).when(repository).findById(1);
 
         assertThrows(NoSuchElementException.class, () ->
-                sut.getCartById(1));
+                sut.getCartById(1), ErrorMessages.CART_NOT_FOUND);
     }
 
     @Test
@@ -97,7 +114,7 @@ class CartServiceTests {
         doReturn(Optional.empty()).when(repository).findById(1);
 
         assertThrows(NoSuchElementException.class, () ->
-                sut.getCartDTOById(1));
+                sut.getCartDTOById(1), ErrorMessages.CART_NOT_FOUND);
     }
 
     @Test
@@ -118,7 +135,7 @@ class CartServiceTests {
         doReturn(Optional.empty()).when(repository).findByUserUserId(1);
 
         assertThrows(NoSuchElementException.class, () ->
-                sut.getCartByUserId(1));
+                sut.getCartByUserId(1), ErrorMessages.CART_NOT_FOUND);
     }
 
     @Test
@@ -147,6 +164,6 @@ class CartServiceTests {
         doReturn(true).when(repository).existsByUserUserId(user.getUserId());
 
         assertThrows(DuplicateEntityException.class, () ->
-                sut.createCart(user));
+                sut.createCart(user), ErrorMessages.CART_USER_ASSIGNMENT);
     }
 }
