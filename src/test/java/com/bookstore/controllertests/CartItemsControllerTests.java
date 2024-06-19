@@ -1,27 +1,25 @@
 package com.bookstore.controllertests;
 
+import com.bookstore.controllers.CartItemsController;
+import com.bookstore.controllers.ControllerExceptionHandler;
 import com.bookstore.exceptions.DuplicateEntityException;
 import com.bookstore.models.dtos.requestdtos.CartItemRequestDTO;
-import com.bookstore.services.implementations.CartItemService;
-import org.json.JSONArray;
+import com.bookstore.services.interfaces.ICartItemService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.util.NoSuchElementException;
 
-import static com.bookstore.util.JSONHelperClass.getJSONArray;
 import static com.bookstore.util.JSONHelperClass.toJson;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -32,53 +30,60 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class CartItemsControllerTests {
 
     @MockBean
-    CartItemService cartItemService;
+    private ICartItemService cartItemService;
 
-    @Autowired
-    MockMvc mockMvc;
+    private MockMvc mockMvc;
+    private CartItemRequestDTO postCartItem;
+    private CartItemRequestDTO putCartItem;
+    private CartItemRequestDTO cartItemDTO;
 
-    CartItemRequestDTO postCartItem = CartItemRequestDTO
-            .builder()
-            .cartId(1)
-            .bookId(1)
-            .quantity(3)
-            .build();
+    @BeforeEach
+    void setUp() {
 
-    CartItemRequestDTO putCartItem = CartItemRequestDTO
-            .builder()
-            .cartItemId(1)
-            .quantity(2)
-            .build();
+        mockMvc = MockMvcBuilders.standaloneSetup(new CartItemsController(cartItemService))
+                .setControllerAdvice(ControllerExceptionHandler.class)
+                .build();
 
-    @Test
-    @DisplayName("Create Cart Item - SUCCESS")
-    void createCartItemSuccess() throws Exception {
+        postCartItem = CartItemRequestDTO
+                .builder()
+                .cartId(1)
+                .bookId(1)
+                .quantity(3)
+                .build();
 
-        CartItemRequestDTO createdCartItem = CartItemRequestDTO
+        putCartItem  = CartItemRequestDTO
+                .builder()
+                .cartItemId(1)
+                .quantity(3)
+                .build();
+
+        cartItemDTO = CartItemRequestDTO
                 .builder()
                 .cartItemId(1)
                 .cartId(1)
                 .bookId(1)
                 .quantity(3)
                 .build();
+    }
 
-        doReturn(createdCartItem).when(cartItemService).createCartItem(postCartItem);
+    @Test
+    @DisplayName("Create Cart Item - SUCCESS")
+    void createCartItemSuccess() throws Exception {
+
+        doReturn(cartItemDTO).when(cartItemService).createCartItem(postCartItem);
 
         mockMvc.perform(post("/cart-items")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(postCartItem)))
                 .andExpect(status().isCreated())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.cartItemId").value(1))
-                .andExpect(jsonPath("$.cartId").value(1))
-                .andExpect(jsonPath("$.bookId").value(1))
-                .andExpect(jsonPath("$.quantity").value(3));
+                .andExpect(content().json(toJson(cartItemDTO)));
     }
 
     //This test covers the case where a cart or a book doesn't exist
     @Test
     @DisplayName("Create Cart Item - NOT FOUND")
-    void createCartItemNotFound() throws Exception {
+    void createCartItemThrowsNoSuchElementException() throws Exception {
 
         doThrow(NoSuchElementException.class).when(cartItemService).createCartItem(postCartItem);
 
@@ -91,7 +96,7 @@ class CartItemsControllerTests {
     //The test succeeds when a book is already in a cart
     @Test
     @DisplayName("Create Cart Item - DUPLICATE")
-    void createCartItemDuplicate() throws Exception {
+    void createCartItemThrowsDuplicateEntityException() throws Exception {
 
         doThrow(DuplicateEntityException.class).when(cartItemService).createCartItem(postCartItem);
 
@@ -103,53 +108,37 @@ class CartItemsControllerTests {
 
     @Test
     @DisplayName("Create Cart Item - VALIDATION ERROR")
-    void createCartItemValidationError() throws Exception {
+    void createCartItemThrowsMethodArgumentNotValidException() throws Exception {
 
         CartItemRequestDTO notValidPostCartItem = CartItemRequestDTO
                 .builder()
                 .cartItemId(1)
                 .build();
 
-        MvcResult result = mockMvc.perform(post("/cart-items")
+        mockMvc.perform(post("/cart-items")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(notValidPostCartItem)))
                 .andExpect(status().isBadRequest())
-                .andReturn();
-
-        JSONArray errorsArray = getJSONArray(result, "errors");
-
-        assertNotNull(errorsArray);
-        assertEquals(4, errorsArray.length());
+                .andExpect(jsonPath("$.errors.length()").value(4));
     }
 
     @Test
     @DisplayName("Update Cart Item - SUCCESS")
     void updateCartItemSuccess() throws Exception {
 
-        CartItemRequestDTO updatedCart = CartItemRequestDTO
-                .builder()
-                .cartItemId(1)
-                .cartId(1)
-                .bookId(1)
-                .quantity(2)
-                .build();
-
-        doReturn(updatedCart).when(cartItemService).updateCartItem(putCartItem);
+        doReturn(cartItemDTO).when(cartItemService).updateCartItem(putCartItem);
 
         mockMvc.perform(put("/cart-items")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(putCartItem)))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.cartItemId").value(1))
-                .andExpect(jsonPath("$.cartId").value(1))
-                .andExpect(jsonPath("$.bookId").value(1))
-                .andExpect(jsonPath("$.quantity").value(2));
+                .andExpect(content().json(toJson(cartItemDTO)));
     }
 
     @Test
     @DisplayName("Update Cart Item - NOT FOUND")
-    void updateCartItemNotFound() throws Exception {
+    void updateCartItemThrowsNoSuchElementException() throws Exception {
 
         doThrow(NoSuchElementException.class).when(cartItemService).updateCartItem(putCartItem);
 
@@ -161,7 +150,7 @@ class CartItemsControllerTests {
 
     @Test
     @DisplayName("Update Cart Item - VALIDATION ERROR")
-    void updateCartItemValidationError() throws Exception {
+    void updateCartItemThrowsMethodArgumentNotValidException() throws Exception {
 
         CartItemRequestDTO notValidPutCartItem = CartItemRequestDTO
                 .builder()
@@ -170,16 +159,11 @@ class CartItemsControllerTests {
                 .quantity(-1)
                 .build();
 
-        MvcResult result = mockMvc.perform(put("/cart-items")
+       mockMvc.perform(put("/cart-items")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(notValidPutCartItem)))
                 .andExpect(status().isBadRequest())
-                .andReturn();
-
-        JSONArray errorsArray = getJSONArray(result, "errors");
-
-        assertNotNull(errorsArray);
-        assertEquals(4, errorsArray.length());
+                .andExpect(jsonPath("$.errors.length()").value(4));
     }
 
     @Test
@@ -194,7 +178,7 @@ class CartItemsControllerTests {
 
     @Test
     @DisplayName("Delete Cart Item - NOT FOUND")
-    void deleteCartItemNotFound() throws Exception {
+    void deleteCartItemThrowsNoSuchElementException() throws Exception {
 
         doThrow(NoSuchElementException.class).when(cartItemService).deleteCartItem(1);
 
