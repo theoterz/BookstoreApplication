@@ -11,6 +11,7 @@ import org.springframework.test.context.jdbc.Sql;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -30,7 +31,7 @@ class CartItemRepositoryTests {
                 .userId(2)
                 .username("user2")
                 .email("user2@gmail.com")
-                .favoriteBooks(List.of())
+                .favoriteBooks(Set.of())
                 .build();
 
         Cart cart = Cart
@@ -56,6 +57,7 @@ class CartItemRepositoryTests {
                 .genre(genre)
                 .isbn("9780452278905")
                 .publicationYear(LocalDate.of(1996, 1, 1))
+                .favoriteBy(Set.of())
                 .build();
 
         List<CartItem> expectedList = List.of(

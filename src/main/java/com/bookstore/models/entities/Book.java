@@ -6,6 +6,7 @@ import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
 import java.time.LocalDate;
+import java.util.Set;
 
 @Entity
 @Table(name = "books")
@@ -48,4 +49,13 @@ public class Book {
 
     @Column
     private String publisher;
+
+    @ManyToMany(mappedBy = "favoriteBooks")
+    private Set<User> favoriteBy;
+
+
+    public void removeUser(User user) {
+        this.favoriteBy.remove(user);
+        user.getFavoriteBooks().remove(this);
+    }
 }

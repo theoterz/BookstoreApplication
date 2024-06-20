@@ -27,10 +27,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.Optional;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -78,6 +75,7 @@ class BookServiceTests {
                 .genre(genre)
                 .isbn("9780452278905")
                 .publicationYear(LocalDate.of(1996, 1, 1))
+                .favoriteBy(Set.of())
                 .build();
 
         postBook = BookRequestDTO
@@ -240,10 +238,20 @@ class BookServiceTests {
     @DisplayName("Delete Book")
     void deleteBook() {
 
-        doReturn(true).when(repository).existsById(1);
+        doReturn(Optional.of(book)).when(repository).findById(1);
 
         sut.deleteBook(1);
 
         verify(repository).deleteById(1);
+    }
+
+    @Test
+    @DisplayName("Delete Book - NOT FOUND")
+    void deleteBookThrowsNoSuchElementException() {
+
+        doReturn(Optional.empty()).when(repository).findById(1);
+
+        assertThrows(NoSuchElementException.class, () ->
+                sut.deleteBook(1), ErrorMessages.BOOK_NOT_FOUND);
     }
 }

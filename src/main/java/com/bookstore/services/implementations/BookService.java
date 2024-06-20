@@ -6,6 +6,7 @@ import com.bookstore.models.dtos.requestdtos.BookRequestDTO;
 import com.bookstore.models.dtos.responsedtos.BookResponseDTO;
 import com.bookstore.models.entities.Book;
 import com.bookstore.models.entities.Genre;
+import com.bookstore.models.entities.User;
 import com.bookstore.models.modelmappers.BookMapper;
 import com.bookstore.repositories.BookRepository;
 import com.bookstore.services.interfaces.IBookService;
@@ -17,7 +18,9 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashSet;
 import java.util.NoSuchElementException;
+import java.util.Set;
 
 @Service
 public class BookService implements IBookService {
@@ -106,6 +109,15 @@ public class BookService implements IBookService {
     @Override
     @Transactional
     public void deleteBook(int id) {
+
+        Book book = bookRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessages.BOOK_NOT_FOUND));
+
+        Set<User> valuesToRemove = new HashSet<>(book.getFavoriteBy());
+
+        for(User user: valuesToRemove)
+            book.removeUser(user);
+
         bookRepository.deleteById(id);
     }
 }

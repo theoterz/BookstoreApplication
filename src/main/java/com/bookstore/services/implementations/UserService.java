@@ -17,8 +17,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import java.util.HashSet;
 import java.util.NoSuchElementException;
+import java.util.Set;
 
 @Service
 public class UserService implements IUserService {
@@ -73,6 +74,15 @@ public class UserService implements IUserService {
     @Override
     @Transactional
     public void deleteUser(Integer id) {
+
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessages.USER_NOT_FOUND));
+
+        Set<Book> valuesToRemove = new HashSet<>(user.getFavoriteBooks());
+
+        for(Book book: valuesToRemove)
+            user.removeFavoriteBook(book);
+
         userRepository.deleteById(id);
     }
 
@@ -99,12 +109,12 @@ public class UserService implements IUserService {
                 .orElseThrow(() -> new NoSuchElementException(ErrorMessages.USER_NOT_FOUND));
 
         Book book = bookService.getBookById(bookId);
-        List<Book> favoriteBooks = user.getFavoriteBooks();
+        Set<Book> favoriteBooks = user.getFavoriteBooks();
 
         if (favoriteBooks.contains(book))
             throw  new DuplicateEntityException(ErrorMessages.USER_FAVORITE_BOOK_EXISTS);
 
-        favoriteBooks.add(book);
+        user.addFavoriteBook(book);
 
         return bookService.getBookDTOById(bookId);
     }
@@ -119,7 +129,9 @@ public class UserService implements IUserService {
         Book favoriteBook = bookService.getBookById(bookId);
 
         if (user.getFavoriteBooks().contains(favoriteBook))
-            user.getFavoriteBooks().remove(favoriteBook);
+        {
+            user.removeFavoriteBook(favoriteBook);
+        }
         else
             throw new NoSuchElementException(ErrorMessages.BOOK_NOT_FOUND);
     }
