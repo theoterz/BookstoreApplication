@@ -20,7 +20,7 @@ public class Cart {
     @Column(name = "cart_id")
     private Integer cartId;
 
-    @ManyToOne
+    @OneToOne
     @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn(name = "user_id", unique = true)
     private User user;
