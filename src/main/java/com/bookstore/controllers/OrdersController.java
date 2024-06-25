@@ -1,5 +1,6 @@
 package com.bookstore.controllers;
 
+import com.bookstore.exceptions.NoEntityInListException;
 import com.bookstore.models.dtos.requestdtos.OrderRequestDTO;
 import com.bookstore.models.dtos.responsedtos.OrderResponseDTO;
 import com.bookstore.models.validation.OnCreate;
@@ -37,7 +38,8 @@ public class OrdersController {
     }
 
     @PostMapping
-    public ResponseEntity<OrderRequestDTO> placeOrder(@Validated(OnCreate.class) @RequestBody OrderRequestDTO orderDTO) {
+    public ResponseEntity<OrderRequestDTO> placeOrder(@Validated(OnCreate.class) @RequestBody OrderRequestDTO orderDTO)
+            throws NoEntityInListException {
 
         OrderRequestDTO newOrder = orderService.createOrder(orderDTO);
 

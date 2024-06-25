@@ -52,6 +52,7 @@ public class ErrorMessages {
     public static final String SHIPPING_ADDRESS_REQUIRED = "Shipping address is required";
     public static final String ORDER_BILLING_ADDRESS_REQUIRED = "Billing address is required";
     public static final String ORDER_ID_POSITIVE = "The order id should always be a positive integer";
+    public static final String ORDER_EMPTY_CART_ITEM_LIST = "An order cannot be placed when the cart is empty";
 
     //Genre error messages
     public static final String GENRE_NOT_FOUND = "Genre not found";

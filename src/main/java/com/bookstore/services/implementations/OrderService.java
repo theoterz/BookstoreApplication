@@ -2,6 +2,7 @@ package com.bookstore.services.implementations;
 
 import com.bookstore.enums.Status;
 import com.bookstore.exceptions.ErrorMessages;
+import com.bookstore.exceptions.NoEntityInListException;
 import com.bookstore.models.dtos.requestdtos.OrderRequestDTO;
 import com.bookstore.models.dtos.responsedtos.OrderItemResponseDTO;
 import com.bookstore.models.dtos.responsedtos.OrderResponseDTO;
@@ -59,6 +60,7 @@ public class OrderService implements IOrderService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public OrderResponseDTO getOrderById(Integer orderId) {
         OrderResponseDTO order = orderMapper.orderToOrderResponseDTO(orderRepository.findById(orderId)
                 .orElseThrow(() -> new NoSuchElementException(ErrorMessages.ORDER_NOT_FOUND)));
@@ -70,10 +72,12 @@ public class OrderService implements IOrderService {
 
     @Override
     @Transactional
-    public OrderRequestDTO createOrder(OrderRequestDTO orderDTO) {
+    public OrderRequestDTO createOrder(OrderRequestDTO orderDTO) throws NoEntityInListException {
 
         //Fetch the cart items that belong to the cart with the current cart id
         List<CartItem> cartItems = cartItemService.getCartItemsByCartId(orderDTO.getCartId());
+        if(cartItems.isEmpty())
+            throw new NoEntityInListException(ErrorMessages.ORDER_EMPTY_CART_ITEM_LIST);
 
         //Create and save the new order
         Order createdOrder = orderMapper.orderRequestDTOToOrder(orderDTO);
@@ -113,6 +117,7 @@ public class OrderService implements IOrderService {
     }
 
     @Override
+    @Transactional
     public void deleteOrder(int orderId) {
         orderRepository.deleteById(orderId);
     }
