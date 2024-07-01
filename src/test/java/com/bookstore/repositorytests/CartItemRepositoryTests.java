@@ -73,7 +73,15 @@ class CartItemRepositoryTests {
 
         List<CartItem> fetchedList = cartItemRepository.findByCartCartId(2);
 
-        assertEquals(expectedList,fetchedList);
+        assertEquals(expectedList.size(), fetchedList.size());
+        for(int i =0; i < fetchedList.size(); i++) {
+            var fetchedListItem = fetchedList.get(i);
+            var expectedListItem = expectedList.get(i);
+
+            assertEquals(expectedListItem.getCartItemId(), fetchedListItem.getCartItemId());
+            assertEquals(expectedListItem.getCart().getCartId(), fetchedListItem.getCart().getCartId());
+            assertEquals(expectedListItem.getBook().getBookId(), fetchedListItem.getBook().getBookId());
+        }
     }
 
     @Test

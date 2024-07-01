@@ -99,7 +99,6 @@ public class BookService implements IBookService {
         fetchedBook.setPrice(book.getPrice());
         fetchedBook.setAvailable(book.isAvailable());
         fetchedBook.setGenre(genre);
-        fetchedBook.setIsbn(book.getIsbn());
         fetchedBook.setPublicationYear(book.getPublicationYear());
         fetchedBook.setPublisher(book.getPublisher());
 

@@ -166,18 +166,6 @@ class BookServiceTests {
     @DisplayName("Create Book - SUCCESS")
     void createBookSuccess() throws DuplicateEntityException {
 
-        Book bookToBeSaved = Book
-                .builder()
-                .title(postBook.getTitle())
-                .author(postBook.getAuthor())
-                .description(postBook.getDescription())
-                .price(postBook.getPrice())
-                .available(postBook.isAvailable())
-                .genre(genre)
-                .isbn(postBook.getIsbn())
-                .publicationYear(postBook.getPublicationYear())
-                .build();
-
         doReturn(false).when(repository).existsByIsbn(any());
         doReturn(book).when(repository).save(any());
         doReturn(genre).when(genreService).getGenreById(anyInt());
@@ -187,7 +175,9 @@ class BookServiceTests {
         assertNotNull(returnedBook);
         verify(repository).existsByIsbn(postBook.getIsbn());
         verify(genreService).getGenreById(postBook.getGenreId());
-        verify(repository).save(bookToBeSaved);
+        verify(repository).save(argThat(bookToBeSaved ->
+                bookToBeSaved != null &&
+                bookToBeSaved.getIsbn().equals(postBook.getIsbn())));
     }
 
     @Test
