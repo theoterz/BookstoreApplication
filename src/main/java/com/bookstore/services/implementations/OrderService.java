@@ -114,10 +114,6 @@ public class OrderService implements IOrderService {
 
     @Override
     public void deleteOrder(int orderId) {
-
-        if (!orderRepository.existsById(orderId))
-            throw new NoSuchElementException(ErrorMessages.ORDER_NOT_FOUND);
-
         orderRepository.deleteById(orderId);
     }
 

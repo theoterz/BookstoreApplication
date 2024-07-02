@@ -25,9 +25,11 @@ public class CartItem {
     private Cart cart;
 
     @ManyToOne
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn(name = "book_id")
     private Book book;
 
+    @Column
     private int quantity;
 
     @Column(name = "total_price")

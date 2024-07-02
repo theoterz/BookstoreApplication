@@ -2,6 +2,7 @@ package com.bookstore.services.implementations;
 
 import com.bookstore.exceptions.DuplicateEntityException;
 import com.bookstore.exceptions.ErrorMessages;
+import com.bookstore.exceptions.ForeignKeyReferenceException;
 import com.bookstore.models.dtos.requestdtos.GenreRequestDTO;
 import com.bookstore.models.dtos.responsedtos.GenreResponseDTO;
 import com.bookstore.models.entities.Genre;
@@ -61,7 +62,8 @@ public class GenreService implements IGenreService {
 
         Genre genre = genreMapper.genreRequestDTOToGenre(genreRequestDTO);
 
-        return genreMapper.genreToGenreRequestDTO(genreRepository.save(genre));
+        genreRepository.save(genre);
+        return genreMapper.genreToGenreRequestDTO(genre);
     }
 
     @Override
@@ -78,10 +80,10 @@ public class GenreService implements IGenreService {
 
     @Override
     @Transactional
-    public void deleteGenre(int genreId) {
+    public void deleteGenre(int genreId) throws ForeignKeyReferenceException {
 
-        if (!genreRepository.existsById(genreId))
-            throw new NoSuchElementException(ErrorMessages.GENRE_NOT_FOUND);
+        if (genreRepository.genreReferencedByBook(genreId))
+            throw new ForeignKeyReferenceException(ErrorMessages.GENRE_REFERENCED_BY_BOOKS);
 
         genreRepository.deleteById(genreId);
     }

@@ -3,9 +3,9 @@ INSERT INTO genres(genre_id, name) VALUES(2, 'Crime');
 INSERT INTO genres(genre_id, name) VALUES(3, 'Sci-Fi');
 INSERT INTO genres(genre_id, name) VALUES(4, 'Literature');
 
-INSERT INTO books(book_id, title, author, price, availability, genre_id, isbn, publication_year) VALUES(1, 'The Green Mile', 'Stephen King', 13, true, 1, '9780452278905', '1996-01-01');
-INSERT INTO books(book_id, title, author, price, availability, genre_id, isbn, publication_year) VALUES(2, 'The Lord of the Rings', 'J. R. R. Tolkien', 20, true, 1, '9780007105007', '1954-07-29');
-INSERT INTO books(book_id, title, author, price, availability, genre_id, isbn, publication_year) VALUES(3, 'Lord of the Flies', 'William Golding', 9.99, true, 4, '9781573226127', '1954-09-29');
+INSERT INTO books(book_id, title, author, price, available, genre_id, isbn, publication_year) VALUES(1, 'The Green Mile', 'Stephen King', 13, true, 1, '9780452278905', '1996-01-01');
+INSERT INTO books(book_id, title, author, price, available, genre_id, isbn, publication_year) VALUES(2, 'The Lord of the Rings', 'J. R. R. Tolkien', 20, true, 1, '9780007105007', '1954-07-29');
+INSERT INTO books(book_id, title, author, price, available, genre_id, isbn, publication_year) VALUES(3, 'Lord of the Flies', 'William Golding', 9.99, true, 4, '9781573226127', '1954-09-29');
 
 INSERT INTO users (user_Id, username, email) VALUES (1, 'user1', 'user1@gmail.com');
 INSERT INTO users (user_Id, username, email) VALUES (2, 'user2', 'user2@gmail.com');

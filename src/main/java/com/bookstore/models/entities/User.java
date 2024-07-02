@@ -3,7 +3,7 @@ package com.bookstore.models.entities;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.util.List;
+import java.util.Set;
 
 @Entity
 @Table(name = "users")
@@ -31,5 +31,15 @@ public class User {
             inverseJoinColumns = @JoinColumn(name = "book_id"),
             uniqueConstraints = {@UniqueConstraint(columnNames = {"user_id", "book_id"})}
     )
-    private List<Book> favoriteBooks;
+    private Set<Book> favoriteBooks;
+
+    public void addFavoriteBook(Book book) {
+        this.favoriteBooks.add(book);
+        book.getFavoriteBy().add(this);
+    }
+
+    public void removeFavoriteBook(Book book) {
+        this.favoriteBooks.remove(book);
+        book.getFavoriteBy().remove(this);
+    }
 }

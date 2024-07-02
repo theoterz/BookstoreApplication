@@ -63,7 +63,7 @@ class BooksControllerTests {
                 .author("Book Author")
                 .description("Description")
                 .price(12.99)
-                .availability(true)
+                .available(true)
                 .genreId(1)
                 .isbn("9780452278905")
                 .publicationYear(LocalDate.of(1996, 1, 1))
@@ -76,7 +76,7 @@ class BooksControllerTests {
                 .author("Book Author")
                 .description("Description")
                 .price(12.99)
-                .availability(true)
+                .available(true)
                 .genreId(1)
                 .publicationYear(LocalDate.of(1996,1,1))
                 .build();
@@ -146,7 +146,7 @@ class BooksControllerTests {
                 .author("Book Author")
                 .description("Description")
                 .price(12.99)
-                .availability(true)
+                .available(true)
                 .genreId(1)
                 .isbn("9780452278905")
                 .publicationYear(LocalDate.of(1996, 1, 1))
@@ -195,7 +195,7 @@ class BooksControllerTests {
                 .bookId(1)
                 .description("Description")
                 .price(-1)
-                .availability(true)
+                .available(true)
                 .genreId(-1)
                 .isbn("9780452-278905")
                 .publicationYear(LocalDate.of(1996,1,1))
@@ -219,7 +219,7 @@ class BooksControllerTests {
                 .author("Book Author")
                 .description("Description")
                 .price(12.99)
-                .availability(true)
+                .available(true)
                 .genreId(1)
                 .isbn("9780452278905")
                 .publicationYear(LocalDate.of(1996,1,1))
@@ -255,7 +255,7 @@ class BooksControllerTests {
                 .builder()
                 .description("Description")
                 .price(-1)
-                .availability(true)
+                .available(true)
                 .genreId(-1)
                 .isbn("9780452-278905")
                 .publicationYear(LocalDate.of(1996,1,1))
@@ -269,23 +269,12 @@ class BooksControllerTests {
     }
 
     @Test
-    @DisplayName("Delete Book - SUCCESS")
-    void deleteBookSuccess() throws Exception {
+    @DisplayName("Delete Book")
+    void deleteBook() throws Exception {
 
         doNothing().when(bookService).deleteBook(1);
 
         mockMvc.perform(delete("/books/{id}", 1))
                 .andExpect(status().isNoContent());
     }
-
-    @Test
-    @DisplayName("Delete Book - NOT FOUND")
-    void deleteBookThrowsNoSuchElementException() throws Exception {
-
-        doThrow(NoSuchElementException.class).when(bookService).deleteBook(1);
-
-        mockMvc.perform(delete("/books/{id}", 1))
-                .andExpect(status().isNotFound());
-    }
-
 }

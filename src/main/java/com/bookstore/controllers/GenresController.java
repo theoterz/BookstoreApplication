@@ -1,6 +1,7 @@
 package com.bookstore.controllers;
 
 import com.bookstore.exceptions.DuplicateEntityException;
+import com.bookstore.exceptions.ForeignKeyReferenceException;
 import com.bookstore.models.dtos.requestdtos.GenreRequestDTO;
 import com.bookstore.models.dtos.responsedtos.GenreResponseDTO;
 import com.bookstore.models.validation.OnCreate;
@@ -64,7 +65,8 @@ public class GenresController {
     }
 
     @DeleteMapping("/{genreId}")
-    public ResponseEntity<GenreResponseDTO> deleteGenre(@PathVariable int genreId) {
+    public ResponseEntity<GenreResponseDTO> deleteGenre(@PathVariable int genreId)
+            throws ForeignKeyReferenceException {
 
         genreService.deleteGenre(genreId);
 

@@ -27,10 +27,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.Optional;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -74,10 +71,11 @@ class BookServiceTests {
                 .author("Book Author")
                 .description("Description")
                 .price(9.99)
-                .availability(true)
+                .available(true)
                 .genre(genre)
                 .isbn("9780452278905")
                 .publicationYear(LocalDate.of(1996, 1, 1))
+                .favoriteBy(Set.of())
                 .build();
 
         postBook = BookRequestDTO
@@ -86,7 +84,7 @@ class BookServiceTests {
                 .author("Book Author")
                 .description("Description")
                 .price(9.99)
-                .availability(true)
+                .available(true)
                 .genreId(genre.getGenreId())
                 .isbn("9780452278905")
                 .publicationYear(LocalDate.of(1996, 1, 1))
@@ -143,7 +141,7 @@ class BookServiceTests {
                 book.getAuthor(),
                 book.getDescription(),
                 book.getPrice(),
-                book.isAvailability(),
+                book.isAvailable(),
                 book.getGenre().getName());
 
         doReturn(Optional.of(book)).when(repository).findById(anyInt());
@@ -174,7 +172,7 @@ class BookServiceTests {
                 .author(postBook.getAuthor())
                 .description(postBook.getDescription())
                 .price(postBook.getPrice())
-                .availability(postBook.isAvailability())
+                .available(postBook.isAvailable())
                 .genre(genre)
                 .isbn(postBook.getIsbn())
                 .publicationYear(postBook.getPublicationYear())
@@ -240,7 +238,7 @@ class BookServiceTests {
     @DisplayName("Delete Book")
     void deleteBook() {
 
-        doReturn(true).when(repository).existsById(1);
+        doReturn(Optional.of(book)).when(repository).findById(1);
 
         sut.deleteBook(1);
 
@@ -249,8 +247,10 @@ class BookServiceTests {
 
     @Test
     @DisplayName("Delete Book - NOT FOUND")
-    void deleteBookThrowsNotSuchElementException() {
-        doReturn(false).when(repository).existsById(1);
+    void deleteBookThrowsNoSuchElementException() {
+
+        doReturn(Optional.empty()).when(repository).findById(1);
+
         assertThrows(NoSuchElementException.class, () ->
                 sut.deleteBook(1), ErrorMessages.BOOK_NOT_FOUND);
     }

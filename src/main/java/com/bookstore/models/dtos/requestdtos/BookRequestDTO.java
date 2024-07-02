@@ -33,7 +33,7 @@ public class BookRequestDTO {
     @Positive(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.BOOK_POSITIVE_PRICE)
     private double price;
 
-    private boolean availability;
+    private boolean available;
 
     @NotNull(groups = OnCreate.class, message = ErrorMessages.GENRE_ID_REQUIRED)
     @Positive(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.GENRE_ID_POSITIVE)

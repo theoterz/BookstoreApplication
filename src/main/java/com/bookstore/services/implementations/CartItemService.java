@@ -71,7 +71,8 @@ public class CartItemService implements ICartItemService {
 
         cartItem.setTotalPrice(cartItem.getQuantity() * cartItem.getBook().getPrice());
 
-        return cartItemMapper.cartItemToCartItemRequestDTO(cartItemRepository.save(cartItem));
+        cartItemRepository.save(cartItem);
+        return cartItemMapper.cartItemToCartItemRequestDTO(cartItem);
     }
 
     @Override
@@ -91,10 +92,6 @@ public class CartItemService implements ICartItemService {
     @Override
     @Transactional
     public void deleteCartItem(int cartItemId) {
-
-        if (!cartItemRepository.existsById(cartItemId))
-            throw new NoSuchElementException(ErrorMessages.CART_ITEM_NOT_FOUND);
-
         cartItemRepository.deleteById(cartItemId);
     }
 

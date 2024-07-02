@@ -25,6 +25,7 @@ public class OrderItem {
 
     @ManyToOne
     @JoinColumn(name = "book_id")
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     private Book book;
 
     @Column
