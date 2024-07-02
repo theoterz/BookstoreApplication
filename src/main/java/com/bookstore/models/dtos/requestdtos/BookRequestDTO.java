@@ -5,6 +5,7 @@ import com.bookstore.models.validation.OnCreate;
 import com.bookstore.models.validation.OnUpdate;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -13,6 +14,7 @@ import java.time.LocalDate;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@Builder
 public class BookRequestDTO {
 
     @Null(groups = OnCreate.class, message = ErrorMessages.BOOK_ID_NOT_REQUIRED)

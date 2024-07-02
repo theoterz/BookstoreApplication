@@ -26,7 +26,7 @@ public class BookService implements IBookService {
     private final IGenreService genreService;
     private final BookRepository bookRepository;
 
-    public BookService(BookMapper bookMapper, BookRepository bookRepository, GenreService genreService) {
+    public BookService(BookMapper bookMapper, BookRepository bookRepository, IGenreService genreService) {
         this.bookMapper = bookMapper;
         this.genreService = genreService;
         this.bookRepository = bookRepository;
