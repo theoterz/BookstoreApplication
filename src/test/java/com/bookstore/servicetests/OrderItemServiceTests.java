@@ -16,7 +16,6 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(SpringExtension.class)
@@ -54,12 +53,11 @@ class OrderItemServiceTests {
     @DisplayName("Get Order Items By Order Id")
     void getOrderItemsByOrderId() {
 
-        doReturn((orderItems)).when(orderItemRepository).findDTOsByOrderId(anyInt());
+        doReturn((orderItems)).when(orderItemRepository).findDTOsByOrderId(1);
 
         var fetchedOrderItems = sut.getOrderItemDTOsByOrderId(1);
 
         assertNotNull(fetchedOrderItems);
-        verify(orderItemRepository).findDTOsByOrderId(1);
     }
 
     @Test

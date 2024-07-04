@@ -78,10 +78,7 @@ public class UserService implements IUserService {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException(ErrorMessages.USER_NOT_FOUND));
 
-        Set<Book> valuesToRemove = new HashSet<>(user.getFavoriteBooks());
-
-        for(Book book: valuesToRemove)
-            user.removeFavoriteBook(book);
+        new HashSet<>(user.getFavoriteBooks()).forEach(user::removeFavoriteBook);
 
         userRepository.deleteById(id);
     }

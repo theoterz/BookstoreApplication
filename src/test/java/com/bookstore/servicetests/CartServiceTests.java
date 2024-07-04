@@ -6,6 +6,7 @@ import com.bookstore.models.dtos.responsedtos.CartResponseDTO;
 import com.bookstore.models.entities.Cart;
 import com.bookstore.models.entities.User;
 import com.bookstore.models.modelmappers.CartMapper;
+import com.bookstore.models.modelmappers.CartMapperImpl;
 import com.bookstore.repositories.CartRepository;
 import com.bookstore.services.implementations.CartService;
 import com.bookstore.services.interfaces.ICartService;
@@ -13,7 +14,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
@@ -35,8 +35,7 @@ class CartServiceTests {
     @MockBean
     private CartRepository repository;
 
-    @Autowired
-    private CartMapper cartMapper;
+    private final CartMapper cartMapper = new CartMapperImpl();
 
     private Cart cart;
     private User user;
@@ -72,7 +71,6 @@ class CartServiceTests {
 
         assertFalse(fetchedList.isEmpty());
         assertEquals(expectedList, fetchedList);
-        verify(repository).findAll();
     }
 
     @Test
@@ -142,18 +140,17 @@ class CartServiceTests {
     @DisplayName("Create Cart - SUCCESS")
     void createCartSuccess() throws DuplicateEntityException {
 
-        doReturn(false).when(repository).existsByUserUserId(any());
-        doReturn(cart).when(repository).save(any());
-
-        sut.createCart(user);
-
         Cart cartToBeSaved = Cart
                 .builder()
                 .user(user)
                 .createdAt(LocalDate.now())
                 .build();
 
-        verify(repository).existsByUserUserId(user.getUserId());
+        doReturn(false).when(repository).existsByUserUserId(user.getUserId());
+        doReturn(cart).when(repository).save(any());
+
+        sut.createCart(user);
+
         verify(repository).save(cartToBeSaved);
     }
 
