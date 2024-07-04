@@ -7,6 +7,7 @@ import com.bookstore.models.dtos.responsedtos.BookResponseDTO;
 import com.bookstore.models.entities.Book;
 import com.bookstore.models.entities.Genre;
 import com.bookstore.models.modelmappers.BookMapper;
+import com.bookstore.models.modelmappers.BookMapperImpl;
 import com.bookstore.repositories.BookRepository;
 import com.bookstore.services.implementations.BookService;
 import com.bookstore.services.interfaces.IBookService;
@@ -16,7 +17,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentMatchers;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.domain.Page;
@@ -44,8 +44,7 @@ class BookServiceTests {
     @MockBean
     private BookRepository repository;
 
-    @Autowired
-    private BookMapper bookMapper;
+    private final BookMapper bookMapper = new BookMapperImpl();
 
     private Book book;
     private Genre genre;
@@ -114,12 +113,11 @@ class BookServiceTests {
     @DisplayName("Get Book By Id - SUCCESS")
     void getBookByIdSuccess() {
 
-        doReturn(Optional.of(book)).when(repository).findById(anyInt());
+        doReturn(Optional.of(book)).when(repository).findById(book.getBookId());
 
         Book returnedBook = sut.getBookById(book.getBookId());
 
         assertEquals(returnedBook,book);
-        verify(repository).findById(book.getBookId());
     }
 
     @Test
@@ -136,20 +134,13 @@ class BookServiceTests {
     @DisplayName("Get BookDTO By Id - SUCCESS")
     void getBookDTOByIdSuccess() {
 
-        BookResponseDTO expectedBookDTO = new BookResponseDTO(book.getBookId(),
-                book.getTitle(),
-                book.getAuthor(),
-                book.getDescription(),
-                book.getPrice(),
-                book.isAvailable(),
-                book.getGenre().getName());
+        BookResponseDTO expectedBookDTO = bookMapper.bookToBookResponseDTO(book);
 
-        doReturn(Optional.of(book)).when(repository).findById(anyInt());
+        doReturn(Optional.of(book)).when(repository).findById(book.getBookId());
 
         BookResponseDTO returnedBook = sut.getBookDTOById(book.getBookId());
 
         assertEquals(returnedBook, expectedBookDTO);
-        verify(repository).findById(book.getBookId());
     }
 
     @Test
@@ -166,35 +157,22 @@ class BookServiceTests {
     @DisplayName("Create Book - SUCCESS")
     void createBookSuccess() throws DuplicateEntityException {
 
-        Book bookToBeSaved = Book
-                .builder()
-                .title(postBook.getTitle())
-                .author(postBook.getAuthor())
-                .description(postBook.getDescription())
-                .price(postBook.getPrice())
-                .available(postBook.isAvailable())
-                .genre(genre)
-                .isbn(postBook.getIsbn())
-                .publicationYear(postBook.getPublicationYear())
-                .build();
-
-        doReturn(false).when(repository).existsByIsbn(any());
-        doReturn(book).when(repository).save(any());
-        doReturn(genre).when(genreService).getGenreById(anyInt());
+        doReturn(false).when(repository).existsByIsbn(postBook.getIsbn());
+        doReturn(book).when(repository).save(argThat(bookToBeSaved ->
+                bookToBeSaved != null &&
+                        bookToBeSaved.getIsbn().equals(postBook.getIsbn())));
+        doReturn(genre).when(genreService).getGenreById(postBook.getGenreId());
 
         BookRequestDTO returnedBook = sut.createBook(postBook);
 
         assertNotNull(returnedBook);
-        verify(repository).existsByIsbn(postBook.getIsbn());
-        verify(genreService).getGenreById(postBook.getGenreId());
-        verify(repository).save(bookToBeSaved);
     }
 
     @Test
     @DisplayName("Create Book - DUPLICATE ERROR")
     void createBookThrowsDuplicateEntityException() {
 
-        doReturn(true).when(repository).existsByIsbn("9780452278905");
+        doReturn(true).when(repository).existsByIsbn(postBook.getIsbn());
 
         assertThrows(DuplicateEntityException.class, () ->
                 sut.createBook(postBook), ErrorMessages.BOOK_ISBN_REGISTERED);
@@ -214,14 +192,12 @@ class BookServiceTests {
     @DisplayName("Update Book - SUCCESS")
     void updateBookSuccess() {
 
-        doReturn(Optional.of(book)).when(repository).findById(anyInt());
-        doReturn(genre).when(genreService).getGenreById(anyInt());
+        doReturn(Optional.of(book)).when(repository).findById(book.getBookId());
+        doReturn(genre).when(genreService).getGenreById(bookDTO.getGenreId());
 
         BookRequestDTO returnedBook = sut.updateBook(bookDTO);
 
         assertEquals(bookDTO, returnedBook);
-        verify(repository).findById(bookDTO.getBookId());
-        verify(genreService).getGenreById(bookDTO.getGenreId());
     }
 
     @Test

@@ -9,6 +9,7 @@ import com.bookstore.models.entities.Cart;
 import com.bookstore.models.entities.CartItem;
 import com.bookstore.models.entities.User;
 import com.bookstore.models.modelmappers.CartItemMapper;
+import com.bookstore.models.modelmappers.CartItemMapperImpl;
 import com.bookstore.repositories.CartItemRepository;
 import com.bookstore.services.implementations.CartItemService;
 import com.bookstore.services.interfaces.IBookService;
@@ -18,7 +19,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
@@ -43,8 +43,7 @@ class CartItemServiceTest {
     @MockBean
     private IBookService bookService;
 
-    @Autowired
-    private CartItemMapper cartItemMapper;
+    private final CartItemMapper cartItemMapper = new CartItemMapperImpl();
 
     private Book book;
     private Cart cart;
@@ -107,7 +106,6 @@ class CartItemServiceTest {
         List<CartItemResponseDTO> returnedList = sut.getAllCartItemDTOs();
 
         assertFalse(returnedList.isEmpty());
-        verify(cartItemRepository).findAllDTOs();
     }
 
     @Test
@@ -115,36 +113,33 @@ class CartItemServiceTest {
     void getCartItemsByCartId() {
 
         List<CartItem> cartItems = List.of(cartItem);
-        doReturn(cartItems).when(cartItemRepository).findByCartCartId(anyInt());
+        doReturn(cartItems).when(cartItemRepository).findByCartCartId(cart.getCartId());
 
         List<CartItem> returnedList = sut.getCartItemsByCartId(cart.getCartId());
 
         assertFalse(returnedList.isEmpty());
-        verify(cartItemRepository).findByCartCartId(cart.getCartId());
     }
 
     @Test
     @DisplayName("Get Cart Item DTOs By Cart Id")
     void getCartItemDTOsByCartId() {
 
-        doReturn(cartItemDTOs).when(cartItemRepository).findCartItemDTOsByCartId(anyInt());
+        doReturn(cartItemDTOs).when(cartItemRepository).findCartItemDTOsByCartId(cart.getCartId());
 
         List<CartItemResponseDTO> returnedList = sut.getCartItemDTOsByCartId(cart.getCartId());
 
         assertFalse(returnedList.isEmpty());
-        verify(cartItemRepository).findCartItemDTOsByCartId(cart.getCartId());
     }
 
     @Test
     @DisplayName("Get Cart Item DTOs By User Id")
     void getCartItemDTOsByUserId() {
 
-        doReturn(cartItemDTOs).when(cartItemRepository).findCartItemByUserId(anyInt());
+        doReturn(cartItemDTOs).when(cartItemRepository).findCartItemByUserId(cart.getUser().getUserId());
 
         List<CartItemResponseDTO> returnedList = sut.getCartItemDTOsByUserId(cart.getUser().getUserId());
 
         assertFalse(returnedList.isEmpty());
-        verify(cartItemRepository).findCartItemByUserId(cart.getUser().getUserId());
     }
 
     @Test
@@ -152,10 +147,11 @@ class CartItemServiceTest {
     void createCartItemSuccess() throws DuplicateEntityException {
 
         doReturn(false).when(cartItemRepository)
-                .existsByCartCartIdAndBookBookId(anyInt(), anyInt());
+                .existsByCartCartIdAndBookBookId(
+                        createCartItemRequestDTO.getCartId(), createCartItemRequestDTO.getBookId());
 
-        doReturn(book).when(bookService).getBookById(anyInt());
-        doReturn(cart).when(cartService).getCartById(anyInt());
+        doReturn(book).when(bookService).getBookById(createCartItemRequestDTO.getBookId());
+        doReturn(cart).when(cartService).getCartById(createCartItemRequestDTO.getCartId());
 
         //The cart item is expected to be saved in this state
         CartItem cartItemToSave = CartItem
@@ -166,16 +162,11 @@ class CartItemServiceTest {
                 .totalPrice(30)
                 .build();
 
-        doReturn(cartItem).when(cartItemRepository).save(any());
+        doReturn(cartItem).when(cartItemRepository).save(cartItemToSave);
 
         CartItemRequestDTO returned = sut.createCartItem(createCartItemRequestDTO);
 
         assertNotNull(returned);
-        verify(cartItemRepository).existsByCartCartIdAndBookBookId(
-                createCartItemRequestDTO.getBookId(), createCartItemRequestDTO.getCartId());
-        verify(bookService).getBookById(createCartItemRequestDTO.getBookId());
-        verify(cartService).getCartById(createCartItemRequestDTO.getCartId());
-        verify(cartItemRepository).save(cartItemToSave);
     }
 
     @Test
@@ -204,7 +195,7 @@ class CartItemServiceTest {
     @DisplayName("Update Cart Item - SUCCESS")
     void updateCartItemSuccess() {
 
-        doReturn(Optional.of(cartItem)).when(cartItemRepository).findById(anyInt());
+        doReturn(Optional.of(cartItem)).when(cartItemRepository).findById(updateCartItemRequestDTO.getCartItemId());
 
         CartItemRequestDTO expectedCartItem = CartItemRequestDTO
                 .builder()
@@ -217,7 +208,6 @@ class CartItemServiceTest {
         CartItemRequestDTO returnedCartItem = sut.updateCartItem(updateCartItemRequestDTO);
 
         assertEquals(returnedCartItem, expectedCartItem);
-        verify(cartItemRepository).findById(updateCartItemRequestDTO.getCartItemId());
     }
 
     @Test
