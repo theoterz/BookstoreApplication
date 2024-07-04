@@ -16,3 +16,10 @@ INSERT INTO carts (cart_Id, user_id, created_at) VALUES (2, 2, '2024-05-30');
 INSERT INTO cart_items(cart_item_id, cart_id, book_id, quantity, total_price) VALUES(1, 1, 1, 3, 39.0);
 INSERT INTO cart_items(cart_item_id, cart_id, book_id, quantity, total_price) VALUES(2, 1, 2, 2, 40.0);
 INSERT INTO cart_items(cart_item_id, cart_id, book_id, quantity, total_price) VALUES(3, 2, 1, 1, 13.0);
+
+INSERT INTO orders(order_id, user_id, order_date, status, total_price, billing_address, shipping_address) VALUES(1, 2, '2024-06-25', 1, 33.0, 'Test Street 1', 'Test Street 1');
+INSERT INTO orders(order_id, user_id, order_date, status, total_price, billing_address, shipping_address) VALUES(2, 2, '2024-06-26', 0, 20.0, 'Test Street 2', 'Test Street 2');
+
+INSERT INTO order_items(order_item_id, order_id, book_id, quantity, total_price) VALUES(1, 1, 1, 1, 13.0);
+INSERT INTO order_items(order_item_id, order_id, book_id, quantity, total_price) VALUES(2, 1, 2, 1, 20.0);
+INSERT INTO order_items(order_item_id, order_id, book_id, quantity, total_price) VALUES(3, 2, 2, 1, 20.0);

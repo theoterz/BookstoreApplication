@@ -3,6 +3,7 @@ package com.bookstore.controllers;
 import com.bookstore.exceptions.DuplicateEntityException;
 import com.bookstore.exceptions.ErrorMessages;
 import com.bookstore.exceptions.ForeignKeyReferenceException;
+import com.bookstore.exceptions.NoEntityInListException;
 import com.bookstore.models.validation.ValidationErrorResponse;
 import com.bookstore.models.validation.ConstrainViolation;
 import lombok.extern.slf4j.Slf4j;
@@ -96,6 +97,19 @@ public class ControllerExceptionHandler {
     @ExceptionHandler(ForeignKeyReferenceException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ResponseEntity<ErrorResponse> handleForeignKeyReferenceException(ForeignKeyReferenceException exception) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ErrorResponse.create(exception, HttpStatus.BAD_REQUEST, exception.getMessage()));
+    }
+
+    /**
+     * This method handles the custom exception thrown by the service layer, when a list is empty
+     * @param exception A NoEntityInListException type exception
+     * @return An error response which contains the exception message
+     */
+    @ExceptionHandler(NoEntityInListException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ResponseEntity<ErrorResponse> handleNoEntityInListException(NoEntityInListException exception) {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(ErrorResponse.create(exception, HttpStatus.BAD_REQUEST, exception.getMessage()));
