@@ -6,10 +6,12 @@ import com.bookstore.models.dtos.responsedtos.BookResponseDTO;
 import com.bookstore.models.dtos.responsedtos.UserResponseDTO;
 import com.bookstore.models.validation.OnCreate;
 import com.bookstore.models.validation.OnUpdate;
+import com.bookstore.security.Authorized;
 import com.bookstore.services.interfaces.IUserService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -25,6 +27,7 @@ public class UsersController {
     }
 
     @GetMapping()
+    @PreAuthorize(Authorized.ADMIN)
     public ResponseEntity<Page<UserResponseDTO>> getUsers(Pageable pageable) {
         return ResponseEntity
                 .ok()
@@ -32,6 +35,7 @@ public class UsersController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize(Authorized.ADMIN)
     public ResponseEntity<UserResponseDTO> getUserById(@PathVariable int id) {
         return ResponseEntity
                 .ok()
@@ -53,6 +57,7 @@ public class UsersController {
     }
 
     @PostMapping("favorite-books/{userId}")
+    @PreAuthorize(Authorized.USER)
     public ResponseEntity<BookResponseDTO> addFavoriteBook(@PathVariable int userId, @RequestParam int bookId)
             throws DuplicateEntityException {
         return ResponseEntity
@@ -61,6 +66,7 @@ public class UsersController {
     }
 
     @PutMapping
+    @PreAuthorize(Authorized.USER)
     public ResponseEntity<UserRequestDTO> updateUser(@Validated(OnUpdate.class) @RequestBody UserRequestDTO userDTO) {
         return ResponseEntity
                 .ok()
@@ -68,6 +74,7 @@ public class UsersController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize(Authorized.ADMIN)
     public ResponseEntity<UserResponseDTO> deleteUser(@PathVariable int id) {
 
         userService.deleteUser(id);
@@ -76,6 +83,7 @@ public class UsersController {
     }
 
     @DeleteMapping("favorite-books/{userId}")
+    @PreAuthorize(Authorized.USER)
     public ResponseEntity<UserResponseDTO> deleteFavoriteBook(@PathVariable int userId, @RequestParam int bookId) {
 
         userService.deleteFavoriteBook(userId, bookId);

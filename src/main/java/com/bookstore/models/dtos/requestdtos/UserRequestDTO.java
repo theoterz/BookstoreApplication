@@ -21,6 +21,9 @@ public class UserRequestDTO {
     @NotBlank(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.USER_USERNAME_REQUIRED)
     private String username;
 
+    @NotBlank(groups = {OnCreate.class, OnUpdate.class})
+    private String password;
+
     @NotBlank(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.USER_EMAIL_REQUIRED)
     @Email(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.USER_EMAIL_FORMAT)
     private String email;

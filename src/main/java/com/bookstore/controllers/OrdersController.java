@@ -5,10 +5,12 @@ import com.bookstore.models.dtos.requestdtos.OrderRequestDTO;
 import com.bookstore.models.dtos.responsedtos.OrderResponseDTO;
 import com.bookstore.models.validation.OnCreate;
 import com.bookstore.models.validation.OnUpdate;
+import com.bookstore.security.Authorized;
 import com.bookstore.services.interfaces.IOrderService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -24,6 +26,7 @@ public class OrdersController {
     }
 
     @GetMapping
+    @PreAuthorize(Authorized.ADMIN)
     public ResponseEntity<Page<OrderResponseDTO>> getAllOrders(Pageable pageable) {
         return ResponseEntity
                 .ok()
@@ -31,6 +34,7 @@ public class OrdersController {
     }
 
     @GetMapping("/{orderId}")
+    @PreAuthorize(Authorized.USER)
     public ResponseEntity<OrderResponseDTO> getOrderById(@PathVariable int orderId) {
         return ResponseEntity
                 .ok()
@@ -38,6 +42,7 @@ public class OrdersController {
     }
 
     @PostMapping
+    @PreAuthorize(Authorized.USER)
     public ResponseEntity<OrderRequestDTO> placeOrder(@Validated(OnCreate.class) @RequestBody OrderRequestDTO orderDTO)
             throws NoEntityInListException {
 
@@ -52,6 +57,7 @@ public class OrdersController {
     }
 
     @PutMapping
+    @PreAuthorize(Authorized.ADMIN)
     public ResponseEntity<OrderRequestDTO> updateOrder(@Validated(OnUpdate.class) @RequestBody OrderRequestDTO orderDTO) {
         return ResponseEntity
                 .ok()
@@ -59,6 +65,7 @@ public class OrdersController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize(Authorized.ADMIN)
     public ResponseEntity<OrderRequestDTO> deleteOrder(@PathVariable int id) {
         orderService.deleteOrder(id);
 

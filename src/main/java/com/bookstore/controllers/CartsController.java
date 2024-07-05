@@ -2,9 +2,11 @@ package com.bookstore.controllers;
 
 import com.bookstore.models.dtos.responsedtos.CartItemResponseDTO;
 import com.bookstore.models.dtos.responsedtos.CartResponseDTO;
+import com.bookstore.security.Authorized;
 import com.bookstore.services.interfaces.ICartItemService;
 import com.bookstore.services.interfaces.ICartService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,6 +24,7 @@ public class CartsController {
     }
 
     @GetMapping
+    @PreAuthorize(Authorized.ADMIN)
     public ResponseEntity<List<CartResponseDTO>> getAllCarts() {
 
         List<CartResponseDTO> carts = cartService.getAllCarts();
@@ -37,6 +40,7 @@ public class CartsController {
     }
 
     @GetMapping("/user/{userId}")
+    @PreAuthorize(Authorized.USER)
     public ResponseEntity<CartResponseDTO> getCartByUserId(@PathVariable int userId) {
 
         CartResponseDTO cart = cartService.getCartByUserId(userId);
@@ -50,6 +54,7 @@ public class CartsController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize(Authorized.ADMIN)
     public ResponseEntity<CartResponseDTO> getCartById(@PathVariable int id) {
 
         CartResponseDTO cart = cartService.getCartDTOById(id);
