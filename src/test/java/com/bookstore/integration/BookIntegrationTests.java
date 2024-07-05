@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -55,6 +56,7 @@ class BookIntegrationTests extends BaseIntegrationTest{
     }
 
     @Test
+    @WithMockUser(authorities = {"USER"})
     void getAllBooksTest() throws Exception {
 
         mockMvc.perform(get("/books")
@@ -66,6 +68,7 @@ class BookIntegrationTests extends BaseIntegrationTest{
     }
 
     @Test
+    @WithMockUser(authorities = {"ADMIN"})
     void createBookTest() throws Exception {
 
         BookRequestDTO postRequest = faker.bookProvider().generatePostRequestDTO(genre.getGenreId());
@@ -99,6 +102,7 @@ class BookIntegrationTests extends BaseIntegrationTest{
     }
 
     @Test
+    @WithMockUser(authorities = {"ADMIN"})
     void updateBookTest() throws Exception {
 
         Book book = bookRepository.save(faker.bookProvider().generateBook(genre));
@@ -123,6 +127,7 @@ class BookIntegrationTests extends BaseIntegrationTest{
     }
 
     @Test
+    @WithMockUser(authorities = {"ADMIN"})
     void deleteFavoriteBookTest() throws Exception {
 
         Book book = bookRepository.save(faker.bookProvider().generateBook(genre));
@@ -138,6 +143,7 @@ class BookIntegrationTests extends BaseIntegrationTest{
     }
 
     @Test
+    @WithMockUser(authorities = {"ADMIN"})
     void deleteCartItemsWhenDeletingBookTest() throws Exception {
 
         Book book = bookRepository.save(faker.bookProvider().generateBook(genre));

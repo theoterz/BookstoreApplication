@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -44,6 +45,7 @@ class GenreIntegrationTests extends BaseIntegrationTest{
     }
 
     @Test
+    @WithMockUser(authorities = {"USER"})
     void getAllGenresTest() throws Exception {
 
         mockMvc.perform(get("/genres"))
@@ -52,6 +54,7 @@ class GenreIntegrationTests extends BaseIntegrationTest{
     }
 
     @Test
+    @WithMockUser(authorities = {"ADMIN"})
     void createGenreTest() throws Exception {
         GenreRequestDTO postRequest = faker.genre().generatePostRequestDTO();
 
@@ -82,6 +85,7 @@ class GenreIntegrationTests extends BaseIntegrationTest{
     }
 
     @Test
+    @WithMockUser(authorities = {"ADMIN"})
     void updateGenreTest() throws Exception {
 
         Genre genre = genreRepository.save(faker.genre().generateGenre());
@@ -98,6 +102,7 @@ class GenreIntegrationTests extends BaseIntegrationTest{
     }
 
     @Test
+    @WithMockUser(authorities = {"ADMIN"})
     void deleteGenreTest() throws Exception {
 
         Genre genre = genreRepository.save(faker.genre().generateGenre());

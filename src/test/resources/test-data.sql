@@ -7,8 +7,8 @@ INSERT INTO books(book_id, title, author, price, available, genre_id, isbn, publ
 INSERT INTO books(book_id, title, author, price, available, genre_id, isbn, publication_year) VALUES(2, 'The Lord of the Rings', 'J. R. R. Tolkien', 20, true, 1, '9780007105007', '1954-07-29');
 INSERT INTO books(book_id, title, author, price, available, genre_id, isbn, publication_year) VALUES(3, 'Lord of the Flies', 'William Golding', 9.99, true, 4, '9781573226127', '1954-09-29');
 
-INSERT INTO users (user_Id, username, email) VALUES (1, 'user1', 'user1@gmail.com');
-INSERT INTO users (user_Id, username, email) VALUES (2, 'user2', 'user2@gmail.com');
+INSERT INTO users (user_Id, username, password, email, role) VALUES (1, 'user1', '$2a$10$3B9N/jBEwmQG2kxTmMj20OHvf0Z0m1npECMhdBlbYBYOkhSXdkm3a', 'user1@gmail.com', 0);
+INSERT INTO users (user_Id, username, password, email, role) VALUES (2, 'user2', '$2a$10$HZTKvZLu445XRQLZCQCzxO/Ck2CXrdPtmEZRdyuLXmw5qAjmYTuyu', 'user2@gmail.com', 0);
 
 INSERT INTO carts (cart_Id, user_id, created_at) VALUES (1, 1, '2024-05-28');
 INSERT INTO carts (cart_Id, user_id, created_at) VALUES (2, 2, '2024-05-30');

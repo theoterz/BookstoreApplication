@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -65,6 +66,7 @@ class OrderAndOrderItemsIntegrationTests extends BaseIntegrationTest {
     }
 
     @Test
+    @WithMockUser(authorities = {"USER"})
     void createOrderTest() throws Exception {
         OrderRequestDTO postRequest = faker.order().generatePostRequest(cart.getCartId());
 
@@ -98,6 +100,7 @@ class OrderAndOrderItemsIntegrationTests extends BaseIntegrationTest {
     }
 
     @Test
+    @WithMockUser(authorities = {"ADMIN"})
     void updateOrderTest() throws Exception {
 
         Order order = orderRepository.save(faker.order().generateOrder(user));
@@ -115,6 +118,7 @@ class OrderAndOrderItemsIntegrationTests extends BaseIntegrationTest {
     }
 
     @Test
+    @WithMockUser(authorities = {"ADMIN"})
     void deleteOrderTest() throws Exception {
 
         Genre genre = genreRepository.save(faker.genre().generateGenre());
