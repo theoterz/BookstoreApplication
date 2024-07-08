@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 import java.util.List;
 
 @RestController
@@ -39,12 +40,12 @@ public class CartsController {
                 .body(carts);
     }
 
-    @GetMapping("/user/{userId}")
+    @GetMapping("/user")
     @PreAuthorize(Authorized.USER)
-    public ResponseEntity<CartResponseDTO> getCartByUserId(@PathVariable int userId) {
+    public ResponseEntity<CartResponseDTO> getCartByUser(Principal principal) {
 
-        CartResponseDTO cart = cartService.getCartByUserId(userId);
-        List<CartItemResponseDTO> cartItems = cartItemService.getCartItemDTOsByUserId(userId);
+        CartResponseDTO cart = cartService.getCartByUser(principal.getName());
+        List<CartItemResponseDTO> cartItems = cartItemService.getCartItemDTOsByCartId(cart.getCartId());
 
         cart.setCartItems(cartItems);
 

@@ -16,7 +16,9 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.servlet.mvc.method.annotation.PrincipalMethodArgumentResolver;
 
+import java.security.Principal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,7 +30,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @ExtendWith(SpringExtension.class)
-
 @AutoConfigureMockMvc
 class CartsControllerTests {
 
@@ -37,6 +38,7 @@ class CartsControllerTests {
 
     @MockBean
     private CartItemService cartItemService;
+
 
     private MockMvc mockMvc;
     private CartResponseDTO response;
@@ -48,6 +50,7 @@ class CartsControllerTests {
 
         mockMvc = MockMvcBuilders.standaloneSetup(new CartsController(cartService, cartItemService))
                 .setControllerAdvice(ControllerExceptionHandler.class)
+                .setCustomArgumentResolvers(new PrincipalMethodArgumentResolver())
                 .build();
 
         cartResponseDTO = CartResponseDTO
@@ -109,25 +112,31 @@ class CartsControllerTests {
     }
 
     @Test
-    @DisplayName("Get Cart By User Id - FOUND")
-    void getCartByUserIdFound() throws Exception {
+    @DisplayName("Get Cart By User - FOUND")
+    void getCartByUserFound() throws Exception {
 
-        doReturn(cartResponseDTO).when(cartService).getCartByUserId(cartResponseDTO.getUserId());
-        doReturn(cartItems).when(cartItemService).getCartItemDTOsByUserId(cartResponseDTO.getUserId());
+        Principal mockPrincipal = mock(Principal.class);
 
-        mockMvc.perform(get("/carts/user/{id}",cartResponseDTO.getUserId()))
+        doReturn(cartResponseDTO).when(cartService).getCartByUser(any());
+        doReturn(cartItems).when(cartItemService).getCartItemDTOsByCartId(cartResponseDTO.getCartId());
+
+        mockMvc.perform(get("/carts/user")
+                        .principal(mockPrincipal))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(content().json(toJson(response)));
     }
 
     @Test
-    @DisplayName("Get Cart By User Id - NOT FOUND")
-    void getCartByUserIdThrowsNoSuchElementException() throws Exception {
+    @DisplayName("Get Cart By User - NOT FOUND")
+    void getCartByUserThrowsNoSuchElementException() throws Exception {
 
-        doThrow(NoSuchElementException.class).when(cartService).getCartByUserId(cartResponseDTO.getUserId());
+        Principal mockPrincipal = mock(Principal.class);
 
-        mockMvc.perform(get("/carts/user/{id}", cartResponseDTO.getUserId()))
+        doThrow(NoSuchElementException.class).when(cartService).getCartByUser(any());
+
+        mockMvc.perform(get("/carts/user")
+                        .principal(mockPrincipal))
                 .andExpect(status().isNotFound());
     }
 

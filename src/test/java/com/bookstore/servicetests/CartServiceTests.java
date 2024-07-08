@@ -114,24 +114,24 @@ class CartServiceTests {
     }
 
     @Test
-    @DisplayName("Get CartDTO By User Id - FOUND")
-    void getCartDTOByUserId() {
+    @DisplayName("Get CartDTO By User - FOUND")
+    void getCartDTOByUser() {
 
-        doReturn(Optional.of(cart)).when(repository).findByUserUserId(cart.getUser().getUserId());
+        doReturn(Optional.of(cart)).when(repository).findByUserUsername(anyString());
 
-        CartResponseDTO returnedCart = sut.getCartByUserId(cart.getUser().getUserId());
+        CartResponseDTO returnedCart = sut.getCartByUser(anyString());
 
         assertEquals(cartResponseDTO, returnedCart);
     }
 
     @Test
-    @DisplayName("Get CartDTO By User Id - NOT FOUND")
-    void getCartDTOByUserIdThrowsNoSuchElementException() {
+    @DisplayName("Get CartDTO By User - NOT FOUND")
+    void getCartDTOByUserThrowsNoSuchElementException() {
 
-        doReturn(Optional.empty()).when(repository).findByUserUserId(1);
+        doReturn(Optional.empty()).when(repository).findByUserUsername(anyString());
 
         assertThrows(NoSuchElementException.class, () ->
-                sut.getCartByUserId(1), ErrorMessages.CART_NOT_FOUND);
+                sut.getCartByUser("testUser"), ErrorMessages.CART_NOT_FOUND);
     }
 
     @Test

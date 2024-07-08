@@ -10,6 +10,6 @@ import java.util.Optional;
 @Repository
 @Transactional
 public interface CartRepository extends JpaRepository<Cart, Integer> {
-    Optional<Cart> findByUserUserId(Integer userId);
+    Optional<Cart> findByUserUsername(String username);
     boolean existsByUserUserId(Integer userId);
 }

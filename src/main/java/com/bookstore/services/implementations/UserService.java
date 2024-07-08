@@ -67,8 +67,9 @@ public class UserService implements IUserService, UserDetailsService {
     @Transactional
     public UserRequestDTO createUser(UserRequestDTO userDTO) throws DuplicateEntityException {
 
-        if(userRepository.existsByEmail(userDTO.getEmail()))
-            throw new DuplicateEntityException(ErrorMessages.USER_EMAIL_ASSIGNED);
+        if(userRepository.existsByEmail(userDTO.getEmail()) ||
+                userRepository.existsByUsername(userDTO.getUsername()))
+                    throw new DuplicateEntityException(ErrorMessages.USER_EMAIL_ASSIGNED);
 
         BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
@@ -153,6 +154,6 @@ public class UserService implements IUserService, UserDetailsService {
         if(user.isPresent())
             return new UserPrincipals(user.get());
         else
-            throw new UsernameNotFoundException("");
+            throw new UsernameNotFoundException(ErrorMessages.USER_NOT_FOUND);
     }
 }
