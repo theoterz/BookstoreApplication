@@ -2,6 +2,7 @@ package com.bookstore.controllertests;
 
 import com.bookstore.controllers.ControllerExceptionHandler;
 import com.bookstore.controllers.OrdersController;
+import com.bookstore.data.fakers.CustomFaker;
 import com.bookstore.enums.Status;
 import com.bookstore.exceptions.NoEntityInListException;
 import com.bookstore.models.dtos.requestdtos.OrderRequestDTO;
@@ -26,13 +27,14 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.security.Principal;
 import java.util.List;
 import java.util.NoSuchElementException;
 
 import static com.bookstore.util.JSONHelperClass.toJson;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.doThrow;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -42,12 +44,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class OrdersControllerTests {
 
     @MockBean
+    private Principal mockPrincipal;
+    @MockBean
     private IOrderService orderService;
 
     private MockMvc mockMvc;
     private OrderRequestDTO orderDTO;
     private OrderRequestDTO postDTO;
     private OrderResponseDTO orderResponseDTO;
+    private final CustomFaker faker = new CustomFaker();
 
     @BeforeEach
     void setUp() {
@@ -62,20 +67,9 @@ class OrdersControllerTests {
                 .orderId(1)
                 .build();
 
-        postDTO = OrderRequestDTO
-                .builder()
-                .cartId(1)
-                .billingAddress("Test Street 1")
-                .shippingAddress("Test Street 1")
-                .build();
+        postDTO = faker.order().generatePostRequest();
 
-        orderDTO = OrderRequestDTO
-                .builder()
-                .orderId(1)
-                .status(Status.PROCESSING)
-                .billingAddress("Test Street 1")
-                .shippingAddress("Test Street 1")
-                .build();
+        orderDTO = faker.order().generatePutRequest(orderResponseDTO.getOrderId());
     }
 
     @Test
@@ -91,8 +85,33 @@ class OrdersControllerTests {
         String expectedResponse = ow.writeValueAsString(page);
 
         doReturn(page).when(orderService).getAllOrders(any(Pageable.class));
+        doReturn("username").when(mockPrincipal).getName();
 
         mockMvc.perform(get("/orders")
+                        .principal(mockPrincipal)
+                        .param("page", "0")
+                        .param("size", "2"))
+                .andExpect(status().isOk())
+                .andExpect(content().json(expectedResponse));
+    }
+
+    @Test
+    @DisplayName("Get Orders By User")
+    void getOrdersByUser() throws Exception {
+
+        var orderList = List.of(orderResponseDTO);
+        Pageable pageable = PageRequest.of(0, 2);
+        Page<OrderResponseDTO> page = new PageImpl<>(orderList, pageable, orderList.size());
+
+        ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
+        ObjectWriter ow = mapper.writer().withDefaultPrettyPrinter();
+        String expectedResponse = ow.writeValueAsString(page);
+
+        doReturn("username").when(mockPrincipal).getName();
+        doReturn(page).when(orderService).getOrdersByUser(any(Pageable.class), anyString());
+
+        mockMvc.perform(get("/orders/user")
+                        .principal(mockPrincipal)
                         .param("page", "0")
                         .param("size", "2"))
                 .andExpect(status().isOk())
@@ -124,9 +143,11 @@ class OrdersControllerTests {
     @DisplayName("Create Order")
     void createOrder() throws Exception {
 
-        doReturn(postDTO).when(orderService).createOrder(any());
+        doReturn("username").when(mockPrincipal).getName();
+        doReturn(postDTO).when(orderService).createOrder(any(), anyString());
 
         mockMvc.perform(post("/orders")
+                        .principal(mockPrincipal)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(postDTO)))
                 .andExpect(status().isCreated())
@@ -138,9 +159,11 @@ class OrdersControllerTests {
     @DisplayName("Create Order - EMPTY CART")
     void createOrderThrowsNoEntityInListException() throws Exception {
 
-        doThrow(NoEntityInListException.class).when(orderService).createOrder(any());
+        doReturn("username").when(mockPrincipal).getName();
+        doThrow(NoEntityInListException.class).when(orderService).createOrder(any(), anyString());
 
         mockMvc.perform(post("/orders")
+                        .principal(mockPrincipal)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(postDTO)))
                 .andExpect(status().isBadRequest());
@@ -157,10 +180,11 @@ class OrdersControllerTests {
                 .build();
 
         mockMvc.perform(post("/orders")
+                        .principal(mockPrincipal)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(notValidOrderDTO)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.length()").value(5));
+                .andExpect(jsonPath("$.errors.length()").value(4));
     }
 
     @Test
@@ -182,13 +206,12 @@ class OrdersControllerTests {
 
         OrderRequestDTO notValidOrderDTO = OrderRequestDTO
                 .builder()
-                .cartId(1)
                 .build();
 
         mockMvc.perform(put("/orders")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(notValidOrderDTO)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.length()").value(5));
+                .andExpect(jsonPath("$.errors.length()").value(4));
     }
 }

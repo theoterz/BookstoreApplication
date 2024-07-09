@@ -15,6 +15,8 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import java.security.Principal;
+
 @RestController
 @RequestMapping("/orders")
 public class OrdersController {
@@ -41,12 +43,21 @@ public class OrdersController {
                 .body(orderService.getOrderById(orderId));
     }
 
+    @GetMapping("/user")
+    @PreAuthorize(Authorized.USER)
+    public  ResponseEntity<Page<OrderResponseDTO>> getAllOrdersByUser(Pageable pageable, Principal principal) {
+        return ResponseEntity
+                .ok()
+                .body(orderService.getOrdersByUser(pageable, principal.getName()));
+    }
+
     @PostMapping
     @PreAuthorize(Authorized.USER)
-    public ResponseEntity<OrderRequestDTO> placeOrder(@Validated(OnCreate.class) @RequestBody OrderRequestDTO orderDTO)
+    public ResponseEntity<OrderRequestDTO> placeOrder(@Validated(OnCreate.class) @RequestBody OrderRequestDTO orderDTO,
+                                                      Principal principal)
             throws NoEntityInListException {
 
-        OrderRequestDTO newOrder = orderService.createOrder(orderDTO);
+        OrderRequestDTO newOrder = orderService.createOrder(orderDTO, principal.getName());
 
         return ResponseEntity
                 .created(ServletUriComponentsBuilder

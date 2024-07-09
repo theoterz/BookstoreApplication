@@ -24,10 +24,9 @@ public class OrderProvider extends AbstractProvider<BaseProviders> {
                 .build();
     }
 
-    public OrderRequestDTO generatePostRequest(int cartId) {
+    public OrderRequestDTO generatePostRequest() {
         return OrderRequestDTO
                 .builder()
-                .cartId(cartId)
                 .shippingAddress(faker.address().streetAddress())
                 .billingAddress(faker.address().streetAddress())
                 .build();

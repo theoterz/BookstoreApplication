@@ -1,6 +1,6 @@
 package com.bookstore.servicetests;
 
-import com.bookstore.enums.Status;
+import com.bookstore.data.fakers.CustomFaker;
 import com.bookstore.exceptions.ErrorMessages;
 import com.bookstore.exceptions.NoEntityInListException;
 import com.bookstore.models.dtos.requestdtos.OrderRequestDTO;
@@ -29,7 +29,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -42,6 +41,7 @@ import static org.mockito.Mockito.*;
 class OrderServiceTest {
 
     private IOrderService sut;
+    private final CustomFaker faker = new CustomFaker();
 
     OrderMapper orderMapper = new OrderMapperImpl();
 
@@ -54,6 +54,8 @@ class OrderServiceTest {
     @MockBean
     private IOrderItemService orderItemService;
 
+    private User user;
+    private Cart cart;
     private Order order;
     private OrderRequestDTO createOrderDto;
     private OrderRequestDTO updateOrderDto;
@@ -64,33 +66,18 @@ class OrderServiceTest {
 
         sut = new OrderService(orderMapper, cartService, cartItemService, orderRepository, orderItemService);
 
-        User user = mock(User.class);
+        user = faker.user().generateUser();
+        user.setUserId(1);
 
-        order = Order
-                .builder()
-                .orderId(1)
-                .user(user)
-                .orderDate(LocalDate.now())
-                .shippingAddress("Test Street 1")
-                .billingAddress("Test Street 1")
-                .build();
+        cart = faker.cart().generateCart(user);
+        cart.setCartId(1);
 
-        createOrderDto = OrderRequestDTO
-                .builder()
-                .orderId(1)
-                .cartId(1)
-                .status(Status.PROCESSING)
-                .billingAddress("Test Street 1")
-                .shippingAddress("Test Street 1")
-                .build();
+        order = faker.order().generateOrder(user);
+        order.setOrderId(1);
 
-        updateOrderDto = OrderRequestDTO
-                .builder()
-                .orderId(1)
-                .status(Status.PROCESSING)
-                .billingAddress("Test Street 1")
-                .shippingAddress("Test Street 1")
-                .build();
+        createOrderDto = faker.order().generatePostRequest();
+
+        updateOrderDto = faker.order().generatePutRequest(order.getOrderId());
 
         orderItems = List.of(mock(OrderItemResponseDTO.class));
     }
@@ -108,6 +95,23 @@ class OrderServiceTest {
         doReturn(orderItems).when(orderItemService).getAllOrderItems();
 
         Page<OrderResponseDTO> fetchedPage = sut.getAllOrders(pageable);
+
+        assertTrue(fetchedPage.hasContent());
+    }
+
+    @Test
+    @DisplayName("Get Orders By User")
+    void getOrdersByUser() {
+
+        List<Order> orders = List.of(order);
+
+        Pageable pageable = PageRequest.of(0, 10);
+        Page<Order> page = new PageImpl<>(orders, pageable, orders.size());
+
+        doReturn(page).when(orderRepository).findByUserUsername(pageable, user.getUsername());
+        doReturn(orderItems).when(orderItemService).getOrderItemDTOsByOrderId(order.getOrderId());
+
+        Page<OrderResponseDTO> fetchedPage = sut.getOrdersByUser(pageable, user.getUsername());
 
         assertTrue(fetchedPage.hasContent());
     }
@@ -139,15 +143,15 @@ class OrderServiceTest {
     void createOrder() throws NoEntityInListException {
 
         List<CartItem> cartItems = List.of(mock(CartItem.class), mock(CartItem.class));
-        doReturn(cartItems).when(cartItemService).getCartItemsByCartId(createOrderDto.getCartId());
+        doReturn(cart).when(cartService).getCartByUser(anyString());
+        doReturn(cartItems).when(cartItemService).getCartItemsByCartId(anyInt());
 
-        doReturn(mock(Cart.class)).when(cartService).getCartById(anyInt());
         doReturn(order).when(orderRepository).save(any());
 
         doNothing().when(orderItemService).createOrderItem(any(CartItem.class), any(Order.class));
         doNothing().when(cartItemService).deleteCartItem(anyInt());
 
-        var createdOrder = sut.createOrder(createOrderDto);
+        var createdOrder = sut.createOrder(createOrderDto, user.getUsername());
 
         assertNotNull(createdOrder);
         verify(orderItemService, times(2)).createOrderItem(any(CartItem.class), any(Order.class));
@@ -158,10 +162,13 @@ class OrderServiceTest {
     @DisplayName("Create Order - EMPTY CART")
     void createOrderThrowsNoEntityInListException() {
 
-        doReturn(List.of()).when(cartItemService).getCartItemsByCartId(createOrderDto.getCartId());
+        String username = user.getUsername();
+
+        doReturn(cart).when(cartService).getCartByUser(username);
+        doReturn(List.of()).when(cartItemService).getCartItemsByCartId(cart.getCartId());
 
         assertThrows(NoEntityInListException.class, () ->
-                sut.createOrder(createOrderDto), ErrorMessages.ORDER_EMPTY_CART_ITEM_LIST);
+                sut.createOrder(createOrderDto, username), ErrorMessages.ORDER_EMPTY_CART_ITEM_LIST);
     }
 
     @Test

@@ -6,6 +6,7 @@ import com.bookstore.exceptions.NoEntityInListException;
 import com.bookstore.models.dtos.requestdtos.OrderRequestDTO;
 import com.bookstore.models.dtos.responsedtos.OrderItemResponseDTO;
 import com.bookstore.models.dtos.responsedtos.OrderResponseDTO;
+import com.bookstore.models.entities.Cart;
 import com.bookstore.models.entities.CartItem;
 import com.bookstore.models.entities.Order;
 import com.bookstore.models.modelmappers.OrderMapper;
@@ -60,6 +61,17 @@ public class OrderService implements IOrderService {
     }
 
     @Override
+    public Page<OrderResponseDTO> getOrdersByUser(Pageable pageable, String username) {
+
+        Page<OrderResponseDTO> orders = orderRepository.findByUserUsername(pageable, username).map(orderMapper::orderToOrderResponseDTO);
+
+        orders.forEach(orderResponseDTO ->
+                orderResponseDTO.setOrderItems(orderItemService.getOrderItemDTOsByOrderId(orderResponseDTO.getOrderId())));
+
+        return orders;
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public OrderResponseDTO getOrderById(Integer orderId) {
         OrderResponseDTO order = orderMapper.orderToOrderResponseDTO(orderRepository.findById(orderId)
@@ -72,17 +84,19 @@ public class OrderService implements IOrderService {
 
     @Override
     @Transactional
-    public OrderRequestDTO createOrder(OrderRequestDTO orderDTO) throws NoEntityInListException {
+    public OrderRequestDTO createOrder(OrderRequestDTO orderDTO, String username) throws NoEntityInListException {
+
+        Cart cart = cartService.getCartByUser(username);
 
         //Fetch the cart items that belong to the cart with the current cart id
-        List<CartItem> cartItems = cartItemService.getCartItemsByCartId(orderDTO.getCartId());
+        List<CartItem> cartItems = cartItemService.getCartItemsByCartId(cart.getCartId());
         if(cartItems.isEmpty())
             throw new NoEntityInListException(ErrorMessages.ORDER_EMPTY_CART_ITEM_LIST);
 
         //Create and save the new order
         Order createdOrder = orderMapper.orderRequestDTOToOrder(orderDTO);
 
-        createdOrder.setUser(cartService.getCartById(orderDTO.getCartId()).getUser());
+        createdOrder.setUser(cart.getUser());
         createdOrder.setOrderDate(LocalDate.now());
         createdOrder.setStatus(Status.PROCESSING);
 
