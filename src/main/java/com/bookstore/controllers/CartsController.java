@@ -44,7 +44,7 @@ public class CartsController {
     @PreAuthorize(Authorized.USER)
     public ResponseEntity<CartResponseDTO> getCartByUser(Principal principal) {
 
-        CartResponseDTO cart = cartService.getCartByUser(principal.getName());
+        CartResponseDTO cart = cartService.getCartDTOByUser(principal.getName());
         List<CartItemResponseDTO> cartItems = cartItemService.getCartItemDTOsByCartId(cart.getCartId());
 
         cart.setCartItems(cartItems);

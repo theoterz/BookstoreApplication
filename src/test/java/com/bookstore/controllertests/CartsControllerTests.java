@@ -35,7 +35,8 @@ class CartsControllerTests {
 
     @MockBean
     private ICartService cartService;
-
+    @MockBean
+    private Principal principal;
     @MockBean
     private CartItemService cartItemService;
 
@@ -115,13 +116,11 @@ class CartsControllerTests {
     @DisplayName("Get Cart By User - FOUND")
     void getCartByUserFound() throws Exception {
 
-        Principal mockPrincipal = mock(Principal.class);
-
-        doReturn(cartResponseDTO).when(cartService).getCartByUser(any());
+        doReturn(cartResponseDTO).when(cartService).getCartDTOByUser(any());
         doReturn(cartItems).when(cartItemService).getCartItemDTOsByCartId(cartResponseDTO.getCartId());
 
         mockMvc.perform(get("/carts/user")
-                        .principal(mockPrincipal))
+                        .principal(principal))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(content().json(toJson(response)));
@@ -131,12 +130,10 @@ class CartsControllerTests {
     @DisplayName("Get Cart By User - NOT FOUND")
     void getCartByUserThrowsNoSuchElementException() throws Exception {
 
-        Principal mockPrincipal = mock(Principal.class);
-
-        doThrow(NoSuchElementException.class).when(cartService).getCartByUser(any());
+        doThrow(NoSuchElementException.class).when(cartService).getCartDTOByUser(any());
 
         mockMvc.perform(get("/carts/user")
-                        .principal(mockPrincipal))
+                        .principal(principal))
                 .andExpect(status().isNotFound());
     }
 

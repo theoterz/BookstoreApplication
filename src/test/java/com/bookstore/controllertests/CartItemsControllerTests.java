@@ -16,6 +16,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.security.Principal;
 import java.util.NoSuchElementException;
 
 import static com.bookstore.util.JSONHelperClass.toJson;
@@ -30,6 +31,8 @@ class CartItemsControllerTests {
 
     @MockBean
     private ICartItemService cartItemService;
+    @MockBean
+    private Principal mockPrincipal;
 
     private MockMvc mockMvc;
     private CartItemRequestDTO postCartItem;
@@ -45,7 +48,6 @@ class CartItemsControllerTests {
 
         postCartItem = CartItemRequestDTO
                 .builder()
-                .cartId(1)
                 .bookId(1)
                 .quantity(3)
                 .build();
@@ -59,7 +61,6 @@ class CartItemsControllerTests {
         cartItemDTO = CartItemRequestDTO
                 .builder()
                 .cartItemId(1)
-                .cartId(1)
                 .bookId(1)
                 .quantity(3)
                 .build();
@@ -69,11 +70,13 @@ class CartItemsControllerTests {
     @DisplayName("Create Cart Item - SUCCESS")
     void createCartItemSuccess() throws Exception {
 
-        doReturn(cartItemDTO).when(cartItemService).createCartItem(postCartItem);
+        doReturn("user").when(mockPrincipal).getName();
+        doReturn(cartItemDTO).when(cartItemService).createCartItem(any(CartItemRequestDTO.class), anyString());
 
         mockMvc.perform(post("/cart-items")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(toJson(postCartItem)))
+                        .content(toJson(postCartItem))
+                        .principal(mockPrincipal))
                 .andExpect(status().isCreated())
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(content().json(toJson(cartItemDTO)));
@@ -84,9 +87,11 @@ class CartItemsControllerTests {
     @DisplayName("Create Cart Item - NOT FOUND")
     void createCartItemThrowsNoSuchElementException() throws Exception {
 
-        doThrow(NoSuchElementException.class).when(cartItemService).createCartItem(postCartItem);
+        doReturn("user").when(mockPrincipal).getName();
+        doThrow(NoSuchElementException.class).when(cartItemService).createCartItem(any(CartItemRequestDTO.class), anyString());
 
         mockMvc.perform(post("/cart-items")
+                        .principal(mockPrincipal)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(postCartItem)))
                 .andExpect(status().isNotFound());
@@ -97,9 +102,11 @@ class CartItemsControllerTests {
     @DisplayName("Create Cart Item - DUPLICATE")
     void createCartItemThrowsDuplicateEntityException() throws Exception {
 
-        doThrow(DuplicateEntityException.class).when(cartItemService).createCartItem(postCartItem);
+        doReturn("user").when(mockPrincipal).getName();
+        doThrow(DuplicateEntityException.class).when(cartItemService).createCartItem(any(CartItemRequestDTO.class), anyString());
 
         mockMvc.perform(post("/cart-items")
+                        .principal(mockPrincipal)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(postCartItem)))
                 .andExpect(status().isBadRequest());
@@ -115,10 +122,11 @@ class CartItemsControllerTests {
                 .build();
 
         mockMvc.perform(post("/cart-items")
+                        .principal(mockPrincipal)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(notValidPostCartItem)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.length()").value(4));
+                .andExpect(jsonPath("$.errors.length()").value(3));
     }
 
     @Test
@@ -153,7 +161,6 @@ class CartItemsControllerTests {
 
         CartItemRequestDTO notValidPutCartItem = CartItemRequestDTO
                 .builder()
-                .cartId(1)
                 .bookId(1)
                 .quantity(-1)
                 .build();
@@ -162,7 +169,7 @@ class CartItemsControllerTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(toJson(notValidPutCartItem)))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.length()").value(4));
+                .andExpect(jsonPath("$.errors.length()").value(3));
     }
 
     @Test

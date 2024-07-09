@@ -12,7 +12,6 @@ public interface CartItemMapper {
 
     CartItem cartItemRequestDTOToCartItem(CartItemRequestDTO cartItemDTO);
 
-    @Mapping(source = "cart.cartId", target = "cartId")
     @Mapping(source = "book.bookId", target= "bookId")
     CartItemRequestDTO cartItemToCartItemRequestDTO(CartItem cartItem);
 }

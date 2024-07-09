@@ -45,6 +45,7 @@ class CartItemServiceTest {
 
     private Book book;
     private Cart cart;
+    private User user;
     private CartItem cartItem;
     private ICartItemService sut;
     private CartItemRequestDTO createCartItemRequestDTO;
@@ -58,7 +59,6 @@ class CartItemServiceTest {
 
         createCartItemRequestDTO = CartItemRequestDTO
                 .builder()
-                .cartId(1)
                 .bookId(1)
                 .quantity(3)
                 .build();
@@ -71,7 +71,7 @@ class CartItemServiceTest {
 
         book = Book.builder().bookId(1).price(10).build();
 
-        User user = User.builder().userId(1).build();
+        user = User.builder().userId(1).build();
 
         cart = Cart.builder().cartId(1).user(user).build();
 
@@ -130,26 +130,15 @@ class CartItemServiceTest {
     }
 
     @Test
-    @DisplayName("Get Cart Item DTOs By User Id")
-    void getCartItemDTOsByUserId() {
-
-        doReturn(cartItemDTOs).when(cartItemRepository).findCartItemByUserId(cart.getUser().getUserId());
-
-        List<CartItemResponseDTO> returnedList = sut.getCartItemDTOsByUserId(cart.getUser().getUserId());
-
-        assertFalse(returnedList.isEmpty());
-    }
-
-    @Test
     @DisplayName("Create Cart Item - SUCCESS")
     void createCartItemSuccess() throws DuplicateEntityException {
 
         doReturn(false).when(cartItemRepository)
                 .existsByCartCartIdAndBookBookId(
-                        createCartItemRequestDTO.getCartId(), createCartItemRequestDTO.getBookId());
+                        cart.getCartId(), createCartItemRequestDTO.getBookId());
 
         doReturn(book).when(bookService).getBookById(createCartItemRequestDTO.getBookId());
-        doReturn(cart).when(cartService).getCartById(createCartItemRequestDTO.getCartId());
+        doReturn(cart).when(cartService).getCartByUser(user.getUsername());
 
         //The cart item is expected to be saved in this state
         CartItem cartItemToSave = CartItem
@@ -162,7 +151,7 @@ class CartItemServiceTest {
 
         doReturn(cartItem).when(cartItemRepository).save(cartItemToSave);
 
-        CartItemRequestDTO returned = sut.createCartItem(createCartItemRequestDTO);
+        CartItemRequestDTO returned = sut.createCartItem(createCartItemRequestDTO, user.getUsername());
 
         assertNotNull(returned);
     }
@@ -171,22 +160,25 @@ class CartItemServiceTest {
     @DisplayName("Create Cart Item - DUPLICATE")
     void createCartItemThrowsDuplicateEntityException() {
 
+        doReturn(cart).when(cartService).getCartByUser(user.getUsername());
         doReturn(true).when(cartItemRepository)
-                .existsByCartCartIdAndBookBookId(createCartItemRequestDTO.getBookId(), createCartItemRequestDTO.getCartId());
+                .existsByCartCartIdAndBookBookId(createCartItemRequestDTO.getBookId(), cart.getCartId());
 
         assertThrows(DuplicateEntityException.class, () ->
-                sut.createCartItem(createCartItemRequestDTO), ErrorMessages.BOOK_ALREADY_IN_CART);
+                sut.createCartItem(createCartItemRequestDTO, user.getUsername()), ErrorMessages.BOOK_ALREADY_IN_CART);
     }
 
     @Test
     @DisplayName("Create Cart Item - NOT FOUND")
     void createCartItemThrowsNoSuchElementException() {
 
+        String username = user.getUsername();
+
         doThrow(NoSuchElementException.class).when(cartService)
-                .getCartById(createCartItemRequestDTO.getCartId());
+                .getCartByUser(username);
 
         assertThrows(NoSuchElementException.class, () ->
-                sut.createCartItem(createCartItemRequestDTO), ErrorMessages.CART_NOT_FOUND);
+                sut.createCartItem(createCartItemRequestDTO, username), ErrorMessages.CART_NOT_FOUND);
     }
 
     @Test
@@ -199,7 +191,6 @@ class CartItemServiceTest {
                 .builder()
                 .cartItemId(1)
                 .bookId(1)
-                .cartId(1)
                 .quantity(2)
                 .build();
 

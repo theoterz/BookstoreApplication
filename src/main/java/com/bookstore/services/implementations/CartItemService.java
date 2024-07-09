@@ -6,6 +6,7 @@ import com.bookstore.exceptions.ErrorMessages;
 import com.bookstore.models.dtos.requestdtos.CartItemRequestDTO;
 import com.bookstore.models.dtos.responsedtos.CartItemResponseDTO;
 import com.bookstore.models.dtos.responsedtos.CartResponseDTO;
+import com.bookstore.models.entities.Cart;
 import com.bookstore.models.entities.CartItem;
 import com.bookstore.models.modelmappers.CartItemMapper;
 import com.bookstore.repositories.CartItemRepository;
@@ -51,21 +52,18 @@ public class CartItemService implements ICartItemService {
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public List<CartItemResponseDTO> getCartItemDTOsByUserId(int userId) {
-        return cartItemRepository.findCartItemByUserId(userId);
-    }
-
-    @Override
     @Transactional
-    public CartItemRequestDTO createCartItem(CartItemRequestDTO cartItemDTO) throws DuplicateEntityException{
+    public CartItemRequestDTO createCartItem(CartItemRequestDTO cartItemDTO, String username)
+            throws DuplicateEntityException{
 
-        if (cartItemRepository.existsByCartCartIdAndBookBookId(cartItemDTO.getCartId(), cartItemDTO.getBookId()))
+        Cart cart = (cartService.getCartByUser(username));
+
+        if (cartItemRepository.existsByCartCartIdAndBookBookId(cart.getCartId(), cartItemDTO.getBookId()))
             throw new DuplicateEntityException(ErrorMessages.BOOK_ALREADY_IN_CART);
 
         CartItem cartItem = cartItemMapper.cartItemRequestDTOToCartItem(cartItemDTO);
 
-        cartItem.setCart(cartService.getCartById(cartItemDTO.getCartId()));
+        cartItem.setCart(cart);
 
         cartItem.setBook(bookService.getBookById(cartItemDTO.getBookId()));
 

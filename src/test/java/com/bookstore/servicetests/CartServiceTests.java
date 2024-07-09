@@ -119,7 +119,7 @@ class CartServiceTests {
 
         doReturn(Optional.of(cart)).when(repository).findByUserUsername(anyString());
 
-        CartResponseDTO returnedCart = sut.getCartByUser(anyString());
+        CartResponseDTO returnedCart = sut.getCartDTOByUser(anyString());
 
         assertEquals(cartResponseDTO, returnedCart);
     }
@@ -131,7 +131,7 @@ class CartServiceTests {
         doReturn(Optional.empty()).when(repository).findByUserUsername(anyString());
 
         assertThrows(NoSuchElementException.class, () ->
-                sut.getCartByUser("testUser"), ErrorMessages.CART_NOT_FOUND);
+                sut.getCartDTOByUser("testUser"), ErrorMessages.CART_NOT_FOUND);
     }
 
     @Test

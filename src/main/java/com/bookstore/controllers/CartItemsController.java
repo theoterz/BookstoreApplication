@@ -13,6 +13,8 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import java.security.Principal;
+
 @RestController
 @RequestMapping("/cart-items")
 public class CartItemsController {
@@ -25,10 +27,11 @@ public class CartItemsController {
 
     @PostMapping
     @PreAuthorize(Authorized.USER)
-    public ResponseEntity<CartItemRequestDTO> createCartItem(@Validated(OnCreate.class) @RequestBody CartItemRequestDTO cartItemDTO)
+    public ResponseEntity<CartItemRequestDTO> createCartItem(@Validated(OnCreate.class) @RequestBody CartItemRequestDTO cartItemDTO,
+                                                             Principal principal)
             throws DuplicateEntityException {
 
-        CartItemRequestDTO newCartItem = cartItemService.createCartItem(cartItemDTO);
+        CartItemRequestDTO newCartItem = cartItemService.createCartItem(cartItemDTO, principal.getName());
 
         return ResponseEntity
                 .created(ServletUriComponentsBuilder
