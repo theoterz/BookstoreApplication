@@ -133,7 +133,7 @@ class BookIntegrationTests extends BaseIntegrationTest{
         Book book = bookRepository.save(faker.bookProvider().generateBook(genre));
 
         User user = userRepository.save(faker.user().generateUser());
-        userService.addFavouriteBook(user.getUserId(), book.getBookId());
+        userService.addFavouriteBook(user.getUsername(), book.getBookId());
 
         mockMvc.perform(delete("/books/{bookId}", book.getBookId()))
                 .andExpect(status().isNoContent());

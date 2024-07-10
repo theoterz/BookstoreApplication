@@ -16,6 +16,8 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
+import java.security.Principal;
+
 @RestController
 @RequestMapping("/users")
 public class UsersController {
@@ -42,7 +44,7 @@ public class UsersController {
                 .body(userService.getUserDTOById(id));
     }
 
-    @PostMapping
+    @PostMapping("/register")
     public ResponseEntity<UserRequestDTO> createUser(@Validated(OnCreate.class) @RequestBody UserRequestDTO userDTO)
             throws DuplicateEntityException {
 
@@ -56,13 +58,13 @@ public class UsersController {
                 .body(newUser);
     }
 
-    @PostMapping("favorite-books/{userId}")
+    @PostMapping("/favorite-books")
     @PreAuthorize(Authorized.USER)
-    public ResponseEntity<BookResponseDTO> addFavoriteBook(@PathVariable int userId, @RequestParam int bookId)
+    public ResponseEntity<BookResponseDTO> addFavoriteBook(@RequestParam int bookId, Principal principal)
             throws DuplicateEntityException {
         return ResponseEntity
                 .ok()
-                .body(userService.addFavouriteBook(userId, bookId));
+                .body(userService.addFavouriteBook(principal.getName(), bookId));
     }
 
     @PutMapping
@@ -82,11 +84,11 @@ public class UsersController {
         return ResponseEntity.noContent().build();
     }
 
-    @DeleteMapping("favorite-books/{userId}")
+    @DeleteMapping("/favorite-books")
     @PreAuthorize(Authorized.USER)
-    public ResponseEntity<UserResponseDTO> deleteFavoriteBook(@PathVariable int userId, @RequestParam int bookId) {
+    public ResponseEntity<UserResponseDTO> deleteFavoriteBook(@RequestParam int bookId, Principal principal) {
 
-        userService.deleteFavoriteBook(userId, bookId);
+        userService.deleteFavoriteBook(principal.getName(), bookId);
 
         return ResponseEntity.noContent().build();
     }

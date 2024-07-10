@@ -112,9 +112,9 @@ public class UserService implements IUserService, UserDetailsService {
 
     @Override
     @Transactional
-    public BookResponseDTO addFavouriteBook(Integer userId, Integer bookId) throws DuplicateEntityException {
+    public BookResponseDTO addFavouriteBook(String username, Integer bookId) throws DuplicateEntityException {
 
-        User user = userRepository.findById(userId)
+        User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new NoSuchElementException(ErrorMessages.USER_NOT_FOUND));
 
         Book book = bookService.getBookById(bookId);
@@ -130,9 +130,9 @@ public class UserService implements IUserService, UserDetailsService {
 
     @Override
     @Transactional
-    public void deleteFavoriteBook(Integer userId, Integer bookId) {
+    public void deleteFavoriteBook(String username, Integer bookId) {
 
-        User user = userRepository.findById(userId)
+        User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new NoSuchElementException(ErrorMessages.USER_NOT_FOUND));
 
         Book favoriteBook = bookService.getBookById(bookId);
