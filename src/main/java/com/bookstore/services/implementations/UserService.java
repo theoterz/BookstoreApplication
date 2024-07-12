@@ -23,10 +23,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Optional;
-import java.util.HashSet;
-import java.util.NoSuchElementException;
-import java.util.Set;
+import java.util.*;
 
 @Service
 public class UserService implements IUserService, UserDetailsService {
@@ -97,14 +94,19 @@ public class UserService implements IUserService, UserDetailsService {
 
     @Override
     @Transactional
-    public UserRequestDTO updateUser(UserRequestDTO userDTO) {
+    public UserRequestDTO updateUser(UserRequestDTO userDTO) throws DuplicateEntityException {
 
         User user = userMapper.userRequestDTOToUser(userDTO);
 
         var fetchedUser = userRepository.findById(user.getUserId())
                 .orElseThrow(() -> new NoSuchElementException(ErrorMessages.USER_NOT_FOUND));
 
+        if(userRepository.existsByEmail(userDTO.getEmail()) ||
+                userRepository.existsByUsername(userDTO.getUsername()))
+            throw new DuplicateEntityException(ErrorMessages.USER_EMAIL_ASSIGNED);
+
         fetchedUser.setUsername(user.getUsername());
+        fetchedUser.setPassword(user.getPassword());
         fetchedUser.setEmail(user.getEmail());
 
         return userMapper.userToUserRequestDTO(fetchedUser);

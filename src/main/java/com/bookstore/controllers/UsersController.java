@@ -14,7 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import java.security.Principal;
 
@@ -51,8 +51,8 @@ public class UsersController {
         UserRequestDTO newUser = userService.createUser(userDTO);
 
         return ResponseEntity
-                .created(ServletUriComponentsBuilder
-                        .fromCurrentRequest()
+                .created(UriComponentsBuilder
+                        .fromUriString("/users")
                         .path("/{id}")
                         .buildAndExpand(newUser.getUserId()).toUri())
                 .body(newUser);
@@ -69,7 +69,8 @@ public class UsersController {
 
     @PutMapping
     @PreAuthorize(Authorized.USER)
-    public ResponseEntity<UserRequestDTO> updateUser(@Validated(OnUpdate.class) @RequestBody UserRequestDTO userDTO) {
+    public ResponseEntity<UserRequestDTO> updateUser(@Validated(OnUpdate.class) @RequestBody UserRequestDTO userDTO)
+            throws DuplicateEntityException {
         return ResponseEntity
                 .ok()
                 .body(userService.updateUser(userDTO));

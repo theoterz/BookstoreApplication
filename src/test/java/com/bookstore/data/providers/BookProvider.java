@@ -1,6 +1,7 @@
 package com.bookstore.data.providers;
 
 import com.bookstore.models.dtos.requestdtos.BookRequestDTO;
+import com.bookstore.models.dtos.responsedtos.BookResponseDTO;
 import com.bookstore.models.entities.Book;
 import com.bookstore.models.entities.Genre;
 import net.datafaker.providers.base.AbstractProvider;
@@ -31,6 +32,7 @@ public class BookProvider extends AbstractProvider<BaseProviders> {
                 .isbn(generateIsbn())
                 .publicationYear(faker.date().birthdayLocalDate())
                 .publisher(faker.book().publisher())
+                .favoriteBy(new HashSet<>())
                 .build();
     }
 
@@ -61,6 +63,18 @@ public class BookProvider extends AbstractProvider<BaseProviders> {
                 .publicationYear(faker.date().birthdayLocalDate())
                 .publisher(faker.book().publisher())
                 .build();
+    }
+
+    public BookResponseDTO generateResponseDTO() {
+        return new BookResponseDTO(
+                faker.random().nextInt(1,100),
+                faker.book().title(),
+                faker.book().author(),
+                "",
+                faker.number().randomDouble(2, 4L, 30L),
+                faker.bool().bool(),
+                faker.book().genre()
+        );
     }
     
     private String generateIsbn() {

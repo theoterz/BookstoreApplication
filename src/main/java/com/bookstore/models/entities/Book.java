@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.Set;
@@ -54,7 +55,7 @@ public class Book {
     @ManyToMany(mappedBy = "favoriteBooks")
     private Set<User> favoriteBy;
 
-
+    @Transactional
     public void removeUser(User user) {
         this.favoriteBy.remove(user);
         user.getFavoriteBooks().remove(this);
