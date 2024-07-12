@@ -15,7 +15,7 @@ public interface IUserService {
     User getUserById(Integer id);
     UserRequestDTO createUser(UserRequestDTO user) throws DuplicateEntityException;
     void deleteUser(Integer id);
-    UserRequestDTO updateUser(UserRequestDTO user);
-    BookResponseDTO addFavouriteBook(Integer userId, Integer bookId) throws DuplicateEntityException;
-    void deleteFavoriteBook(Integer userId, Integer bookId);
+    UserRequestDTO updateUser(UserRequestDTO user) throws DuplicateEntityException;
+    BookResponseDTO addFavouriteBook(String username, Integer bookId) throws DuplicateEntityException;
+    void deleteFavoriteBook(String username, Integer bookId);
 }

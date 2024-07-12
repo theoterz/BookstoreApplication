@@ -6,8 +6,10 @@ import com.bookstore.models.dtos.requestdtos.GenreRequestDTO;
 import com.bookstore.models.dtos.responsedtos.GenreResponseDTO;
 import com.bookstore.models.validation.OnCreate;
 import com.bookstore.models.validation.OnUpdate;
+import com.bookstore.security.Authorized;
 import com.bookstore.services.interfaces.IGenreService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -26,6 +28,7 @@ public class GenresController {
     }
 
     @GetMapping
+    @PreAuthorize(Authorized.USER)
     public ResponseEntity<List<GenreResponseDTO>> getAllGenres() {
         return ResponseEntity
                 .ok()
@@ -33,6 +36,7 @@ public class GenresController {
     }
 
     @GetMapping("/{genreId}")
+    @PreAuthorize(Authorized.USER)
     public ResponseEntity<GenreResponseDTO> getGenreById(@PathVariable int genreId) {
 
         GenreResponseDTO genre = genreService.getGenreDTOById(genreId);
@@ -43,6 +47,7 @@ public class GenresController {
     }
 
     @PostMapping
+    @PreAuthorize(Authorized.ADMIN)
     public ResponseEntity<GenreRequestDTO> createGenre(@Validated(OnCreate.class) @RequestBody GenreRequestDTO genreRequestDTO)
             throws DuplicateEntityException {
 
@@ -57,6 +62,7 @@ public class GenresController {
     }
 
     @PutMapping
+    @PreAuthorize(Authorized.ADMIN)
     public ResponseEntity<GenreRequestDTO> updateGenre(@Validated(OnUpdate.class) @RequestBody GenreRequestDTO genreRequestDTO) {
 
         return ResponseEntity
@@ -65,6 +71,7 @@ public class GenresController {
     }
 
     @DeleteMapping("/{genreId}")
+    @PreAuthorize(Authorized.ADMIN)
     public ResponseEntity<GenreResponseDTO> deleteGenre(@PathVariable int genreId)
             throws ForeignKeyReferenceException {
 

@@ -14,7 +14,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
@@ -27,7 +26,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(SpringExtension.class)
-@SpringBootTest
 class CartServiceTests {
 
     private ICartService sut;
@@ -116,24 +114,24 @@ class CartServiceTests {
     }
 
     @Test
-    @DisplayName("Get CartDTO By User Id - FOUND")
-    void getCartDTOByUserId() {
+    @DisplayName("Get CartDTO By User - FOUND")
+    void getCartDTOByUser() {
 
-        doReturn(Optional.of(cart)).when(repository).findByUserUserId(cart.getUser().getUserId());
+        doReturn(Optional.of(cart)).when(repository).findByUserUsername(anyString());
 
-        CartResponseDTO returnedCart = sut.getCartByUserId(cart.getUser().getUserId());
+        CartResponseDTO returnedCart = sut.getCartDTOByUser(anyString());
 
         assertEquals(cartResponseDTO, returnedCart);
     }
 
     @Test
-    @DisplayName("Get CartDTO By User Id - NOT FOUND")
-    void getCartDTOByUserIdThrowsNoSuchElementException() {
+    @DisplayName("Get CartDTO By User - NOT FOUND")
+    void getCartDTOByUserThrowsNoSuchElementException() {
 
-        doReturn(Optional.empty()).when(repository).findByUserUserId(1);
+        doReturn(Optional.empty()).when(repository).findByUserUsername(anyString());
 
         assertThrows(NoSuchElementException.class, () ->
-                sut.getCartByUserId(1), ErrorMessages.CART_NOT_FOUND);
+                sut.getCartDTOByUser("testUser"), ErrorMessages.CART_NOT_FOUND);
     }
 
     @Test

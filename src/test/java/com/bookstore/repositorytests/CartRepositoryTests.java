@@ -38,7 +38,7 @@ class CartRepositoryTests{
                 .createdAt(LocalDate.of(2024, 5, 28))
                 .build();
 
-        var returnedCart = cartRepository.findByUserUserId(1);
+        var returnedCart = cartRepository.findByUserUsername(user.get().getUsername());
 
         //Assert results
         assertTrue(returnedCart.isPresent());
@@ -49,7 +49,7 @@ class CartRepositoryTests{
     @DisplayName("Find Cart By User Id - NOT FOUND")
     void findCartByUserIdNotFound() {
 
-        var returnedCart = cartRepository.findByUserUserId(3);
+        var returnedCart = cartRepository.findByUserUsername("user200");
 
         assertTrue(returnedCart.isEmpty());
     }
@@ -61,7 +61,7 @@ class CartRepositoryTests{
     }
 
     @Test
-    @DisplayName("art Exists By User Id - FALSE")
+    @DisplayName("Cart Exists By User Id - FALSE")
     void cartExistsByUserIdFalse() {
         assertFalse(cartRepository.existsByUserUserId(3));
     }

@@ -6,13 +6,17 @@ import com.bookstore.models.dtos.responsedtos.BookResponseDTO;
 import com.bookstore.models.dtos.responsedtos.UserResponseDTO;
 import com.bookstore.models.validation.OnCreate;
 import com.bookstore.models.validation.OnUpdate;
+import com.bookstore.security.Authorized;
 import com.bookstore.services.interfaces.IUserService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.web.util.UriComponentsBuilder;
+
+import java.security.Principal;
 
 @RestController
 @RequestMapping("/users")
@@ -25,6 +29,7 @@ public class UsersController {
     }
 
     @GetMapping()
+    @PreAuthorize(Authorized.ADMIN)
     public ResponseEntity<Page<UserResponseDTO>> getUsers(Pageable pageable) {
         return ResponseEntity
                 .ok()
@@ -32,42 +37,47 @@ public class UsersController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize(Authorized.ADMIN)
     public ResponseEntity<UserResponseDTO> getUserById(@PathVariable int id) {
         return ResponseEntity
                 .ok()
                 .body(userService.getUserDTOById(id));
     }
 
-    @PostMapping
+    @PostMapping("/register")
     public ResponseEntity<UserRequestDTO> createUser(@Validated(OnCreate.class) @RequestBody UserRequestDTO userDTO)
             throws DuplicateEntityException {
 
         UserRequestDTO newUser = userService.createUser(userDTO);
 
         return ResponseEntity
-                .created(ServletUriComponentsBuilder
-                        .fromCurrentRequest()
+                .created(UriComponentsBuilder
+                        .fromUriString("/users")
                         .path("/{id}")
                         .buildAndExpand(newUser.getUserId()).toUri())
                 .body(newUser);
     }
 
-    @PostMapping("favorite-books/{userId}")
-    public ResponseEntity<BookResponseDTO> addFavoriteBook(@PathVariable int userId, @RequestParam int bookId)
+    @PostMapping("/favorite-books")
+    @PreAuthorize(Authorized.USER)
+    public ResponseEntity<BookResponseDTO> addFavoriteBook(@RequestParam int bookId, Principal principal)
             throws DuplicateEntityException {
         return ResponseEntity
                 .ok()
-                .body(userService.addFavouriteBook(userId, bookId));
+                .body(userService.addFavouriteBook(principal.getName(), bookId));
     }
 
     @PutMapping
-    public ResponseEntity<UserRequestDTO> updateUser(@Validated(OnUpdate.class) @RequestBody UserRequestDTO userDTO) {
+    @PreAuthorize(Authorized.USER)
+    public ResponseEntity<UserRequestDTO> updateUser(@Validated(OnUpdate.class) @RequestBody UserRequestDTO userDTO)
+            throws DuplicateEntityException {
         return ResponseEntity
                 .ok()
                 .body(userService.updateUser(userDTO));
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize(Authorized.ADMIN)
     public ResponseEntity<UserResponseDTO> deleteUser(@PathVariable int id) {
 
         userService.deleteUser(id);
@@ -75,10 +85,11 @@ public class UsersController {
         return ResponseEntity.noContent().build();
     }
 
-    @DeleteMapping("favorite-books/{userId}")
-    public ResponseEntity<UserResponseDTO> deleteFavoriteBook(@PathVariable int userId, @RequestParam int bookId) {
+    @DeleteMapping("/favorite-books")
+    @PreAuthorize(Authorized.USER)
+    public ResponseEntity<UserResponseDTO> deleteFavoriteBook(@RequestParam int bookId, Principal principal) {
 
-        userService.deleteFavoriteBook(userId, bookId);
+        userService.deleteFavoriteBook(principal.getName(), bookId);
 
         return ResponseEntity.noContent().build();
     }

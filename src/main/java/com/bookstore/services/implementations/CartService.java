@@ -37,9 +37,18 @@ public class CartService implements ICartService {
 
     @Override
     @Transactional(readOnly = true)
-    public CartResponseDTO getCartByUserId(Integer userId) {
-        return cartMapper.cartToCartResponseDTO(cartRepository.findByUserUserId(userId)
+    public CartResponseDTO getCartDTOByUser(String username) {
+
+        return cartMapper.cartToCartResponseDTO(cartRepository.findByUserUsername(username)
                 .orElseThrow(() -> new NoSuchElementException(ErrorMessages.CART_NOT_FOUND)));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Cart getCartByUser(String username) {
+
+        return cartRepository.findByUserUsername(username)
+                .orElseThrow(() -> new NoSuchElementException(ErrorMessages.CART_NOT_FOUND));
     }
 
     @Override

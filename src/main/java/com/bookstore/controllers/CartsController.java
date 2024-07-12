@@ -2,11 +2,14 @@ package com.bookstore.controllers;
 
 import com.bookstore.models.dtos.responsedtos.CartItemResponseDTO;
 import com.bookstore.models.dtos.responsedtos.CartResponseDTO;
+import com.bookstore.security.Authorized;
 import com.bookstore.services.interfaces.ICartItemService;
 import com.bookstore.services.interfaces.ICartService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 import java.util.List;
 
 @RestController
@@ -22,6 +25,7 @@ public class CartsController {
     }
 
     @GetMapping
+    @PreAuthorize(Authorized.ADMIN)
     public ResponseEntity<List<CartResponseDTO>> getAllCarts() {
 
         List<CartResponseDTO> carts = cartService.getAllCarts();
@@ -36,11 +40,12 @@ public class CartsController {
                 .body(carts);
     }
 
-    @GetMapping("/user/{userId}")
-    public ResponseEntity<CartResponseDTO> getCartByUserId(@PathVariable int userId) {
+    @GetMapping("/user")
+    @PreAuthorize(Authorized.USER)
+    public ResponseEntity<CartResponseDTO> getCartByUser(Principal principal) {
 
-        CartResponseDTO cart = cartService.getCartByUserId(userId);
-        List<CartItemResponseDTO> cartItems = cartItemService.getCartItemDTOsByUserId(userId);
+        CartResponseDTO cart = cartService.getCartDTOByUser(principal.getName());
+        List<CartItemResponseDTO> cartItems = cartItemService.getCartItemDTOsByCartId(cart.getCartId());
 
         cart.setCartItems(cartItems);
 
@@ -50,6 +55,7 @@ public class CartsController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize(Authorized.ADMIN)
     public ResponseEntity<CartResponseDTO> getCartById(@PathVariable int id) {
 
         CartResponseDTO cart = cartService.getCartDTOById(id);

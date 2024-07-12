@@ -10,7 +10,8 @@ import java.util.List;
 public interface ICartService {
 
     List<CartResponseDTO> getAllCarts();
-    CartResponseDTO getCartByUserId(Integer userId);
+    CartResponseDTO getCartDTOByUser(String username);
+    Cart getCartByUser(String username);
     Cart getCartById(Integer cartId);
     CartResponseDTO getCartDTOById(Integer cartId);
     void createCart(User user) throws DuplicateEntityException;

@@ -23,10 +23,9 @@ public class CartItemProvider extends AbstractProvider<BaseProviders> {
                 .build();
     }
 
-    public CartItemRequestDTO generatePostRequestDTO(int cartId, int bookId) {
+    public CartItemRequestDTO generatePostRequestDTO(int bookId) {
         return CartItemRequestDTO
                 .builder()
-                .cartId(cartId)
                 .bookId(bookId)
                 .quantity(faker.number().numberBetween(1, 10))
                 .build();

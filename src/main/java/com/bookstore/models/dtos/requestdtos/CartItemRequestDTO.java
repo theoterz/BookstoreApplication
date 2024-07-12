@@ -22,11 +22,6 @@ public class CartItemRequestDTO {
     @Positive(groups = OnUpdate.class, message = ErrorMessages.CART_ITEM_ID_POSITIVE)
     private Integer cartItemId;
 
-    @NotNull(groups = OnCreate.class, message = ErrorMessages.CART_ID_REQUIRED)
-    @Null(groups = OnUpdate.class, message = ErrorMessages.CART_ID_NOT_REQUIRED)
-    @Positive(groups = OnCreate.class, message = ErrorMessages.CART_ID_POSITIVE)
-    private Integer cartId;
-
     @NotNull(groups = OnCreate.class, message = ErrorMessages.BOOK_ID_REQUIRED)
     @Null(groups = OnUpdate.class, message = ErrorMessages.BOOK_ID_NOT_REQUIRED)
     @Positive(groups = OnCreate.class, message = ErrorMessages.BOOK_ID_POSITIVE)

@@ -7,6 +7,7 @@ import com.bookstore.models.dtos.requestdtos.GenreRequestDTO;
 import com.bookstore.models.dtos.responsedtos.GenreResponseDTO;
 import com.bookstore.models.entities.Genre;
 import com.bookstore.models.modelmappers.GenreMapper;
+import com.bookstore.models.modelmappers.GenreMapperImpl;
 import com.bookstore.repositories.GenreRepository;
 import com.bookstore.services.implementations.GenreService;
 import com.bookstore.services.interfaces.IGenreService;
@@ -14,8 +15,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
@@ -29,14 +28,12 @@ import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.verify;
 
 @ExtendWith(SpringExtension.class)
-@SpringBootTest
 class GenreServiceTest {
 
     @MockBean
     private GenreRepository genreRepository;
 
-    @Autowired
-    private GenreMapper genreMapper;
+    private final GenreMapper genreMapper = new GenreMapperImpl();
 
     private Genre genre;
     private IGenreService sut;

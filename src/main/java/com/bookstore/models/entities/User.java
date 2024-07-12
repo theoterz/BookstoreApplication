@@ -1,5 +1,6 @@
 package com.bookstore.models.entities;
 
+import com.bookstore.enums.Role;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -19,11 +20,17 @@ public class User {
     @Column(name = "user_id")
     private Integer userId;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String username;
+
+    @Column(nullable = false)
+    private String password;
 
     @Column(nullable = false, unique = true)
     private String email;
+
+    @Column(nullable = false)
+    private Role role;
 
     @ManyToMany
     @JoinTable(
