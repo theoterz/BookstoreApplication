@@ -1,5 +1,8 @@
 package com.bookstore.servicetests;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
 import com.bookstore.exceptions.DuplicateEntityException;
 import com.bookstore.exceptions.ErrorMessages;
 import com.bookstore.models.dtos.requestdtos.CartItemRequestDTO;
@@ -15,6 +18,10 @@ import com.bookstore.services.implementations.CartItemService;
 import com.bookstore.services.interfaces.IBookService;
 import com.bookstore.services.interfaces.ICartItemService;
 import com.bookstore.services.interfaces.ICartService;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -23,211 +30,190 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
-
 @ExtendWith(SpringExtension.class)
 @SpringBootTest
 class CartItemServiceTest {
 
-    @MockBean
-    private CartItemRepository cartItemRepository;
-    @MockBean
-    private ICartService cartService;
-    @MockBean
-    private IBookService bookService;
+  @MockBean private CartItemRepository cartItemRepository;
+  @MockBean private ICartService cartService;
+  @MockBean private IBookService bookService;
 
-    private final CartItemMapper cartItemMapper = new CartItemMapperImpl();
+  private final CartItemMapper cartItemMapper = new CartItemMapperImpl();
 
-    private Book book;
-    private Cart cart;
-    private CartItem cartItem;
-    private ICartItemService sut;
-    private CartItemRequestDTO createCartItemRequestDTO;
-    private CartItemRequestDTO updateCartItemRequestDTO;
-    private final List<CartItemResponseDTO> cartItemDTOs = new ArrayList<>();
+  private Book book;
+  private Cart cart;
+  private CartItem cartItem;
+  private ICartItemService sut;
+  private CartItemRequestDTO createCartItemRequestDTO;
+  private CartItemRequestDTO updateCartItemRequestDTO;
+  private final List<CartItemResponseDTO> cartItemDTOs = new ArrayList<>();
 
-    @BeforeEach
-    void setUp() {
+  @BeforeEach
+  void setUp() {
 
-        sut = new CartItemService(cartService, cartItemMapper, bookService, cartItemRepository);
+    sut = new CartItemService(cartService, cartItemMapper, bookService, cartItemRepository);
 
-        createCartItemRequestDTO = CartItemRequestDTO
-                .builder()
-                .cartId(1)
-                .bookId(1)
-                .quantity(3)
-                .build();
+    createCartItemRequestDTO = CartItemRequestDTO.builder().cartId(1).bookId(1).quantity(3).build();
 
-        updateCartItemRequestDTO = CartItemRequestDTO
-                .builder()
-                .cartItemId(1)
-                .quantity(2)
-                .build();
+    updateCartItemRequestDTO = CartItemRequestDTO.builder().cartItemId(1).quantity(2).build();
 
-        book = Book.builder().bookId(1).price(10).build();
+    book = Book.builder().bookId(1).price(10).build();
 
-        User user = User.builder().userId(1).build();
+    User user = User.builder().userId(1).build();
 
-        cart = Cart.builder().cartId(1).user(user).build();
+    cart = Cart.builder().cartId(1).user(user).build();
 
-        cartItem = CartItem
-                .builder()
-                .cartItemId(1)
-                .book(book)
-                .cart(cart)
-                .quantity(3)
-                .totalPrice(30)
-                .build();
+    cartItem =
+        CartItem.builder().cartItemId(1).book(book).cart(cart).quantity(3).totalPrice(30).build();
 
-        CartItemResponseDTO cartItemDTO = new CartItemResponseDTO(
-                cartItem.getCartItemId(),
-                cart.getCartId(),
-                book.getTitle(),
-                cartItem.getQuantity(),
-                cartItem.getTotalPrice()
-        );
+    CartItemResponseDTO cartItemDTO =
+        new CartItemResponseDTO(
+            cartItem.getCartItemId(),
+            cart.getCartId(),
+            book.getTitle(),
+            cartItem.getQuantity(),
+            cartItem.getTotalPrice());
 
-        cartItemDTOs.add(cartItemDTO);
-    }
+    cartItemDTOs.add(cartItemDTO);
+  }
 
-    @Test
-    @DisplayName("Get All Cart Item DTOs")
-    void getAllCartItemDTOs() {
+  @Test
+  @DisplayName("Get All Cart Item DTOs")
+  void getAllCartItemDTOs() {
 
-        doReturn(cartItemDTOs).when(cartItemRepository).findAllDTOs();
+    doReturn(cartItemDTOs).when(cartItemRepository).findAllDTOs();
 
-        List<CartItemResponseDTO> returnedList = sut.getAllCartItemDTOs();
+    List<CartItemResponseDTO> returnedList = sut.getAllCartItemDTOs();
 
-        assertFalse(returnedList.isEmpty());
-    }
+    assertFalse(returnedList.isEmpty());
+  }
 
-    @Test
-    @DisplayName("Get All Cart Items")
-    void getCartItemsByCartId() {
+  @Test
+  @DisplayName("Get All Cart Items")
+  void getCartItemsByCartId() {
 
-        List<CartItem> cartItems = List.of(cartItem);
-        doReturn(cartItems).when(cartItemRepository).findByCartCartId(cart.getCartId());
+    List<CartItem> cartItems = List.of(cartItem);
+    doReturn(cartItems).when(cartItemRepository).findByCartCartId(cart.getCartId());
 
-        List<CartItem> returnedList = sut.getCartItemsByCartId(cart.getCartId());
+    List<CartItem> returnedList = sut.getCartItemsByCartId(cart.getCartId());
 
-        assertFalse(returnedList.isEmpty());
-    }
+    assertFalse(returnedList.isEmpty());
+  }
 
-    @Test
-    @DisplayName("Get Cart Item DTOs By Cart Id")
-    void getCartItemDTOsByCartId() {
+  @Test
+  @DisplayName("Get Cart Item DTOs By Cart Id")
+  void getCartItemDTOsByCartId() {
 
-        doReturn(cartItemDTOs).when(cartItemRepository).findCartItemDTOsByCartId(cart.getCartId());
+    doReturn(cartItemDTOs).when(cartItemRepository).findCartItemDTOsByCartId(cart.getCartId());
 
-        List<CartItemResponseDTO> returnedList = sut.getCartItemDTOsByCartId(cart.getCartId());
+    List<CartItemResponseDTO> returnedList = sut.getCartItemDTOsByCartId(cart.getCartId());
 
-        assertFalse(returnedList.isEmpty());
-    }
+    assertFalse(returnedList.isEmpty());
+  }
 
-    @Test
-    @DisplayName("Get Cart Item DTOs By User Id")
-    void getCartItemDTOsByUserId() {
+  @Test
+  @DisplayName("Get Cart Item DTOs By User Id")
+  void getCartItemDTOsByUserId() {
 
-        doReturn(cartItemDTOs).when(cartItemRepository).findCartItemByUserId(cart.getUser().getUserId());
+    doReturn(cartItemDTOs)
+        .when(cartItemRepository)
+        .findCartItemByUserId(cart.getUser().getUserId());
 
-        List<CartItemResponseDTO> returnedList = sut.getCartItemDTOsByUserId(cart.getUser().getUserId());
+    List<CartItemResponseDTO> returnedList =
+        sut.getCartItemDTOsByUserId(cart.getUser().getUserId());
 
-        assertFalse(returnedList.isEmpty());
-    }
+    assertFalse(returnedList.isEmpty());
+  }
 
-    @Test
-    @DisplayName("Create Cart Item - SUCCESS")
-    void createCartItemSuccess() throws DuplicateEntityException {
+  @Test
+  @DisplayName("Create Cart Item - SUCCESS")
+  void createCartItemSuccess() throws DuplicateEntityException {
 
-        doReturn(false).when(cartItemRepository)
-                .existsByCartCartIdAndBookBookId(
-                        createCartItemRequestDTO.getCartId(), createCartItemRequestDTO.getBookId());
+    doReturn(false)
+        .when(cartItemRepository)
+        .existsByCartCartIdAndBookBookId(
+            createCartItemRequestDTO.getCartId(), createCartItemRequestDTO.getBookId());
 
-        doReturn(book).when(bookService).getBookById(createCartItemRequestDTO.getBookId());
-        doReturn(cart).when(cartService).getCartById(createCartItemRequestDTO.getCartId());
+    doReturn(book).when(bookService).getBookById(createCartItemRequestDTO.getBookId());
+    doReturn(cart).when(cartService).getCartById(createCartItemRequestDTO.getCartId());
 
-        //The cart item is expected to be saved in this state
-        CartItem cartItemToSave = CartItem
-                .builder()
-                .cart(cart)
-                .book(book)
-                .quantity(3)
-                .totalPrice(30)
-                .build();
+    // The cart item is expected to be saved in this state
+    CartItem cartItemToSave =
+        CartItem.builder().cart(cart).book(book).quantity(3).totalPrice(30).build();
 
-        doReturn(cartItem).when(cartItemRepository).save(cartItemToSave);
+    doReturn(cartItem).when(cartItemRepository).save(cartItemToSave);
 
-        CartItemRequestDTO returned = sut.createCartItem(createCartItemRequestDTO);
+    CartItemRequestDTO returned = sut.createCartItem(createCartItemRequestDTO);
 
-        assertNotNull(returned);
-    }
+    assertNotNull(returned);
+  }
 
-    @Test
-    @DisplayName("Create Cart Item - DUPLICATE")
-    void createCartItemThrowsDuplicateEntityException() {
+  @Test
+  @DisplayName("Create Cart Item - DUPLICATE")
+  void createCartItemThrowsDuplicateEntityException() {
 
-        doReturn(true).when(cartItemRepository)
-                .existsByCartCartIdAndBookBookId(createCartItemRequestDTO.getBookId(), createCartItemRequestDTO.getCartId());
+    doReturn(true)
+        .when(cartItemRepository)
+        .existsByCartCartIdAndBookBookId(
+            createCartItemRequestDTO.getBookId(), createCartItemRequestDTO.getCartId());
 
-        assertThrows(DuplicateEntityException.class, () ->
-                sut.createCartItem(createCartItemRequestDTO), ErrorMessages.BOOK_ALREADY_IN_CART);
-    }
+    assertThrows(
+        DuplicateEntityException.class,
+        () -> sut.createCartItem(createCartItemRequestDTO),
+        ErrorMessages.BOOK_ALREADY_IN_CART);
+  }
 
-    @Test
-    @DisplayName("Create Cart Item - NOT FOUND")
-    void createCartItemThrowsNoSuchElementException() {
+  @Test
+  @DisplayName("Create Cart Item - NOT FOUND")
+  void createCartItemThrowsNoSuchElementException() {
 
-        doThrow(NoSuchElementException.class).when(cartService)
-                .getCartById(createCartItemRequestDTO.getCartId());
+    doThrow(NoSuchElementException.class)
+        .when(cartService)
+        .getCartById(createCartItemRequestDTO.getCartId());
 
-        assertThrows(NoSuchElementException.class, () ->
-                sut.createCartItem(createCartItemRequestDTO), ErrorMessages.CART_NOT_FOUND);
-    }
+    assertThrows(
+        NoSuchElementException.class,
+        () -> sut.createCartItem(createCartItemRequestDTO),
+        ErrorMessages.CART_NOT_FOUND);
+  }
 
-    @Test
-    @DisplayName("Update Cart Item - SUCCESS")
-    void updateCartItemSuccess() {
+  @Test
+  @DisplayName("Update Cart Item - SUCCESS")
+  void updateCartItemSuccess() {
 
-        doReturn(Optional.of(cartItem)).when(cartItemRepository).findById(updateCartItemRequestDTO.getCartItemId());
+    doReturn(Optional.of(cartItem))
+        .when(cartItemRepository)
+        .findById(updateCartItemRequestDTO.getCartItemId());
 
-        CartItemRequestDTO expectedCartItem = CartItemRequestDTO
-                .builder()
-                .cartItemId(1)
-                .bookId(1)
-                .cartId(1)
-                .quantity(2)
-                .build();
+    CartItemRequestDTO expectedCartItem =
+        CartItemRequestDTO.builder().cartItemId(1).bookId(1).cartId(1).quantity(2).build();
 
-        CartItemRequestDTO returnedCartItem = sut.updateCartItem(updateCartItemRequestDTO);
+    CartItemRequestDTO returnedCartItem = sut.updateCartItem(updateCartItemRequestDTO);
 
-        assertEquals(returnedCartItem, expectedCartItem);
-    }
+    assertEquals(returnedCartItem, expectedCartItem);
+  }
 
-    @Test
-    @DisplayName("Update Cart Item - NOT FOUND")
-    void updateCartItemThrowsNoSuchElementException() {
+  @Test
+  @DisplayName("Update Cart Item - NOT FOUND")
+  void updateCartItemThrowsNoSuchElementException() {
 
-        doReturn(Optional.empty()).when(cartItemRepository)
-                .findById(updateCartItemRequestDTO.getCartItemId());
+    doReturn(Optional.empty())
+        .when(cartItemRepository)
+        .findById(updateCartItemRequestDTO.getCartItemId());
 
-        assertThrows(NoSuchElementException.class, () ->
-                sut.updateCartItem(updateCartItemRequestDTO), ErrorMessages.CART_ITEM_NOT_FOUND);
-    }
+    assertThrows(
+        NoSuchElementException.class,
+        () -> sut.updateCartItem(updateCartItemRequestDTO),
+        ErrorMessages.CART_ITEM_NOT_FOUND);
+  }
 
-    @Test
-    @DisplayName("Delete Cart Item")
-    void deleteCartItem() {
+  @Test
+  @DisplayName("Delete Cart Item")
+  void deleteCartItem() {
 
-        doReturn(true).when(cartItemRepository).existsById(1);
+    doReturn(true).when(cartItemRepository).existsById(1);
 
-        sut.deleteCartItem(1);
-        verify(cartItemRepository).deleteById(1);
-    }
+    sut.deleteCartItem(1);
+    verify(cartItemRepository).deleteById(1);
+  }
 }

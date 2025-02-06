@@ -8,13 +8,15 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;
 
-@Mapper(componentModel = MappingConstants.ComponentModel.SPRING, injectionStrategy = InjectionStrategy.CONSTRUCTOR)
+@Mapper(
+    componentModel = MappingConstants.ComponentModel.SPRING,
+    injectionStrategy = InjectionStrategy.CONSTRUCTOR)
 public interface OrderMapper {
 
-    @Mapping(source = "user.userId", target = "userId")
-    OrderResponseDTO orderToOrderResponseDTO(Order order);
+  @Mapping(source = "user.userId", target = "userId")
+  OrderResponseDTO orderToOrderResponseDTO(Order order);
 
-    Order orderRequestDTOToOrder(OrderRequestDTO orderDTO);
+  Order orderRequestDTOToOrder(OrderRequestDTO orderDTO);
 
-    OrderRequestDTO orderToOrderRequestDTO(Order order);
+  OrderRequestDTO orderToOrderRequestDTO(Order order);
 }

@@ -1,5 +1,9 @@
 package com.bookstore.servicetests;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
 import com.bookstore.enums.Status;
 import com.bookstore.exceptions.ErrorMessages;
 import com.bookstore.exceptions.NoEntityInListException;
@@ -18,6 +22,10 @@ import com.bookstore.services.interfaces.ICartItemService;
 import com.bookstore.services.interfaces.ICartService;
 import com.bookstore.services.interfaces.IOrderItemService;
 import com.bookstore.services.interfaces.IOrderService;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -30,167 +38,160 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-import java.time.LocalDate;
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
-
 @ExtendWith(SpringExtension.class)
 @SpringBootTest
 class OrderServiceTest {
 
-    private IOrderService sut;
+  private IOrderService sut;
 
-    OrderMapper orderMapper = new OrderMapperImpl();
+  OrderMapper orderMapper = new OrderMapperImpl();
 
-    @MockBean
-    private ICartService cartService;
-    @MockBean
-    private OrderRepository orderRepository;
-    @MockBean
-    private ICartItemService cartItemService;
-    @MockBean
-    private IOrderItemService orderItemService;
+  @MockBean private ICartService cartService;
+  @MockBean private OrderRepository orderRepository;
+  @MockBean private ICartItemService cartItemService;
+  @MockBean private IOrderItemService orderItemService;
 
-    private Order order;
-    private OrderRequestDTO createOrderDto;
-    private OrderRequestDTO updateOrderDto;
-    private List<OrderItemResponseDTO> orderItems;
+  private Order order;
+  private OrderRequestDTO createOrderDto;
+  private OrderRequestDTO updateOrderDto;
+  private List<OrderItemResponseDTO> orderItems;
 
-    @BeforeEach
-    void setUp() {
+  @BeforeEach
+  void setUp() {
 
-        sut = new OrderService(orderMapper, cartService, cartItemService, orderRepository, orderItemService);
+    sut =
+        new OrderService(
+            orderMapper, cartService, cartItemService, orderRepository, orderItemService);
 
-        User user = mock(User.class);
+    User user = mock(User.class);
 
-        order = Order
-                .builder()
-                .orderId(1)
-                .user(user)
-                .orderDate(LocalDate.now())
-                .shippingAddress("Test Street 1")
-                .billingAddress("Test Street 1")
-                .build();
+    order =
+        Order.builder()
+            .orderId(1)
+            .user(user)
+            .orderDate(LocalDate.now())
+            .shippingAddress("Test Street 1")
+            .billingAddress("Test Street 1")
+            .build();
 
-        createOrderDto = OrderRequestDTO
-                .builder()
-                .orderId(1)
-                .cartId(1)
-                .status(Status.PROCESSING)
-                .billingAddress("Test Street 1")
-                .shippingAddress("Test Street 1")
-                .build();
+    createOrderDto =
+        OrderRequestDTO.builder()
+            .orderId(1)
+            .cartId(1)
+            .status(Status.PROCESSING)
+            .billingAddress("Test Street 1")
+            .shippingAddress("Test Street 1")
+            .build();
 
-        updateOrderDto = OrderRequestDTO
-                .builder()
-                .orderId(1)
-                .status(Status.PROCESSING)
-                .billingAddress("Test Street 1")
-                .shippingAddress("Test Street 1")
-                .build();
+    updateOrderDto =
+        OrderRequestDTO.builder()
+            .orderId(1)
+            .status(Status.PROCESSING)
+            .billingAddress("Test Street 1")
+            .shippingAddress("Test Street 1")
+            .build();
 
-        orderItems = List.of(mock(OrderItemResponseDTO.class));
-    }
+    orderItems = List.of(mock(OrderItemResponseDTO.class));
+  }
 
-    @Test
-    @DisplayName("Get All Orders")
-    void getAllOrders() {
+  @Test
+  @DisplayName("Get All Orders")
+  void getAllOrders() {
 
-        List<Order> orders = List.of(order);
+    List<Order> orders = List.of(order);
 
-        Pageable pageable = PageRequest.of(0, 10);
-        Page<Order> page = new PageImpl<>(orders, pageable, orders.size());
+    Pageable pageable = PageRequest.of(0, 10);
+    Page<Order> page = new PageImpl<>(orders, pageable, orders.size());
 
-        doReturn(page).when(orderRepository).findAll(pageable);
-        doReturn(orderItems).when(orderItemService).getAllOrderItems();
+    doReturn(page).when(orderRepository).findAll(pageable);
+    doReturn(orderItems).when(orderItemService).getAllOrderItems();
 
-        Page<OrderResponseDTO> fetchedPage = sut.getAllOrders(pageable);
+    Page<OrderResponseDTO> fetchedPage = sut.getAllOrders(pageable);
 
-        assertTrue(fetchedPage.hasContent());
-    }
+    assertTrue(fetchedPage.hasContent());
+  }
 
-    @Test
-    @DisplayName("Get Order By Id - FOUND")
-    void getOrderById() {
+  @Test
+  @DisplayName("Get Order By Id - FOUND")
+  void getOrderById() {
 
-        doReturn(Optional.of(order)).when(orderRepository).findById(order.getOrderId());
-        doReturn(orderItems).when(orderItemService).getOrderItemDTOsByOrderId(order.getOrderId());
+    doReturn(Optional.of(order)).when(orderRepository).findById(order.getOrderId());
+    doReturn(orderItems).when(orderItemService).getOrderItemDTOsByOrderId(order.getOrderId());
 
-        var fetchedOrder = sut.getOrderById(order.getOrderId());
+    var fetchedOrder = sut.getOrderById(order.getOrderId());
 
-        assertNotNull(fetchedOrder);
-    }
+    assertNotNull(fetchedOrder);
+  }
 
-    @Test
-    @DisplayName("Get Order By Id - NOT FOUND")
-    void getOrderByIdThrowsNoSuchElementException() {
+  @Test
+  @DisplayName("Get Order By Id - NOT FOUND")
+  void getOrderByIdThrowsNoSuchElementException() {
 
-        doReturn(Optional.empty()).when(orderRepository).findById(1);
+    doReturn(Optional.empty()).when(orderRepository).findById(1);
 
-        assertThrows(NoSuchElementException.class, () ->
-                sut.getOrderById(1), ErrorMessages.ORDER_NOT_FOUND);
-    }
+    assertThrows(
+        NoSuchElementException.class, () -> sut.getOrderById(1), ErrorMessages.ORDER_NOT_FOUND);
+  }
 
-    @Test
-    @DisplayName("Create Order")
-    void createOrder() throws NoEntityInListException {
+  @Test
+  @DisplayName("Create Order")
+  void createOrder() throws NoEntityInListException {
 
-        List<CartItem> cartItems = List.of(mock(CartItem.class), mock(CartItem.class));
-        doReturn(cartItems).when(cartItemService).getCartItemsByCartId(createOrderDto.getCartId());
+    List<CartItem> cartItems = List.of(mock(CartItem.class), mock(CartItem.class));
+    doReturn(cartItems).when(cartItemService).getCartItemsByCartId(createOrderDto.getCartId());
 
-        doReturn(mock(Cart.class)).when(cartService).getCartById(anyInt());
-        doReturn(order).when(orderRepository).save(any());
+    doReturn(mock(Cart.class)).when(cartService).getCartById(anyInt());
+    doReturn(order).when(orderRepository).save(any());
 
-        doNothing().when(orderItemService).createOrderItem(any(CartItem.class), any(Order.class));
-        doNothing().when(cartItemService).deleteCartItem(anyInt());
+    doNothing().when(orderItemService).createOrderItem(any(CartItem.class), any(Order.class));
+    doNothing().when(cartItemService).deleteCartItem(anyInt());
 
-        var createdOrder = sut.createOrder(createOrderDto);
+    var createdOrder = sut.createOrder(createOrderDto);
 
-        assertNotNull(createdOrder);
-        verify(orderItemService, times(2)).createOrderItem(any(CartItem.class), any(Order.class));
-        verify(cartItemService, times(2)).deleteCartItem(anyInt());
-    }
+    assertNotNull(createdOrder);
+    verify(orderItemService, times(2)).createOrderItem(any(CartItem.class), any(Order.class));
+    verify(cartItemService, times(2)).deleteCartItem(anyInt());
+  }
 
-    @Test
-    @DisplayName("Create Order - EMPTY CART")
-    void createOrderThrowsNoEntityInListException() {
+  @Test
+  @DisplayName("Create Order - EMPTY CART")
+  void createOrderThrowsNoEntityInListException() {
 
-        doReturn(List.of()).when(cartItemService).getCartItemsByCartId(createOrderDto.getCartId());
+    doReturn(List.of()).when(cartItemService).getCartItemsByCartId(createOrderDto.getCartId());
 
-        assertThrows(NoEntityInListException.class, () ->
-                sut.createOrder(createOrderDto), ErrorMessages.ORDER_EMPTY_CART_ITEM_LIST);
-    }
+    assertThrows(
+        NoEntityInListException.class,
+        () -> sut.createOrder(createOrderDto),
+        ErrorMessages.ORDER_EMPTY_CART_ITEM_LIST);
+  }
 
-    @Test
-    @DisplayName("Update Order")
-    void updateOrder() {
+  @Test
+  @DisplayName("Update Order")
+  void updateOrder() {
 
-        doReturn(Optional.of(order)).when(orderRepository).findById(updateOrderDto.getOrderId());
+    doReturn(Optional.of(order)).when(orderRepository).findById(updateOrderDto.getOrderId());
 
-        var updateOrder = sut.updateOrder(updateOrderDto);
+    var updateOrder = sut.updateOrder(updateOrderDto);
 
-        assertEquals(updateOrderDto, updateOrder);
-    }
+    assertEquals(updateOrderDto, updateOrder);
+  }
 
-    @Test
-    @DisplayName("Update Order - NOT FOUND")
-    void updateOrderThrowsNoSuchElementException() {
+  @Test
+  @DisplayName("Update Order - NOT FOUND")
+  void updateOrderThrowsNoSuchElementException() {
 
-        doReturn(Optional.empty()).when(orderRepository).findById(updateOrderDto.getOrderId());
+    doReturn(Optional.empty()).when(orderRepository).findById(updateOrderDto.getOrderId());
 
-        assertThrows(NoSuchElementException.class, () ->
-                sut.updateOrder(updateOrderDto), ErrorMessages.ORDER_NOT_FOUND);
-    }
+    assertThrows(
+        NoSuchElementException.class,
+        () -> sut.updateOrder(updateOrderDto),
+        ErrorMessages.ORDER_NOT_FOUND);
+  }
 
-    @Test
-    @DisplayName("Delete Order")
-    void deleteOrder() {
-        sut.deleteOrder(order.getOrderId());
-        verify(orderRepository).deleteById(order.getOrderId());
-    }
+  @Test
+  @DisplayName("Delete Order")
+  void deleteOrder() {
+    sut.deleteOrder(order.getOrderId());
+    verify(orderRepository).deleteById(order.getOrderId());
+  }
 }

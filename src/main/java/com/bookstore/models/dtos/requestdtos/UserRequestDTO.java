@@ -13,15 +13,22 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class UserRequestDTO {
 
-    @Null(groups = OnCreate.class, message = ErrorMessages.USER_ID_NOT_REQUIRED)
-    @NotNull(groups = OnUpdate.class, message = ErrorMessages.USER_ID_REQUIRED)
-    @Positive(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.USER_ID_POSITIVE)
-    private Integer userId;
+  @Null(groups = OnCreate.class, message = ErrorMessages.USER_ID_NOT_REQUIRED)
+  @NotNull(groups = OnUpdate.class, message = ErrorMessages.USER_ID_REQUIRED) @Positive(
+      groups = {OnCreate.class, OnUpdate.class},
+      message = ErrorMessages.USER_ID_POSITIVE)
+  private Integer userId;
 
-    @NotBlank(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.USER_USERNAME_REQUIRED)
-    private String username;
+  @NotBlank(
+      groups = {OnCreate.class, OnUpdate.class},
+      message = ErrorMessages.USER_USERNAME_REQUIRED)
+  private String username;
 
-    @NotBlank(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.USER_EMAIL_REQUIRED)
-    @Email(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.USER_EMAIL_FORMAT)
-    private String email;
+  @NotBlank(
+      groups = {OnCreate.class, OnUpdate.class},
+      message = ErrorMessages.USER_EMAIL_REQUIRED)
+  @Email(
+      groups = {OnCreate.class, OnUpdate.class},
+      message = ErrorMessages.USER_EMAIL_FORMAT)
+  private String email;
 }

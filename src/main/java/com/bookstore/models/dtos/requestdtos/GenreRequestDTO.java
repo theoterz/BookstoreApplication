@@ -18,11 +18,19 @@ import lombok.NoArgsConstructor;
 @Builder
 public class GenreRequestDTO {
 
-    @Null(groups = {OnCreate.class}, message = ErrorMessages.GENRE_ID_NOT_REQUIRED)
-    @NotNull(groups = {OnUpdate.class}, message = ErrorMessages.GENRE_ID_REQUIRED)
-    @Positive(groups = {OnUpdate.class}, message = ErrorMessages.GENRE_ID_POSITIVE)
-    private Integer genreId;
+  @Null(
+      groups = {OnCreate.class},
+      message = ErrorMessages.GENRE_ID_NOT_REQUIRED)
+  @NotNull(
+      groups = {OnUpdate.class},
+      message = ErrorMessages.GENRE_ID_REQUIRED)
+  @Positive(
+      groups = {OnUpdate.class},
+      message = ErrorMessages.GENRE_ID_POSITIVE)
+  private Integer genreId;
 
-    @NotBlank(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.GENRE_NAME_REQUIRED)
-    private String name;
+  @NotBlank(
+      groups = {OnCreate.class, OnUpdate.class},
+      message = ErrorMessages.GENRE_NAME_REQUIRED)
+  private String name;
 }

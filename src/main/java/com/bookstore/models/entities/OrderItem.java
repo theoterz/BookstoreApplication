@@ -13,24 +13,23 @@ import org.hibernate.annotations.OnDeleteAction;
 @Builder
 public class OrderItem {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "order_item_id")
-    private Integer orderItemId;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  @Column(name = "order_item_id")
+  private Integer orderItemId;
 
-    @ManyToOne
-    @OnDelete(action = OnDeleteAction.CASCADE)
-    @JoinColumn(name = "order_id")
-    private Order order;
+  @ManyToOne
+  @OnDelete(action = OnDeleteAction.CASCADE)
+  @JoinColumn(name = "order_id")
+  private Order order;
 
-    @ManyToOne
-    @JoinColumn(name = "book_id")
-    @OnDelete(action = OnDeleteAction.SET_NULL)
-    private Book book;
+  @ManyToOne
+  @JoinColumn(name = "book_id")
+  @OnDelete(action = OnDeleteAction.SET_NULL)
+  private Book book;
 
-    @Column
-    private int quantity;
+  @Column private int quantity;
 
-    @Column(name = "total_price")
-    private double totalPrice;
+  @Column(name = "total_price")
+  private double totalPrice;
 }

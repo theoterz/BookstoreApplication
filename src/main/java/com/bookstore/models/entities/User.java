@@ -1,9 +1,8 @@
 package com.bookstore.models.entities;
 
 import jakarta.persistence.*;
-import lombok.*;
-
 import java.util.Set;
+import lombok.*;
 
 @Entity
 @Table(name = "users")
@@ -14,33 +13,32 @@ import java.util.Set;
 @Builder
 public class User {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "user_id")
-    private Integer userId;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  @Column(name = "user_id")
+  private Integer userId;
 
-    @Column(nullable = false)
-    private String username;
+  @Column(nullable = false)
+  private String username;
 
-    @Column(nullable = false, unique = true)
-    private String email;
+  @Column(nullable = false, unique = true)
+  private String email;
 
-    @ManyToMany
-    @JoinTable(
-            name = "user_favorite_books",
-            joinColumns = @JoinColumn(name = "user_id"),
-            inverseJoinColumns = @JoinColumn(name = "book_id"),
-            uniqueConstraints = {@UniqueConstraint(columnNames = {"user_id", "book_id"})}
-    )
-    private Set<Book> favoriteBooks;
+  @ManyToMany
+  @JoinTable(
+      name = "user_favorite_books",
+      joinColumns = @JoinColumn(name = "user_id"),
+      inverseJoinColumns = @JoinColumn(name = "book_id"),
+      uniqueConstraints = {@UniqueConstraint(columnNames = {"user_id", "book_id"})})
+  private Set<Book> favoriteBooks;
 
-    public void addFavoriteBook(Book book) {
-        this.favoriteBooks.add(book);
-        book.getFavoriteBy().add(this);
-    }
+  public void addFavoriteBook(Book book) {
+    this.favoriteBooks.add(book);
+    book.getFavoriteBy().add(this);
+  }
 
-    public void removeFavoriteBook(Book book) {
-        this.favoriteBooks.remove(book);
-        book.getFavoriteBy().remove(this);
-    }
+  public void removeFavoriteBook(Book book) {
+    this.favoriteBooks.remove(book);
+    book.getFavoriteBy().remove(this);
+  }
 }

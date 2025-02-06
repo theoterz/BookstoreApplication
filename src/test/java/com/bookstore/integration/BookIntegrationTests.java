@@ -1,5 +1,11 @@
 package com.bookstore.integration;
 
+import static com.bookstore.util.JSONHelperClass.getJSONObject;
+import static com.bookstore.util.JSONHelperClass.toJson;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
 import com.bookstore.data.fakers.*;
 import com.bookstore.models.dtos.requestdtos.BookRequestDTO;
 import com.bookstore.models.dtos.responsedtos.BookResponseDTO;
@@ -17,139 +23,125 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
-import static com.bookstore.util.JSONHelperClass.getJSONObject;
-import static com.bookstore.util.JSONHelperClass.toJson;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-
 @SpringBootTest
 @AutoConfigureMockMvc
-class BookIntegrationTests extends BaseIntegrationTest{
+class BookIntegrationTests extends BaseIntegrationTest {
 
-    private MockMvc mockMvc;
-    private final CustomFaker faker = new CustomFaker();
+  private MockMvc mockMvc;
+  private final CustomFaker faker = new CustomFaker();
 
-    @Autowired
-    private GenreRepository genreRepository;
-    @Autowired
-    private BookRepository bookRepository;
-    @Autowired
-    private IUserService userService;
-    @Autowired
-    private CartRepository cartRepository;
-    @Autowired
-    private CartItemRepository cartItemRepository;
-    @Autowired
-    private UserRepository userRepository;
+  @Autowired private GenreRepository genreRepository;
+  @Autowired private BookRepository bookRepository;
+  @Autowired private IUserService userService;
+  @Autowired private CartRepository cartRepository;
+  @Autowired private CartItemRepository cartItemRepository;
+  @Autowired private UserRepository userRepository;
 
-    private Genre genre;
+  private Genre genre;
 
-    @BeforeEach
-    void setUp(WebApplicationContext wac) {
+  @BeforeEach
+  void setUp(WebApplicationContext wac) {
 
-        mockMvc = MockMvcBuilders.webAppContextSetup(wac)
-                .build();
+    mockMvc = MockMvcBuilders.webAppContextSetup(wac).build();
 
-        genre = genreRepository.save(faker.genre().generateGenre());
-    }
+    genre = genreRepository.save(faker.genre().generateGenre());
+  }
 
-    @Test
-    void getAllBooksTest() throws Exception {
+  @Test
+  void getAllBooksTest() throws Exception {
 
-        mockMvc.perform(get("/books")
-                    .param("page", "0")
-                    .param("size", "3")
-                    .param("sort", "title,asc"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.first").value(true));
-    }
+    mockMvc
+        .perform(get("/books").param("page", "0").param("size", "3").param("sort", "title,asc"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.first").value(true));
+  }
 
-    @Test
-    void createBookTest() throws Exception {
+  @Test
+  void createBookTest() throws Exception {
 
-        BookRequestDTO postRequest = faker.bookProvider().generatePostRequestDTO(genre.getGenreId());
+    BookRequestDTO postRequest = faker.bookProvider().generatePostRequestDTO(genre.getGenreId());
 
-        MvcResult response = mockMvc.perform(post("/books")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(toJson(postRequest)))
-                .andExpect(status().isCreated())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andReturn();
+    MvcResult response =
+        mockMvc
+            .perform(
+                post("/books").contentType(MediaType.APPLICATION_JSON).content(toJson(postRequest)))
+            .andExpect(status().isCreated())
+            .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+            .andReturn();
 
-        String location = response.getResponse().getHeader("Location");
-        assertNotNull(location);
+    String location = response.getResponse().getHeader("Location");
+    assertNotNull(location);
 
-        response = mockMvc.perform(get(location))
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(status().isOk())
-                .andReturn();
+    response =
+        mockMvc
+            .perform(get(location))
+            .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+            .andExpect(status().isOk())
+            .andReturn();
 
-        BookResponseDTO bookDTO = (BookResponseDTO) getJSONObject(
-                response.getResponse().getContentAsString(), BookResponseDTO.class);
+    BookResponseDTO bookDTO =
+        (BookResponseDTO)
+            getJSONObject(response.getResponse().getContentAsString(), BookResponseDTO.class);
 
-        assertNotNull(bookDTO);
-        assertTrue(bookRepository.existsById(bookDTO.bookId()));
+    assertNotNull(bookDTO);
+    assertTrue(bookRepository.existsById(bookDTO.bookId()));
 
-        //Attempt to add the same book twice
-        mockMvc.perform(post("/books")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(toJson(postRequest)))
-                .andExpect(status().isBadRequest());
-    }
+    // Attempt to add the same book twice
+    mockMvc
+        .perform(
+            post("/books").contentType(MediaType.APPLICATION_JSON).content(toJson(postRequest)))
+        .andExpect(status().isBadRequest());
+  }
 
-    @Test
-    void updateBookTest() throws Exception {
+  @Test
+  void updateBookTest() throws Exception {
 
-        Book book = bookRepository.save(faker.bookProvider().generateBook(genre));
+    Book book = bookRepository.save(faker.bookProvider().generateBook(genre));
 
-        BookRequestDTO putRequest = faker.bookProvider().generatePutRequestDTO(book.getBookId(), genre.getGenreId());
+    BookRequestDTO putRequest =
+        faker.bookProvider().generatePutRequestDTO(book.getBookId(), genre.getGenreId());
 
-        mockMvc.perform(put("/books")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(toJson(putRequest)))
-                .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.bookId").value(putRequest.getBookId()))
-                .andExpect(jsonPath("$.title").value(putRequest.getTitle()))
-                .andExpect(jsonPath("$.author").value(putRequest.getAuthor()))
-                .andExpect(jsonPath("$.price").value(putRequest.getPrice()))
-                .andExpect(jsonPath("$.available").value(putRequest.isAvailable()))
-                .andExpect(jsonPath("$.genreId").value(putRequest.getGenreId()))
-                .andExpect(jsonPath("$.isbn").value(book.getIsbn()))
-                .andExpect(jsonPath("$.publicationYear").value(putRequest.getPublicationYear().toString()))
-                .andExpect(jsonPath("$.publisher").value(putRequest.getPublisher()));
+    mockMvc
+        .perform(put("/books").contentType(MediaType.APPLICATION_JSON).content(toJson(putRequest)))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+        .andExpect(jsonPath("$.bookId").value(putRequest.getBookId()))
+        .andExpect(jsonPath("$.title").value(putRequest.getTitle()))
+        .andExpect(jsonPath("$.author").value(putRequest.getAuthor()))
+        .andExpect(jsonPath("$.price").value(putRequest.getPrice()))
+        .andExpect(jsonPath("$.available").value(putRequest.isAvailable()))
+        .andExpect(jsonPath("$.genreId").value(putRequest.getGenreId()))
+        .andExpect(jsonPath("$.isbn").value(book.getIsbn()))
+        .andExpect(jsonPath("$.publicationYear").value(putRequest.getPublicationYear().toString()))
+        .andExpect(jsonPath("$.publisher").value(putRequest.getPublisher()));
+  }
 
-    }
+  @Test
+  void deleteFavoriteBookTest() throws Exception {
 
-    @Test
-    void deleteFavoriteBookTest() throws Exception {
+    Book book = bookRepository.save(faker.bookProvider().generateBook(genre));
 
-        Book book = bookRepository.save(faker.bookProvider().generateBook(genre));
+    User user = userRepository.save(faker.user().generateUser());
+    userService.addFavouriteBook(user.getUserId(), book.getBookId());
 
-        User user = userRepository.save(faker.user().generateUser());
-        userService.addFavouriteBook(user.getUserId(), book.getBookId());
+    mockMvc.perform(delete("/books/{bookId}", book.getBookId())).andExpect(status().isNoContent());
 
-        mockMvc.perform(delete("/books/{bookId}", book.getBookId()))
-                .andExpect(status().isNoContent());
+    assertFalse(user.getFavoriteBooks().contains(book));
+    assertFalse(bookRepository.existsById(book.getBookId()));
+  }
 
-        assertFalse(user.getFavoriteBooks().contains(book));
-        assertFalse(bookRepository.existsById(book.getBookId()));
-    }
+  @Test
+  void deleteCartItemsWhenDeletingBookTest() throws Exception {
 
-    @Test
-    void deleteCartItemsWhenDeletingBookTest() throws Exception {
+    Book book = bookRepository.save(faker.bookProvider().generateBook(genre));
+    User user = userRepository.save(faker.user().generateUser());
 
-        Book book = bookRepository.save(faker.bookProvider().generateBook(genre));
-        User user = userRepository.save(faker.user().generateUser());
+    Cart cart = cartRepository.save(faker.cart().generateCart(user));
+    CartItem cartItem = cartItemRepository.save(faker.cartItem().generateCartItem(cart, book));
 
-        Cart cart = cartRepository.save(faker.cart().generateCart(user));
-        CartItem cartItem = cartItemRepository.save(faker.cartItem().generateCartItem(cart, book));
+    mockMvc.perform(delete("/books/{bookId}", book.getBookId())).andExpect(status().isNoContent());
 
-        mockMvc.perform(delete("/books/{bookId}", book.getBookId()))
-                .andExpect(status().isNoContent());
-
-        assertFalse(cartItemRepository.existsById(cartItem.getCartItemId()));
-        assertFalse(bookRepository.existsById(book.getBookId()));
-    }
+    assertFalse(cartItemRepository.existsById(cartItem.getCartItemId()));
+    assertFalse(bookRepository.existsById(book.getBookId()));
+  }
 }

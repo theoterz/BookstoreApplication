@@ -15,19 +15,17 @@ import org.testcontainers.utility.DockerImageName;
 @Testcontainers
 public class BaseIntegrationTest {
 
-    @Container
-    @ServiceConnection
-    static PostgreSQLContainer<?> postgreSQLContainer = new PostgreSQLContainer<>(
-            DockerImageName.parse("postgres"));
+  @Container @ServiceConnection
+  static PostgreSQLContainer<?> postgreSQLContainer =
+      new PostgreSQLContainer<>(DockerImageName.parse("postgres"));
 
-    @BeforeAll
-    static void beforeAll() {
-        postgreSQLContainer.start();
-    }
+  @BeforeAll
+  static void beforeAll() {
+    postgreSQLContainer.start();
+  }
 
-    @AfterAll
-    static void afterAll() {
-        postgreSQLContainer.stop();
-    }
-
+  @AfterAll
+  static void afterAll() {
+    postgreSQLContainer.stop();
+  }
 }

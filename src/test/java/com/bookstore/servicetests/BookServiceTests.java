@@ -1,5 +1,8 @@
 package com.bookstore.servicetests;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
 import com.bookstore.exceptions.DuplicateEntityException;
 import com.bookstore.exceptions.ErrorMessages;
 import com.bookstore.models.dtos.requestdtos.BookRequestDTO;
@@ -12,6 +15,8 @@ import com.bookstore.repositories.BookRepository;
 import com.bookstore.services.implementations.BookService;
 import com.bookstore.services.interfaces.IBookService;
 import com.bookstore.services.interfaces.IGenreService;
+import java.time.LocalDate;
+import java.util.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -26,208 +31,204 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-import java.time.LocalDate;
-import java.util.*;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
-
 @ExtendWith(SpringExtension.class)
 @SpringBootTest
 class BookServiceTests {
 
-    private IBookService sut;
+  private IBookService sut;
 
-    @MockBean
-    private IGenreService genreService;
+  @MockBean private IGenreService genreService;
 
-    @MockBean
-    private BookRepository repository;
+  @MockBean private BookRepository repository;
 
-    private final BookMapper bookMapper = new BookMapperImpl();
+  private final BookMapper bookMapper = new BookMapperImpl();
 
-    private Book book;
-    private Genre genre;
-    private BookRequestDTO bookDTO;
-    private BookRequestDTO postBook;
-    private final List<Book> books = new ArrayList<>();
+  private Book book;
+  private Genre genre;
+  private BookRequestDTO bookDTO;
+  private BookRequestDTO postBook;
+  private final List<Book> books = new ArrayList<>();
 
-    @BeforeEach
-    void setUp() {
+  @BeforeEach
+  void setUp() {
 
-        this.sut = new BookService(bookMapper,repository, genreService);
+    this.sut = new BookService(bookMapper, repository, genreService);
 
-        genre = Genre
-                .builder()
-                .genreId(1)
-                .name("Fantasy")
-                .build();
+    genre = Genre.builder().genreId(1).name("Fantasy").build();
 
-        book = Book
-                .builder()
-                .bookId(1)
-                .title("Book Title")
-                .author("Book Author")
-                .description("Description")
-                .price(9.99)
-                .available(true)
-                .genre(genre)
-                .isbn("9780452278905")
-                .publicationYear(LocalDate.of(1996, 1, 1))
-                .favoriteBy(Set.of())
-                .build();
+    book =
+        Book.builder()
+            .bookId(1)
+            .title("Book Title")
+            .author("Book Author")
+            .description("Description")
+            .price(9.99)
+            .available(true)
+            .genre(genre)
+            .isbn("9780452278905")
+            .publicationYear(LocalDate.of(1996, 1, 1))
+            .favoriteBy(Set.of())
+            .build();
 
-        postBook = BookRequestDTO
-                .builder()
-                .title("Book Title")
-                .author("Book Author")
-                .description("Description")
-                .price(9.99)
-                .available(true)
-                .genreId(genre.getGenreId())
-                .isbn("9780452278905")
-                .publicationYear(LocalDate.of(1996, 1, 1))
-                .build();
+    postBook =
+        BookRequestDTO.builder()
+            .title("Book Title")
+            .author("Book Author")
+            .description("Description")
+            .price(9.99)
+            .available(true)
+            .genreId(genre.getGenreId())
+            .isbn("9780452278905")
+            .publicationYear(LocalDate.of(1996, 1, 1))
+            .build();
 
-        bookDTO = bookMapper.bookToBookRequestDTO(book);
+    bookDTO = bookMapper.bookToBookRequestDTO(book);
 
-        books.add(book);
-    }
+    books.add(book);
+  }
 
-    @Test
-    @DisplayName("Get All BookDTOs")
-    void getAllBookDTOs() {
+  @Test
+  @DisplayName("Get All BookDTOs")
+  void getAllBookDTOs() {
 
-        Pageable pageable = PageRequest.of(0, 10);
-        Page<Book> page = new PageImpl<>(books, pageable, pageable.getPageSize());
+    Pageable pageable = PageRequest.of(0, 10);
+    Page<Book> page = new PageImpl<>(books, pageable, pageable.getPageSize());
 
-        doReturn(page).when(repository).findAll(ArgumentMatchers.<Specification<Book>>any(), any(Pageable.class));
+    doReturn(page)
+        .when(repository)
+        .findAll(ArgumentMatchers.<Specification<Book>>any(), any(Pageable.class));
 
-        var fetchedPage = sut.getAllBooks("title", "author",
-                "fantasy", 0.00, 10.00, pageable);
+    var fetchedPage = sut.getAllBooks("title", "author", "fantasy", 0.00, 10.00, pageable);
 
-        assertTrue(fetchedPage.hasContent());
-    }
+    assertTrue(fetchedPage.hasContent());
+  }
 
-    @Test
-    @DisplayName("Get Book By Id - SUCCESS")
-    void getBookByIdSuccess() {
+  @Test
+  @DisplayName("Get Book By Id - SUCCESS")
+  void getBookByIdSuccess() {
 
-        doReturn(Optional.of(book)).when(repository).findById(book.getBookId());
+    doReturn(Optional.of(book)).when(repository).findById(book.getBookId());
 
-        Book returnedBook = sut.getBookById(book.getBookId());
+    Book returnedBook = sut.getBookById(book.getBookId());
 
-        assertEquals(returnedBook,book);
-    }
+    assertEquals(returnedBook, book);
+  }
 
-    @Test
-    @DisplayName("Get Book By Id - FAILURE")
-    void getBookByIdThrowsNotSuchElementException() {
+  @Test
+  @DisplayName("Get Book By Id - FAILURE")
+  void getBookByIdThrowsNotSuchElementException() {
 
-        doReturn(Optional.empty()).when(repository).findById(1);
+    doReturn(Optional.empty()).when(repository).findById(1);
 
-        assertThrows(NoSuchElementException.class, () ->
-                sut.getBookById(1), ErrorMessages.BOOK_NOT_FOUND);
-    }
+    assertThrows(
+        NoSuchElementException.class, () -> sut.getBookById(1), ErrorMessages.BOOK_NOT_FOUND);
+  }
 
-    @Test
-    @DisplayName("Get BookDTO By Id - SUCCESS")
-    void getBookDTOByIdSuccess() {
+  @Test
+  @DisplayName("Get BookDTO By Id - SUCCESS")
+  void getBookDTOByIdSuccess() {
 
-        BookResponseDTO expectedBookDTO = bookMapper.bookToBookResponseDTO(book);
+    BookResponseDTO expectedBookDTO = bookMapper.bookToBookResponseDTO(book);
 
-        doReturn(Optional.of(book)).when(repository).findById(book.getBookId());
+    doReturn(Optional.of(book)).when(repository).findById(book.getBookId());
 
-        BookResponseDTO returnedBook = sut.getBookDTOById(book.getBookId());
+    BookResponseDTO returnedBook = sut.getBookDTOById(book.getBookId());
 
-        assertEquals(returnedBook, expectedBookDTO);
-    }
+    assertEquals(returnedBook, expectedBookDTO);
+  }
 
-    @Test
-    @DisplayName("Get BookDTO By Id - FAILURE")
-    void getBookDTOByIdThrowsNoSuchElementException() {
+  @Test
+  @DisplayName("Get BookDTO By Id - FAILURE")
+  void getBookDTOByIdThrowsNoSuchElementException() {
 
-        doReturn(Optional.empty()).when(repository).findById(1);
+    doReturn(Optional.empty()).when(repository).findById(1);
 
-        assertThrows(NoSuchElementException.class, () ->
-                sut.getBookDTOById(1), ErrorMessages.BOOK_NOT_FOUND);
-    }
+    assertThrows(
+        NoSuchElementException.class, () -> sut.getBookDTOById(1), ErrorMessages.BOOK_NOT_FOUND);
+  }
 
-    @Test
-    @DisplayName("Create Book - SUCCESS")
-    void createBookSuccess() throws DuplicateEntityException {
+  @Test
+  @DisplayName("Create Book - SUCCESS")
+  void createBookSuccess() throws DuplicateEntityException {
 
-        doReturn(false).when(repository).existsByIsbn(postBook.getIsbn());
-        doReturn(book).when(repository).save(argThat(bookToBeSaved ->
-                bookToBeSaved != null &&
-                        bookToBeSaved.getIsbn().equals(postBook.getIsbn())));
-        doReturn(genre).when(genreService).getGenreById(postBook.getGenreId());
+    doReturn(false).when(repository).existsByIsbn(postBook.getIsbn());
+    doReturn(book)
+        .when(repository)
+        .save(
+            argThat(
+                bookToBeSaved ->
+                    bookToBeSaved != null && bookToBeSaved.getIsbn().equals(postBook.getIsbn())));
+    doReturn(genre).when(genreService).getGenreById(postBook.getGenreId());
 
-        BookRequestDTO returnedBook = sut.createBook(postBook);
+    BookRequestDTO returnedBook = sut.createBook(postBook);
 
-        assertNotNull(returnedBook);
-    }
+    assertNotNull(returnedBook);
+  }
 
-    @Test
-    @DisplayName("Create Book - DUPLICATE ERROR")
-    void createBookThrowsDuplicateEntityException() {
+  @Test
+  @DisplayName("Create Book - DUPLICATE ERROR")
+  void createBookThrowsDuplicateEntityException() {
 
-        doReturn(true).when(repository).existsByIsbn(postBook.getIsbn());
+    doReturn(true).when(repository).existsByIsbn(postBook.getIsbn());
 
-        assertThrows(DuplicateEntityException.class, () ->
-                sut.createBook(postBook), ErrorMessages.BOOK_ISBN_REGISTERED);
-    }
+    assertThrows(
+        DuplicateEntityException.class,
+        () -> sut.createBook(postBook),
+        ErrorMessages.BOOK_ISBN_REGISTERED);
+  }
 
-    @Test
-    @DisplayName("Create Book - GENRE NOT FOUND")
-    void createBookThrowsNoSuchElementException() {
+  @Test
+  @DisplayName("Create Book - GENRE NOT FOUND")
+  void createBookThrowsNoSuchElementException() {
 
-        doThrow(NoSuchElementException.class).when(genreService).getGenreById(postBook.getGenreId());
+    doThrow(NoSuchElementException.class).when(genreService).getGenreById(postBook.getGenreId());
 
-        assertThrows(NoSuchElementException.class, () ->
-                sut.createBook(postBook), ErrorMessages.GENRE_NOT_FOUND);
-    }
+    assertThrows(
+        NoSuchElementException.class,
+        () -> sut.createBook(postBook),
+        ErrorMessages.GENRE_NOT_FOUND);
+  }
 
-    @Test
-    @DisplayName("Update Book - SUCCESS")
-    void updateBookSuccess() {
+  @Test
+  @DisplayName("Update Book - SUCCESS")
+  void updateBookSuccess() {
 
-        doReturn(Optional.of(book)).when(repository).findById(book.getBookId());
-        doReturn(genre).when(genreService).getGenreById(bookDTO.getGenreId());
+    doReturn(Optional.of(book)).when(repository).findById(book.getBookId());
+    doReturn(genre).when(genreService).getGenreById(bookDTO.getGenreId());
 
-        BookRequestDTO returnedBook = sut.updateBook(bookDTO);
+    BookRequestDTO returnedBook = sut.updateBook(bookDTO);
 
-        assertEquals(bookDTO, returnedBook);
-    }
+    assertEquals(bookDTO, returnedBook);
+  }
 
-    @Test
-    @DisplayName("Update Book - NOT FOUND")
-    void updateBookThrowsNotSuchElementException() {
+  @Test
+  @DisplayName("Update Book - NOT FOUND")
+  void updateBookThrowsNotSuchElementException() {
 
-        doReturn(Optional.empty()).when(repository).findById(bookDTO.getBookId());
+    doReturn(Optional.empty()).when(repository).findById(bookDTO.getBookId());
 
-        assertThrows(NoSuchElementException.class, () ->
-                sut.updateBook(bookDTO), ErrorMessages.BOOK_NOT_FOUND);
-    }
+    assertThrows(
+        NoSuchElementException.class, () -> sut.updateBook(bookDTO), ErrorMessages.BOOK_NOT_FOUND);
+  }
 
-    @Test
-    @DisplayName("Delete Book")
-    void deleteBook() {
+  @Test
+  @DisplayName("Delete Book")
+  void deleteBook() {
 
-        doReturn(Optional.of(book)).when(repository).findById(1);
+    doReturn(Optional.of(book)).when(repository).findById(1);
 
-        sut.deleteBook(1);
+    sut.deleteBook(1);
 
-        verify(repository).deleteById(1);
-    }
+    verify(repository).deleteById(1);
+  }
 
-    @Test
-    @DisplayName("Delete Book - NOT FOUND")
-    void deleteBookThrowsNoSuchElementException() {
+  @Test
+  @DisplayName("Delete Book - NOT FOUND")
+  void deleteBookThrowsNoSuchElementException() {
 
-        doReturn(Optional.empty()).when(repository).findById(1);
+    doReturn(Optional.empty()).when(repository).findById(1);
 
-        assertThrows(NoSuchElementException.class, () ->
-                sut.deleteBook(1), ErrorMessages.BOOK_NOT_FOUND);
-    }
+    assertThrows(
+        NoSuchElementException.class, () -> sut.deleteBook(1), ErrorMessages.BOOK_NOT_FOUND);
+  }
 }

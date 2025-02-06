@@ -18,68 +18,63 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 @RequestMapping("/users")
 public class UsersController {
 
-    private final IUserService userService;
+  private final IUserService userService;
 
-    public UsersController(IUserService userService) {
-        this.userService = userService;
-    }
+  public UsersController(IUserService userService) {
+    this.userService = userService;
+  }
 
-    @GetMapping()
-    public ResponseEntity<Page<UserResponseDTO>> getUsers(Pageable pageable) {
-        return ResponseEntity
-                .ok()
-                .body(userService.getAllUsers(pageable));
-    }
+  @GetMapping()
+  public ResponseEntity<Page<UserResponseDTO>> getUsers(Pageable pageable) {
+    return ResponseEntity.ok().body(userService.getAllUsers(pageable));
+  }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<UserResponseDTO> getUserById(@PathVariable int id) {
-        return ResponseEntity
-                .ok()
-                .body(userService.getUserDTOById(id));
-    }
+  @GetMapping("/{id}")
+  public ResponseEntity<UserResponseDTO> getUserById(@PathVariable int id) {
+    return ResponseEntity.ok().body(userService.getUserDTOById(id));
+  }
 
-    @PostMapping
-    public ResponseEntity<UserRequestDTO> createUser(@Validated(OnCreate.class) @RequestBody UserRequestDTO userDTO)
-            throws DuplicateEntityException {
+  @PostMapping
+  public ResponseEntity<UserRequestDTO> createUser(
+      @Validated(OnCreate.class) @RequestBody UserRequestDTO userDTO)
+      throws DuplicateEntityException {
 
-        UserRequestDTO newUser = userService.createUser(userDTO);
+    UserRequestDTO newUser = userService.createUser(userDTO);
 
-        return ResponseEntity
-                .created(ServletUriComponentsBuilder
-                        .fromCurrentRequest()
-                        .path("/{id}")
-                        .buildAndExpand(newUser.getUserId()).toUri())
-                .body(newUser);
-    }
+    return ResponseEntity.created(
+            ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(newUser.getUserId())
+                .toUri())
+        .body(newUser);
+  }
 
-    @PostMapping("favorite-books/{userId}")
-    public ResponseEntity<BookResponseDTO> addFavoriteBook(@PathVariable int userId, @RequestParam int bookId)
-            throws DuplicateEntityException {
-        return ResponseEntity
-                .ok()
-                .body(userService.addFavouriteBook(userId, bookId));
-    }
+  @PostMapping("favorite-books/{userId}")
+  public ResponseEntity<BookResponseDTO> addFavoriteBook(
+      @PathVariable int userId, @RequestParam int bookId) throws DuplicateEntityException {
+    return ResponseEntity.ok().body(userService.addFavouriteBook(userId, bookId));
+  }
 
-    @PutMapping
-    public ResponseEntity<UserRequestDTO> updateUser(@Validated(OnUpdate.class) @RequestBody UserRequestDTO userDTO) {
-        return ResponseEntity
-                .ok()
-                .body(userService.updateUser(userDTO));
-    }
+  @PutMapping
+  public ResponseEntity<UserRequestDTO> updateUser(
+      @Validated(OnUpdate.class) @RequestBody UserRequestDTO userDTO) {
+    return ResponseEntity.ok().body(userService.updateUser(userDTO));
+  }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<UserResponseDTO> deleteUser(@PathVariable int id) {
+  @DeleteMapping("/{id}")
+  public ResponseEntity<UserResponseDTO> deleteUser(@PathVariable int id) {
 
-        userService.deleteUser(id);
+    userService.deleteUser(id);
 
-        return ResponseEntity.noContent().build();
-    }
+    return ResponseEntity.noContent().build();
+  }
 
-    @DeleteMapping("favorite-books/{userId}")
-    public ResponseEntity<UserResponseDTO> deleteFavoriteBook(@PathVariable int userId, @RequestParam int bookId) {
+  @DeleteMapping("favorite-books/{userId}")
+  public ResponseEntity<UserResponseDTO> deleteFavoriteBook(
+      @PathVariable int userId, @RequestParam int bookId) {
 
-        userService.deleteFavoriteBook(userId, bookId);
+    userService.deleteFavoriteBook(userId, bookId);
 
-        return ResponseEntity.noContent().build();
-    }
+    return ResponseEntity.noContent().build();
+  }
 }

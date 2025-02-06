@@ -14,118 +14,128 @@ import com.bookstore.services.interfaces.ICartItemService;
 import com.bookstore.services.interfaces.ICartService;
 import com.bookstore.services.interfaces.IOrderItemService;
 import com.bookstore.services.interfaces.IOrderService;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.NoSuchElementException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
-import java.util.List;
-import java.util.NoSuchElementException;
-
 @Service
 public class OrderService implements IOrderService {
 
-    private final OrderMapper orderMapper;
-    private final ICartService cartService;
-    private final OrderRepository orderRepository;
-    private final ICartItemService cartItemService;
-    private final IOrderItemService orderItemService;
+  private final OrderMapper orderMapper;
+  private final ICartService cartService;
+  private final OrderRepository orderRepository;
+  private final ICartItemService cartItemService;
+  private final IOrderItemService orderItemService;
 
-    public OrderService(OrderMapper orderMapper, ICartService cartService, ICartItemService cartItemService, OrderRepository orderRepository, IOrderItemService orderItemService) {
-        this.orderMapper = orderMapper;
-        this.cartService = cartService;
-        this.cartItemService = cartItemService;
-        this.orderRepository = orderRepository;
-        this.orderItemService = orderItemService;
+  public OrderService(
+      OrderMapper orderMapper,
+      ICartService cartService,
+      ICartItemService cartItemService,
+      OrderRepository orderRepository,
+      IOrderItemService orderItemService) {
+    this.orderMapper = orderMapper;
+    this.cartService = cartService;
+    this.cartItemService = cartItemService;
+    this.orderRepository = orderRepository;
+    this.orderItemService = orderItemService;
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public Page<OrderResponseDTO> getAllOrders(Pageable pageable) {
+
+    // Get orders
+    Page<OrderResponseDTO> orders =
+        orderRepository.findAll(pageable).map(orderMapper::orderToOrderResponseDTO);
+
+    // Get order items
+    List<OrderItemResponseDTO> orderItems = orderItemService.getAllOrderItems();
+
+    // Map order items to orders
+    for (OrderResponseDTO order : orders) {
+      mapOrderItemsToOrder(order, orderItems);
     }
 
+    return orders;
+  }
 
-    @Override
-    @Transactional(readOnly = true)
-    public Page<OrderResponseDTO> getAllOrders(Pageable pageable) {
-
-        //Get orders
-        Page<OrderResponseDTO> orders = orderRepository.findAll(pageable).map(orderMapper::orderToOrderResponseDTO);
-
-        //Get order items
-        List<OrderItemResponseDTO> orderItems = orderItemService.getAllOrderItems();
-
-        //Map order items to orders
-        for(OrderResponseDTO order: orders) {
-            mapOrderItemsToOrder(order, orderItems);
-        }
-
-        return orders;
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public OrderResponseDTO getOrderById(Integer orderId) {
-        OrderResponseDTO order = orderMapper.orderToOrderResponseDTO(orderRepository.findById(orderId)
+  @Override
+  @Transactional(readOnly = true)
+  public OrderResponseDTO getOrderById(Integer orderId) {
+    OrderResponseDTO order =
+        orderMapper.orderToOrderResponseDTO(
+            orderRepository
+                .findById(orderId)
                 .orElseThrow(() -> new NoSuchElementException(ErrorMessages.ORDER_NOT_FOUND)));
 
-        order.setOrderItems(orderItemService.getOrderItemDTOsByOrderId(orderId));
+    order.setOrderItems(orderItemService.getOrderItemDTOsByOrderId(orderId));
 
-        return order;
+    return order;
+  }
+
+  @Override
+  @Transactional
+  public OrderRequestDTO createOrder(OrderRequestDTO orderDTO) throws NoEntityInListException {
+
+    // Fetch the cart items that belong to the cart with the current cart id
+    List<CartItem> cartItems = cartItemService.getCartItemsByCartId(orderDTO.getCartId());
+    if (cartItems.isEmpty()) {
+      throw new NoEntityInListException(ErrorMessages.ORDER_EMPTY_CART_ITEM_LIST);
     }
 
-    @Override
-    @Transactional
-    public OrderRequestDTO createOrder(OrderRequestDTO orderDTO) throws NoEntityInListException {
+    // Create and save the new order
+    Order createdOrder = orderMapper.orderRequestDTOToOrder(orderDTO);
 
-        //Fetch the cart items that belong to the cart with the current cart id
-        List<CartItem> cartItems = cartItemService.getCartItemsByCartId(orderDTO.getCartId());
-        if(cartItems.isEmpty())
-            throw new NoEntityInListException(ErrorMessages.ORDER_EMPTY_CART_ITEM_LIST);
+    createdOrder.setUser(cartService.getCartById(orderDTO.getCartId()).getUser());
+    createdOrder.setOrderDate(LocalDate.now());
+    createdOrder.setStatus(Status.PROCESSING);
 
-        //Create and save the new order
-        Order createdOrder = orderMapper.orderRequestDTOToOrder(orderDTO);
+    orderRepository.save(createdOrder);
 
-        createdOrder.setUser(cartService.getCartById(orderDTO.getCartId()).getUser());
-        createdOrder.setOrderDate(LocalDate.now());
-        createdOrder.setStatus(Status.PROCESSING);
-
-        orderRepository.save(createdOrder);
-
-        //Create the order items, calculate the total price of the order and delete cart items
-        double totalPrice = 0;
-        for(CartItem cartItem: cartItems) {
-            orderItemService.createOrderItem(cartItem, createdOrder);
-            totalPrice += cartItem.getTotalPrice();
-            cartItemService.deleteCartItem(cartItem.getCartItemId());
-        }
-
-        createdOrder.setTotalPrice(totalPrice);
-
-        //Return the orderDTO
-        return orderMapper.orderToOrderRequestDTO(createdOrder);
+    // Create the order items, calculate the total price of the order and delete cart items
+    double totalPrice = 0;
+    for (CartItem cartItem : cartItems) {
+      orderItemService.createOrderItem(cartItem, createdOrder);
+      totalPrice += cartItem.getTotalPrice();
+      cartItemService.deleteCartItem(cartItem.getCartItemId());
     }
 
-    @Override
-    @Transactional
-    public OrderRequestDTO updateOrder(OrderRequestDTO orderDTO) {
+    createdOrder.setTotalPrice(totalPrice);
 
-        Order fetchedOrder = orderRepository.findById(orderDTO.getOrderId())
-                .orElseThrow(() -> new NoSuchElementException(ErrorMessages.ORDER_NOT_FOUND));
+    // Return the orderDTO
+    return orderMapper.orderToOrderRequestDTO(createdOrder);
+  }
 
-        fetchedOrder.setStatus(orderDTO.getStatus());
-        fetchedOrder.setBillingAddress(orderDTO.getBillingAddress());
-        fetchedOrder.setShippingAddress(orderDTO.getShippingAddress());
+  @Override
+  @Transactional
+  public OrderRequestDTO updateOrder(OrderRequestDTO orderDTO) {
 
-        return orderMapper.orderToOrderRequestDTO(fetchedOrder);
-    }
+    Order fetchedOrder =
+        orderRepository
+            .findById(orderDTO.getOrderId())
+            .orElseThrow(() -> new NoSuchElementException(ErrorMessages.ORDER_NOT_FOUND));
 
-    @Override
-    @Transactional
-    public void deleteOrder(int orderId) {
-        orderRepository.deleteById(orderId);
-    }
+    fetchedOrder.setStatus(orderDTO.getStatus());
+    fetchedOrder.setBillingAddress(orderDTO.getBillingAddress());
+    fetchedOrder.setShippingAddress(orderDTO.getShippingAddress());
 
-    private void mapOrderItemsToOrder(OrderResponseDTO order, List<OrderItemResponseDTO> orderItems) {
-         order.setOrderItems(orderItems
-                 .stream()
-                 .filter(orderItem -> orderItem.orderId() == order.getOrderId())
-                 .toList());
-    }
+    return orderMapper.orderToOrderRequestDTO(fetchedOrder);
+  }
+
+  @Override
+  @Transactional
+  public void deleteOrder(int orderId) {
+    orderRepository.deleteById(orderId);
+  }
+
+  private void mapOrderItemsToOrder(OrderResponseDTO order, List<OrderItemResponseDTO> orderItems) {
+    order.setOrderItems(
+        orderItems.stream()
+            .filter(orderItem -> orderItem.orderId() == order.getOrderId())
+            .toList());
+  }
 }

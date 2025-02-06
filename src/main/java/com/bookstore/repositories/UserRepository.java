@@ -8,5 +8,5 @@ import org.springframework.stereotype.Repository;
 @Repository
 @Transactional
 public interface UserRepository extends JpaRepository<User, Integer> {
-    boolean existsByEmail(String email);
+  boolean existsByEmail(String email);
 }

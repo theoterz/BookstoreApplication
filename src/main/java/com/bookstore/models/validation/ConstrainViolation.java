@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class ConstrainViolation {
 
-    private String fieldName;
-    private String message;
-    private String rejectedValue;
+  private String fieldName;
+  private String message;
+  private String rejectedValue;
 }
