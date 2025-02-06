@@ -1,5 +1,10 @@
 package com.bookstore.servicetests;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.verify;
+
 import com.bookstore.exceptions.DuplicateEntityException;
 import com.bookstore.exceptions.ErrorMessages;
 import com.bookstore.exceptions.ForeignKeyReferenceException;
@@ -10,6 +15,9 @@ import com.bookstore.models.modelmappers.GenreMapper;
 import com.bookstore.repositories.GenreRepository;
 import com.bookstore.services.implementations.GenreService;
 import com.bookstore.services.interfaces.IGenreService;
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -19,181 +27,169 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.verify;
-
 @ExtendWith(SpringExtension.class)
 @SpringBootTest
 class GenreServiceTest {
 
-    @MockBean
-    private GenreRepository genreRepository;
+  @MockBean private GenreRepository genreRepository;
 
-    @Autowired
-    private GenreMapper genreMapper;
+  @Autowired private GenreMapper genreMapper;
 
-    private Genre genre;
-    private IGenreService sut;
-    private GenreResponseDTO genreDTO;
-    private GenreRequestDTO genreRequestDTO;
+  private Genre genre;
+  private IGenreService sut;
+  private GenreResponseDTO genreDTO;
+  private GenreRequestDTO genreRequestDTO;
 
-    @BeforeEach
-    void setUp() {
+  @BeforeEach
+  void setUp() {
 
-        sut = new GenreService(genreMapper, genreRepository);
+    sut = new GenreService(genreMapper, genreRepository);
 
-        genre = Genre.builder().genreId(1).name("Fantasy").build();
-        genreDTO = new GenreResponseDTO(1, "Fantasy");
-        genreRequestDTO = genreMapper.genreToGenreRequestDTO(genre);
-    }
+    genre = Genre.builder().genreId(1).name("Fantasy").build();
+    genreDTO = new GenreResponseDTO(1, "Fantasy");
+    genreRequestDTO = genreMapper.genreToGenreRequestDTO(genre);
+  }
 
-    @Test
-    @DisplayName("Get All Genres")
-    void getAllGenres() {
+  @Test
+  @DisplayName("Get All Genres")
+  void getAllGenres() {
 
-        var list = List.of(genreDTO);
-        doReturn(list).when(genreRepository).findAllGenreDTOs();
+    var list = List.of(genreDTO);
+    doReturn(list).when(genreRepository).findAllGenreDTOs();
 
-        var fetchedList = sut.getGenres();
+    var fetchedList = sut.getGenres();
 
-        assertFalse(fetchedList.isEmpty());
-    }
+    assertFalse(fetchedList.isEmpty());
+  }
 
-    @Test
-    @DisplayName("Get Genre By Name")
-    void getGenreByName() {
+  @Test
+  @DisplayName("Get Genre By Name")
+  void getGenreByName() {
 
-        doReturn(Optional.of(genre)).when(genreRepository).findByName(anyString());
+    doReturn(Optional.of(genre)).when(genreRepository).findByName(anyString());
 
-        var fetchedGenre = sut.getGenreByName(genre.getName());
+    var fetchedGenre = sut.getGenreByName(genre.getName());
 
-        assertNotNull(fetchedGenre);
-        verify(genreRepository).findByName(genre.getName());
-    }
+    assertNotNull(fetchedGenre);
+    verify(genreRepository).findByName(genre.getName());
+  }
 
-    @Test
-    @DisplayName("Get Genre By Name - NOT FOUND")
-    void getGenreByNameThrowsNoSuchElementException() {
+  @Test
+  @DisplayName("Get Genre By Name - NOT FOUND")
+  void getGenreByNameThrowsNoSuchElementException() {
 
-        doReturn(Optional.empty()).when(genreRepository).findByName(anyString());
+    doReturn(Optional.empty()).when(genreRepository).findByName(anyString());
 
-        assertThrows(NoSuchElementException.class, () ->
-                sut.getGenreByName("Fantasy"), ErrorMessages.GENRE_NOT_FOUND);
-    }
+    assertThrows(
+        NoSuchElementException.class,
+        () -> sut.getGenreByName("Fantasy"),
+        ErrorMessages.GENRE_NOT_FOUND);
+  }
 
-    @Test
-    @DisplayName("Get Genre By Id")
-    void getGenreById() {
+  @Test
+  @DisplayName("Get Genre By Id")
+  void getGenreById() {
 
-        doReturn(Optional.of(genre)).when(genreRepository).findById(anyInt());
+    doReturn(Optional.of(genre)).when(genreRepository).findById(anyInt());
 
-        var fetchedGenre = sut.getGenreById(genre.getGenreId());
+    var fetchedGenre = sut.getGenreById(genre.getGenreId());
 
-        assertNotNull(fetchedGenre);
-        verify(genreRepository).findById(genre.getGenreId());
-    }
+    assertNotNull(fetchedGenre);
+    verify(genreRepository).findById(genre.getGenreId());
+  }
 
-    @Test
-    @DisplayName("Get Genre By Id - NOT FOUND")
-    void getGenreByIdThrowsNoSuchElementException() {
+  @Test
+  @DisplayName("Get Genre By Id - NOT FOUND")
+  void getGenreByIdThrowsNoSuchElementException() {
 
-        doReturn(Optional.empty()).when(genreRepository).findById(anyInt());
+    doReturn(Optional.empty()).when(genreRepository).findById(anyInt());
 
-        assertThrows(NoSuchElementException.class, () ->
-                sut.getGenreById(1), ErrorMessages.GENRE_NOT_FOUND);
-    }
+    assertThrows(
+        NoSuchElementException.class, () -> sut.getGenreById(1), ErrorMessages.GENRE_NOT_FOUND);
+  }
 
-    @Test
-    @DisplayName("Get Genre DTO By Id")
-    void getGenreDTOById() {
+  @Test
+  @DisplayName("Get Genre DTO By Id")
+  void getGenreDTOById() {
 
-        doReturn(Optional.of(genreDTO)).when(genreRepository).findDTOById(anyInt());
+    doReturn(Optional.of(genreDTO)).when(genreRepository).findDTOById(anyInt());
 
-        var fetchedGenre = sut.getGenreDTOById(1);
+    var fetchedGenre = sut.getGenreDTOById(1);
 
-        assertNotNull(fetchedGenre);
-        verify(genreRepository).findDTOById(genreDTO.genreId());
-    }
+    assertNotNull(fetchedGenre);
+    verify(genreRepository).findDTOById(genreDTO.genreId());
+  }
 
-    @Test
-    @DisplayName("Get Genre DTO By Id - NOT FOUND")
-    void getGenreDTOByIdThrowsNoSuchElementException() {
+  @Test
+  @DisplayName("Get Genre DTO By Id - NOT FOUND")
+  void getGenreDTOByIdThrowsNoSuchElementException() {
 
-        doReturn(Optional.empty()).when(genreRepository).findDTOById(anyInt());
+    doReturn(Optional.empty()).when(genreRepository).findDTOById(anyInt());
 
-        assertThrows(NoSuchElementException.class, () ->
-                sut.getGenreDTOById(1), ErrorMessages.GENRE_NOT_FOUND);
-    }
+    assertThrows(
+        NoSuchElementException.class, () -> sut.getGenreDTOById(1), ErrorMessages.GENRE_NOT_FOUND);
+  }
 
-    @Test
-    @DisplayName("Create Genre")
-    void createGenre() throws DuplicateEntityException {
+  @Test
+  @DisplayName("Create Genre")
+  void createGenre() throws DuplicateEntityException {
 
-        doReturn(false).when(genreRepository).existsByName(anyString());
-        doReturn(genre).when(genreRepository).save(any());
+    doReturn(false).when(genreRepository).existsByName(anyString());
+    doReturn(genre).when(genreRepository).save(any());
 
-        var createdGenre = sut.createGenre(genreRequestDTO);
+    var createdGenre = sut.createGenre(genreRequestDTO);
 
-        assertEquals(createdGenre, genreRequestDTO);
-        verify(genreRepository).existsByName(genreRequestDTO.getName());
-        verify(genreRepository).save(genre);
-    }
+    assertEquals(createdGenre, genreRequestDTO);
+    verify(genreRepository).existsByName(genreRequestDTO.getName());
+    verify(genreRepository).save(genre);
+  }
 
-    @Test
-    @DisplayName("Create Genre - DUPLICATE")
-    void createGenreThrowsDuplicateEntityException() {
+  @Test
+  @DisplayName("Create Genre - DUPLICATE")
+  void createGenreThrowsDuplicateEntityException() {
 
-        doReturn(true).when(genreRepository).existsByName(any());
+    doReturn(true).when(genreRepository).existsByName(any());
 
-        assertThrows(DuplicateEntityException.class, () ->
-                sut.createGenre(genreRequestDTO));
-    }
+    assertThrows(DuplicateEntityException.class, () -> sut.createGenre(genreRequestDTO));
+  }
 
-    @Test
-    @DisplayName("Update Genre")
-    void updateGenre() {
+  @Test
+  @DisplayName("Update Genre")
+  void updateGenre() {
 
-        doReturn(Optional.of(genre)).when(genreRepository).findById(anyInt());
+    doReturn(Optional.of(genre)).when(genreRepository).findById(anyInt());
 
-        var updatedGenre = sut.updateGenre(genreRequestDTO);
+    var updatedGenre = sut.updateGenre(genreRequestDTO);
 
-        assertEquals(updatedGenre, genreRequestDTO);
-        verify(genreRepository).findById(genreRequestDTO.getGenreId());
-    }
+    assertEquals(updatedGenre, genreRequestDTO);
+    verify(genreRepository).findById(genreRequestDTO.getGenreId());
+  }
 
-    @Test
-    @DisplayName("Genre Update - NOT FOUND")
-    void updateGenreThrowsNoSuchElementException() {
+  @Test
+  @DisplayName("Genre Update - NOT FOUND")
+  void updateGenreThrowsNoSuchElementException() {
 
-        doReturn(Optional.empty()).when(genreRepository).findById(anyInt());
+    doReturn(Optional.empty()).when(genreRepository).findById(anyInt());
 
-        assertThrows(NoSuchElementException.class, () ->
-                sut.updateGenre(genreRequestDTO));
-    }
+    assertThrows(NoSuchElementException.class, () -> sut.updateGenre(genreRequestDTO));
+  }
 
-    @Test
-    @DisplayName("Delete Genre")
-    void deleteGenre() throws ForeignKeyReferenceException {
-        doReturn(false).when(genreRepository).genreReferencedByBook(anyInt());
+  @Test
+  @DisplayName("Delete Genre")
+  void deleteGenre() throws ForeignKeyReferenceException {
+    doReturn(false).when(genreRepository).genreReferencedByBook(anyInt());
 
-        sut.deleteGenre(genre.getGenreId());
+    sut.deleteGenre(genre.getGenreId());
 
-        verify(genreRepository).genreReferencedByBook(genre.getGenreId());
-        verify(genreRepository).deleteById(genre.getGenreId());
-    }
+    verify(genreRepository).genreReferencedByBook(genre.getGenreId());
+    verify(genreRepository).deleteById(genre.getGenreId());
+  }
 
-    @Test
-    @DisplayName("Delete Genre - REFERENCED BY BOOK")
-    void deleteGenreThrowsForeignKeyReferenceException() {
-        doReturn(true).when(genreRepository).genreReferencedByBook(anyInt());
+  @Test
+  @DisplayName("Delete Genre - REFERENCED BY BOOK")
+  void deleteGenreThrowsForeignKeyReferenceException() {
+    doReturn(true).when(genreRepository).genreReferencedByBook(anyInt());
 
-        assertThrows(ForeignKeyReferenceException.class, () ->
-                sut.deleteGenre(genre.getGenreId()));
-    }
+    assertThrows(ForeignKeyReferenceException.class, () -> sut.deleteGenre(genre.getGenreId()));
+  }
 }

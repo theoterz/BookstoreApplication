@@ -1,5 +1,10 @@
 package com.bookstore.controllertests;
 
+import static com.bookstore.util.JSONHelperClass.toJson;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
 import com.bookstore.controllers.ControllerExceptionHandler;
 import com.bookstore.controllers.GenresController;
 import com.bookstore.exceptions.DuplicateEntityException;
@@ -7,6 +12,8 @@ import com.bookstore.exceptions.ForeignKeyReferenceException;
 import com.bookstore.models.dtos.requestdtos.GenreRequestDTO;
 import com.bookstore.models.dtos.responsedtos.GenreResponseDTO;
 import com.bookstore.services.interfaces.IGenreService;
+import java.util.List;
+import java.util.NoSuchElementException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -19,157 +26,149 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import java.util.List;
-import java.util.NoSuchElementException;
-
-import static com.bookstore.util.JSONHelperClass.toJson;
-import static org.mockito.Mockito.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-
 @ExtendWith(SpringExtension.class)
 @SpringBootTest
 @AutoConfigureMockMvc
 class GenresControllerTests {
 
-    @MockBean
-    private IGenreService genreService;
+  @MockBean private IGenreService genreService;
 
-    private MockMvc mockMvc;
-    private GenreResponseDTO genreResponseDTO;
-    private GenreRequestDTO postGenre;
-    private GenreRequestDTO genreDTO;
+  private MockMvc mockMvc;
+  private GenreResponseDTO genreResponseDTO;
+  private GenreRequestDTO postGenre;
+  private GenreRequestDTO genreDTO;
 
-    @BeforeEach
-    void setUp() {
+  @BeforeEach
+  void setUp() {
 
-        mockMvc = MockMvcBuilders.standaloneSetup(new GenresController(genreService))
-                .setControllerAdvice(ControllerExceptionHandler.class)
-                .build();
+    mockMvc =
+        MockMvcBuilders.standaloneSetup(new GenresController(genreService))
+            .setControllerAdvice(ControllerExceptionHandler.class)
+            .build();
 
-        genreResponseDTO = new GenreResponseDTO(1, "Fantasy");
-        postGenre = GenreRequestDTO.builder().name("Fantasy").build();
-        genreDTO = GenreRequestDTO.builder().genreId(1).name("Fantasy").build();
-    }
+    genreResponseDTO = new GenreResponseDTO(1, "Fantasy");
+    postGenre = GenreRequestDTO.builder().name("Fantasy").build();
+    genreDTO = GenreRequestDTO.builder().genreId(1).name("Fantasy").build();
+  }
 
-    @Test
-    @DisplayName("Get All Genres")
-    void getAllGenres() throws Exception {
+  @Test
+  @DisplayName("Get All Genres")
+  void getAllGenres() throws Exception {
 
-        List<GenreResponseDTO> list = List.of(genreResponseDTO);
-        doReturn(list).when(genreService).getGenres();
+    List<GenreResponseDTO> list = List.of(genreResponseDTO);
+    doReturn(list).when(genreService).getGenres();
 
-        mockMvc.perform(get("/genres"))
-                .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(content().json(toJson(list)));
-    }
+    mockMvc
+        .perform(get("/genres"))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+        .andExpect(content().json(toJson(list)));
+  }
 
-    @Test
-    @DisplayName("Get Genre By Id - FOUND")
-    void getGenreById() throws Exception {
+  @Test
+  @DisplayName("Get Genre By Id - FOUND")
+  void getGenreById() throws Exception {
 
-        doReturn(genreResponseDTO).when(genreService).getGenreDTOById(genreResponseDTO.genreId());
+    doReturn(genreResponseDTO).when(genreService).getGenreDTOById(genreResponseDTO.genreId());
 
-        mockMvc.perform(get("/genres/{id}", genreResponseDTO.genreId()))
-                .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(content().json(toJson(genreResponseDTO)));
-    }
+    mockMvc
+        .perform(get("/genres/{id}", genreResponseDTO.genreId()))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+        .andExpect(content().json(toJson(genreResponseDTO)));
+  }
 
-    @Test
-    @DisplayName("Get Genre By Id - NOT FOUND")
-    void getGenreByIdThrowsNoSuchElementException() throws Exception {
+  @Test
+  @DisplayName("Get Genre By Id - NOT FOUND")
+  void getGenreByIdThrowsNoSuchElementException() throws Exception {
 
-        doThrow(NoSuchElementException.class).when(genreService).getGenreDTOById(genreResponseDTO.genreId());
+    doThrow(NoSuchElementException.class)
+        .when(genreService)
+        .getGenreDTOById(genreResponseDTO.genreId());
 
-        mockMvc.perform(get("/genres/{id}", genreResponseDTO.genreId()))
-                .andExpect(status().isNotFound());
-    }
+    mockMvc
+        .perform(get("/genres/{id}", genreResponseDTO.genreId()))
+        .andExpect(status().isNotFound());
+  }
 
-    @Test
-    @DisplayName("Create Genre")
-    void createGenre() throws Exception {
+  @Test
+  @DisplayName("Create Genre")
+  void createGenre() throws Exception {
 
-        doReturn(genreDTO).when(genreService).createGenre(postGenre);
+    doReturn(genreDTO).when(genreService).createGenre(postGenre);
 
-        mockMvc.perform(post("/genres")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(toJson(postGenre)))
-                .andExpect(status().isCreated())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(content().json(toJson(genreDTO)));
-    }
+    mockMvc
+        .perform(post("/genres").contentType(MediaType.APPLICATION_JSON).content(toJson(postGenre)))
+        .andExpect(status().isCreated())
+        .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+        .andExpect(content().json(toJson(genreDTO)));
+  }
 
-    @Test
-    @DisplayName("Create Genre - DUPLICATE")
-    void createGenreThrowsDuplicateEntityException() throws Exception {
+  @Test
+  @DisplayName("Create Genre - DUPLICATE")
+  void createGenreThrowsDuplicateEntityException() throws Exception {
 
-        doThrow(DuplicateEntityException.class).when(genreService).createGenre(postGenre);
+    doThrow(DuplicateEntityException.class).when(genreService).createGenre(postGenre);
 
-        mockMvc.perform(post("/genres")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(toJson(postGenre)))
-                .andExpect(status().isBadRequest());
-    }
+    mockMvc
+        .perform(post("/genres").contentType(MediaType.APPLICATION_JSON).content(toJson(postGenre)))
+        .andExpect(status().isBadRequest());
+  }
 
-    @Test
-    @DisplayName("Create Genre - VALIDATION ERROR")
-    void createGenreThrowsMethodArgumentNotValidException() throws Exception {
+  @Test
+  @DisplayName("Create Genre - VALIDATION ERROR")
+  void createGenreThrowsMethodArgumentNotValidException() throws Exception {
 
-        GenreRequestDTO notValidPostDto = GenreRequestDTO.builder().genreId(1).build();
+    GenreRequestDTO notValidPostDto = GenreRequestDTO.builder().genreId(1).build();
 
-        mockMvc.perform(post("/genres")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(toJson(notValidPostDto)))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.length()").value(2));
-    }
+    mockMvc
+        .perform(
+            post("/genres")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(toJson(notValidPostDto)))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.errors.length()").value(2));
+  }
 
-    @Test
-    @DisplayName("Update Genre")
-    void updateGenre() throws Exception {
+  @Test
+  @DisplayName("Update Genre")
+  void updateGenre() throws Exception {
 
-        doReturn(genreDTO).when(genreService).updateGenre(genreDTO);
+    doReturn(genreDTO).when(genreService).updateGenre(genreDTO);
 
-        mockMvc.perform(put("/genres")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(toJson(genreDTO)))
-                .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(content().json(toJson(genreDTO)));
-    }
+    mockMvc
+        .perform(put("/genres").contentType(MediaType.APPLICATION_JSON).content(toJson(genreDTO)))
+        .andExpect(status().isOk())
+        .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+        .andExpect(content().json(toJson(genreDTO)));
+  }
 
-    @Test
-    @DisplayName("Update Genre - NOT FOUND")
-    void updateGenreThrowsNoSuchElementException() throws Exception {
+  @Test
+  @DisplayName("Update Genre - NOT FOUND")
+  void updateGenreThrowsNoSuchElementException() throws Exception {
 
-        doThrow(NoSuchElementException.class).when(genreService).updateGenre(genreDTO);
+    doThrow(NoSuchElementException.class).when(genreService).updateGenre(genreDTO);
 
-        mockMvc.perform(put("/genres")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(toJson(genreDTO)))
-                .andExpect(status().isNotFound());
-    }
+    mockMvc
+        .perform(put("/genres").contentType(MediaType.APPLICATION_JSON).content(toJson(genreDTO)))
+        .andExpect(status().isNotFound());
+  }
 
-    @Test
-    @DisplayName("Delete Genre")
-    void deleteGenre() throws Exception {
+  @Test
+  @DisplayName("Delete Genre")
+  void deleteGenre() throws Exception {
 
-        mockMvc.perform(delete("/genres/{id}", 1))
-                .andExpect(status().isNoContent());
+    mockMvc.perform(delete("/genres/{id}", 1)).andExpect(status().isNoContent());
 
-        verify(genreService).deleteGenre(1);
-    }
+    verify(genreService).deleteGenre(1);
+  }
 
-    @Test
-    @DisplayName("Delete Genre - Foreign Key Exception")
-    void deleteGenreThrowsForeignKeyReferenceException() throws Exception {
+  @Test
+  @DisplayName("Delete Genre - Foreign Key Exception")
+  void deleteGenreThrowsForeignKeyReferenceException() throws Exception {
 
-        doThrow(ForeignKeyReferenceException.class).when(genreService).deleteGenre(1);
+    doThrow(ForeignKeyReferenceException.class).when(genreService).deleteGenre(1);
 
-        mockMvc.perform(delete("/genres/{id}", 1))
-                .andExpect(status().isBadRequest());
-
-    }
+    mockMvc.perform(delete("/genres/{id}", 1)).andExpect(status().isBadRequest());
+  }
 }

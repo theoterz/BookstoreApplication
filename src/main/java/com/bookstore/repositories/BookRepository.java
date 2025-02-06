@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 @Transactional
-public interface BookRepository extends JpaRepository<Book, Integer>, JpaSpecificationExecutor<Book> {
-    boolean existsByIsbn(String isbn);
+public interface BookRepository
+    extends JpaRepository<Book, Integer>, JpaSpecificationExecutor<Book> {
+  boolean existsByIsbn(String isbn);
 }

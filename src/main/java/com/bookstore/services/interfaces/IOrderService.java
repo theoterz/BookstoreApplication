@@ -8,9 +8,13 @@ import org.springframework.data.domain.Pageable;
 
 public interface IOrderService {
 
-    Page<OrderResponseDTO> getAllOrders(Pageable pageable);
-    OrderResponseDTO getOrderById(Integer orderId);
-    OrderRequestDTO createOrder(OrderRequestDTO orderDTO) throws NoEntityInListException;
-    OrderRequestDTO updateOrder(OrderRequestDTO orderDTO);
-    void deleteOrder(int orderId);
+  Page<OrderResponseDTO> getAllOrders(Pageable pageable);
+
+  OrderResponseDTO getOrderById(Integer orderId);
+
+  OrderRequestDTO createOrder(OrderRequestDTO orderDTO) throws NoEntityInListException;
+
+  OrderRequestDTO updateOrder(OrderRequestDTO orderDTO);
+
+  void deleteOrder(int orderId);
 }

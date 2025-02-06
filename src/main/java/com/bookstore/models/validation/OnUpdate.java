@@ -1,4 +1,3 @@
 package com.bookstore.models.validation;
 
-public interface OnUpdate {
-}
+public interface OnUpdate {}

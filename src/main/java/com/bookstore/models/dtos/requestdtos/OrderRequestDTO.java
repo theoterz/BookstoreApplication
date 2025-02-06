@@ -19,24 +19,28 @@ import lombok.NoArgsConstructor;
 @Builder
 public class OrderRequestDTO {
 
-    @Null(groups = OnCreate.class, message = ErrorMessages.ORDER_ID_NOT_REQUIRED)
-    @NotNull(groups = OnUpdate.class, message = ErrorMessages.ORDER_ID_REQUIRED)
-    @Positive(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.ORDER_ID_POSITIVE)
-    private Integer orderId;
+  @Null(groups = OnCreate.class, message = ErrorMessages.ORDER_ID_NOT_REQUIRED)
+  @NotNull(groups = OnUpdate.class, message = ErrorMessages.ORDER_ID_REQUIRED) @Positive(
+      groups = {OnCreate.class, OnUpdate.class},
+      message = ErrorMessages.ORDER_ID_POSITIVE)
+  private Integer orderId;
 
-    @NotNull(groups = OnCreate.class, message = ErrorMessages.CART_ID_REQUIRED)
-    @Null(groups = OnUpdate.class, message = ErrorMessages.CART_ID_NOT_REQUIRED)
-    @Positive(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.CART_ID_POSITIVE)
-    private Integer cartId;
+  @NotNull(groups = OnCreate.class, message = ErrorMessages.CART_ID_REQUIRED) @Null(groups = OnUpdate.class, message = ErrorMessages.CART_ID_NOT_REQUIRED)
+  @Positive(
+      groups = {OnCreate.class, OnUpdate.class},
+      message = ErrorMessages.CART_ID_POSITIVE)
+  private Integer cartId;
 
-    @Null(groups = OnCreate.class, message = ErrorMessages.ORDER_STATUS_NOT_REQUIRED)
-    @NotNull(groups = OnUpdate.class, message = ErrorMessages.ORDER_STATUS_REQUIRED)
-    private Status status;
+  @Null(groups = OnCreate.class, message = ErrorMessages.ORDER_STATUS_NOT_REQUIRED)
+  @NotNull(groups = OnUpdate.class, message = ErrorMessages.ORDER_STATUS_REQUIRED) private Status status;
 
-    @NotBlank(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.ORDER_BILLING_ADDRESS_REQUIRED)
-    private String billingAddress;
+  @NotBlank(
+      groups = {OnCreate.class, OnUpdate.class},
+      message = ErrorMessages.ORDER_BILLING_ADDRESS_REQUIRED)
+  private String billingAddress;
 
-    @NotBlank(groups = {OnCreate.class, OnUpdate.class}, message = ErrorMessages.SHIPPING_ADDRESS_REQUIRED)
-    private String shippingAddress;
-
+  @NotBlank(
+      groups = {OnCreate.class, OnUpdate.class},
+      message = ErrorMessages.SHIPPING_ADDRESS_REQUIRED)
+  private String shippingAddress;
 }

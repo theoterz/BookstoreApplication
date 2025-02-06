@@ -7,9 +7,11 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;
 
-@Mapper(componentModel = MappingConstants.ComponentModel.SPRING, injectionStrategy = InjectionStrategy.CONSTRUCTOR)
+@Mapper(
+    componentModel = MappingConstants.ComponentModel.SPRING,
+    injectionStrategy = InjectionStrategy.CONSTRUCTOR)
 public interface CartMapper {
 
-    @Mapping(source = "user.userId", target = "userId")
-    CartResponseDTO cartToCartResponseDTO(Cart cart);
+  @Mapping(source = "user.userId", target = "userId")
+  CartResponseDTO cartToCartResponseDTO(Cart cart);
 }

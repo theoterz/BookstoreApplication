@@ -1,8 +1,8 @@
 package com.bookstore.exceptions;
 
-public class DuplicateEntityException extends Exception{
+public class DuplicateEntityException extends Exception {
 
-    public DuplicateEntityException(String message) {
-        super(message);
-    }
+  public DuplicateEntityException(String message) {
+    super(message);
+  }
 }

@@ -6,9 +6,12 @@ import org.mapstruct.InjectionStrategy;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingConstants;
 
-@Mapper(componentModel = MappingConstants.ComponentModel.SPRING, injectionStrategy = InjectionStrategy.CONSTRUCTOR)
+@Mapper(
+    componentModel = MappingConstants.ComponentModel.SPRING,
+    injectionStrategy = InjectionStrategy.CONSTRUCTOR)
 public interface GenreMapper {
 
-    Genre genreRequestDTOToGenre(GenreRequestDTO genreRequestDTO);
-    GenreRequestDTO genreToGenreRequestDTO(Genre genre);
+  Genre genreRequestDTOToGenre(GenreRequestDTO genreRequestDTO);
+
+  GenreRequestDTO genreToGenreRequestDTO(Genre genre);
 }

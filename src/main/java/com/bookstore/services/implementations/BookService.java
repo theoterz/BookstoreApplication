@@ -11,107 +11,117 @@ import com.bookstore.repositories.BookRepository;
 import com.bookstore.services.interfaces.IBookService;
 import com.bookstore.services.interfaces.IGenreService;
 import com.bookstore.specifications.BookSpecifications;
+import java.util.HashSet;
+import java.util.NoSuchElementException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.HashSet;
-import java.util.NoSuchElementException;
-
 @Service
 public class BookService implements IBookService {
 
-    private final BookMapper bookMapper;
-    private final IGenreService genreService;
-    private final BookRepository bookRepository;
+  private final BookMapper bookMapper;
+  private final IGenreService genreService;
+  private final BookRepository bookRepository;
 
-    public BookService(BookMapper bookMapper, BookRepository bookRepository, IGenreService genreService) {
-        this.bookMapper = bookMapper;
-        this.genreService = genreService;
-        this.bookRepository = bookRepository;
-    }
+  public BookService(
+      BookMapper bookMapper, BookRepository bookRepository, IGenreService genreService) {
+    this.bookMapper = bookMapper;
+    this.genreService = genreService;
+    this.bookRepository = bookRepository;
+  }
 
-    @Override
-    @Transactional(readOnly = true)
-    public Page<BookResponseDTO> getAllBooks(String bookTitle, String authorName, String genreName, Double minPrice,
-                                             Double maxPrice, Pageable pageable) {
+  @Override
+  @Transactional(readOnly = true)
+  public Page<BookResponseDTO> getAllBooks(
+      String bookTitle,
+      String authorName,
+      String genreName,
+      Double minPrice,
+      Double maxPrice,
+      Pageable pageable) {
 
-        Specification<Book> specification =
-                BookSpecifications
-                        .hasTitle(bookTitle)
-                        .and(BookSpecifications.hasAuthor(authorName))
-                        .and(BookSpecifications.hasGenre(genreName))
-                        .and(BookSpecifications.hasMinimumPrice(minPrice))
-                        .and(BookSpecifications.hasMaximumPrice(maxPrice));
+    Specification<Book> specification =
+        BookSpecifications.hasTitle(bookTitle)
+            .and(BookSpecifications.hasAuthor(authorName))
+            .and(BookSpecifications.hasGenre(genreName))
+            .and(BookSpecifications.hasMinimumPrice(minPrice))
+            .and(BookSpecifications.hasMaximumPrice(maxPrice));
 
-        return bookRepository.findAll(specification, pageable).map(bookMapper::bookToBookResponseDTO);
-    }
+    return bookRepository.findAll(specification, pageable).map(bookMapper::bookToBookResponseDTO);
+  }
 
-    @Override
-    @Transactional(readOnly = true)
-    public Book getBookById(Integer id) {
-        return bookRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException(ErrorMessages.BOOK_NOT_FOUND));
-    }
+  @Override
+  @Transactional(readOnly = true)
+  public Book getBookById(Integer id) {
+    return bookRepository
+        .findById(id)
+        .orElseThrow(() -> new NoSuchElementException(ErrorMessages.BOOK_NOT_FOUND));
+  }
 
-    @Override
-    @Transactional(readOnly = true)
-    public BookResponseDTO getBookDTOById(Integer id) {
-        return bookMapper.bookToBookResponseDTO(bookRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException(ErrorMessages.BOOK_NOT_FOUND)));
-    }
+  @Override
+  @Transactional(readOnly = true)
+  public BookResponseDTO getBookDTOById(Integer id) {
+    return bookMapper.bookToBookResponseDTO(
+        bookRepository
+            .findById(id)
+            .orElseThrow(() -> new NoSuchElementException(ErrorMessages.BOOK_NOT_FOUND)));
+  }
 
-    @Override
-    @Transactional
-    public BookRequestDTO createBook(BookRequestDTO bookDTO) throws DuplicateEntityException {
+  @Override
+  @Transactional
+  public BookRequestDTO createBook(BookRequestDTO bookDTO) throws DuplicateEntityException {
 
-        if (bookRepository.existsByIsbn(bookDTO.getIsbn()))
-            throw new DuplicateEntityException(ErrorMessages.BOOK_ISBN_REGISTERED);
+    if (bookRepository.existsByIsbn(bookDTO.getIsbn()))
+      throw new DuplicateEntityException(ErrorMessages.BOOK_ISBN_REGISTERED);
 
-        Genre genre = genreService.getGenreById(bookDTO.getGenreId());
+    Genre genre = genreService.getGenreById(bookDTO.getGenreId());
 
-        Book book = bookMapper.bookRequestDTOToBook(bookDTO);
-        book.setGenre(genre);
+    Book book = bookMapper.bookRequestDTOToBook(bookDTO);
+    book.setGenre(genre);
 
-        bookRepository.save(book);
-        return bookMapper.bookToBookRequestDTO(book);
-    }
+    bookRepository.save(book);
+    return bookMapper.bookToBookRequestDTO(book);
+  }
 
-    @Override
-    @Transactional
-    public BookRequestDTO updateBook(BookRequestDTO bookDTO) {
+  @Override
+  @Transactional
+  public BookRequestDTO updateBook(BookRequestDTO bookDTO) {
 
-        Book fetchedBook = bookRepository.findById(bookDTO.getBookId())
-                .orElseThrow(() -> new NoSuchElementException(ErrorMessages.BOOK_NOT_FOUND));
+    Book fetchedBook =
+        bookRepository
+            .findById(bookDTO.getBookId())
+            .orElseThrow(() -> new NoSuchElementException(ErrorMessages.BOOK_NOT_FOUND));
 
-        Genre genre = genreService.getGenreById(bookDTO.getGenreId());
+    Genre genre = genreService.getGenreById(bookDTO.getGenreId());
 
-        Book book = bookMapper.bookRequestDTOToBook(bookDTO);
+    Book book = bookMapper.bookRequestDTOToBook(bookDTO);
 
+    fetchedBook.setTitle(book.getTitle());
+    fetchedBook.setAuthor(book.getAuthor());
+    fetchedBook.setDescription(book.getDescription());
+    fetchedBook.setPrice(book.getPrice());
+    fetchedBook.setAvailable(book.isAvailable());
+    fetchedBook.setGenre(genre);
+    fetchedBook.setPublicationYear(book.getPublicationYear());
+    fetchedBook.setPublisher(book.getPublisher());
 
-        fetchedBook.setTitle(book.getTitle());
-        fetchedBook.setAuthor(book.getAuthor());
-        fetchedBook.setDescription(book.getDescription());
-        fetchedBook.setPrice(book.getPrice());
-        fetchedBook.setAvailable(book.isAvailable());
-        fetchedBook.setGenre(genre);
-        fetchedBook.setPublicationYear(book.getPublicationYear());
-        fetchedBook.setPublisher(book.getPublisher());
+    return bookMapper.bookToBookRequestDTO(fetchedBook);
+  }
 
-        return bookMapper.bookToBookRequestDTO(fetchedBook);
-    }
+  @Override
+  @Transactional
+  public void deleteBook(int id) {
 
-    @Override
-    @Transactional
-    public void deleteBook(int id) {
+    Book book =
+        bookRepository
+            .findById(id)
+            .orElseThrow(() -> new NoSuchElementException(ErrorMessages.BOOK_NOT_FOUND));
 
-        Book book = bookRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException(ErrorMessages.BOOK_NOT_FOUND));
+    new HashSet<>(book.getFavoriteBy()).forEach(book::removeUser);
 
-        new HashSet<>(book.getFavoriteBy()).forEach(book::removeUser);
-
-        bookRepository.deleteById(id);
-    }
+    bookRepository.deleteById(id);
+  }
 }

@@ -1,11 +1,10 @@
 package com.bookstore.models.entities;
 
 import jakarta.persistence.*;
+import java.time.LocalDate;
 import lombok.*;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
-
-import java.time.LocalDate;
 
 @Entity
 @Table(name = "carts")
@@ -15,16 +14,15 @@ import java.time.LocalDate;
 @Builder
 public class Cart {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "cart_id")
-    private Integer cartId;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  @Column(name = "cart_id")
+  private Integer cartId;
 
-    @OneToOne
-    @OnDelete(action = OnDeleteAction.CASCADE)
-    @JoinColumn(name = "user_id", unique = true)
-    private User user;
+  @OneToOne
+  @OnDelete(action = OnDeleteAction.CASCADE)
+  @JoinColumn(name = "user_id", unique = true)
+  private User user;
 
-    @Column
-    private LocalDate createdAt;
+  @Column private LocalDate createdAt;
 }

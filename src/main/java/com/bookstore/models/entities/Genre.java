@@ -11,11 +11,11 @@ import lombok.*;
 @Builder
 public class Genre {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "genre_id")
-    private Integer genreId;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  @Column(name = "genre_id")
+  private Integer genreId;
 
-    @Column(unique = true)
-    private String name;
+  @Column(unique = true)
+  private String name;
 }
