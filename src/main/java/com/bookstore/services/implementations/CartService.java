@@ -60,8 +60,9 @@ public class CartService implements ICartService {
   @Transactional
   public void createCart(User user) throws DuplicateEntityException {
 
-    if (cartRepository.existsByUserUserId(user.getUserId()))
+    if (cartRepository.existsByUserUserId(user.getUserId())) {
       throw new DuplicateEntityException(ErrorMessages.CART_USER_ASSIGNMENT);
+    }
 
     Cart cart = new Cart();
 

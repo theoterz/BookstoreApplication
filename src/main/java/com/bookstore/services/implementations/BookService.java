@@ -74,8 +74,9 @@ public class BookService implements IBookService {
   @Transactional
   public BookRequestDTO createBook(BookRequestDTO bookDTO) throws DuplicateEntityException {
 
-    if (bookRepository.existsByIsbn(bookDTO.getIsbn()))
+    if (bookRepository.existsByIsbn(bookDTO.getIsbn())) {
       throw new DuplicateEntityException(ErrorMessages.BOOK_ISBN_REGISTERED);
+    }
 
     Genre genre = genreService.getGenreById(bookDTO.getGenreId());
 

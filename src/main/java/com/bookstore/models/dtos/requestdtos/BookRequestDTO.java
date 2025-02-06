@@ -17,7 +17,7 @@ import lombok.NoArgsConstructor;
 public class BookRequestDTO {
 
   @Null(groups = OnCreate.class, message = ErrorMessages.BOOK_ID_NOT_REQUIRED)
-  @NotNull(groups = OnUpdate.class, message = ErrorMessages.BOOK_ID_REQUIRED) @Positive(groups = OnUpdate.class, message = ErrorMessages.BOOK_ID_POSITIVE) private Integer bookId;
+  @NotNull(groups = OnUpdate.class, message = ErrorMessages.BOOK_ID_REQUIRED) private Integer bookId;
 
   @NotBlank(
       groups = {OnCreate.class, OnUpdate.class},

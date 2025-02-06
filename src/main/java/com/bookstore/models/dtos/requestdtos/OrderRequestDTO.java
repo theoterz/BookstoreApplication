@@ -25,7 +25,7 @@ public class OrderRequestDTO {
       message = ErrorMessages.ORDER_ID_POSITIVE)
   private Integer orderId;
 
-  @NotNull(groups = OnCreate.class, message = ErrorMessages.CART_ID_REQUIRED) @Null(groups = OnUpdate.class, message = ErrorMessages.CART_ID_NOT_REQUIRED)
+  @NotNull(groups = OnCreate.class) @Null(groups = OnUpdate.class)
   @Positive(
       groups = {OnCreate.class, OnUpdate.class},
       message = ErrorMessages.CART_ID_POSITIVE)

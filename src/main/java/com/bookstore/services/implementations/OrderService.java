@@ -83,8 +83,9 @@ public class OrderService implements IOrderService {
 
     // Fetch the cart items that belong to the cart with the current cart id
     List<CartItem> cartItems = cartItemService.getCartItemsByCartId(orderDTO.getCartId());
-    if (cartItems.isEmpty())
+    if (cartItems.isEmpty()) {
       throw new NoEntityInListException(ErrorMessages.ORDER_EMPTY_CART_ITEM_LIST);
+    }
 
     // Create and save the new order
     Order createdOrder = orderMapper.orderRequestDTOToOrder(orderDTO);

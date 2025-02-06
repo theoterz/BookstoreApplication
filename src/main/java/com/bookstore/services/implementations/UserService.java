@@ -66,8 +66,9 @@ public class UserService implements IUserService {
   @Transactional
   public UserRequestDTO createUser(UserRequestDTO userDTO) throws DuplicateEntityException {
 
-    if (userRepository.existsByEmail(userDTO.getEmail()))
+    if (userRepository.existsByEmail(userDTO.getEmail())) {
       throw new DuplicateEntityException(ErrorMessages.USER_EMAIL_ASSIGNED);
+    }
 
     User user = userMapper.userRequestDTOToUser(userDTO);
     User newUser = userRepository.save(user);
@@ -121,8 +122,9 @@ public class UserService implements IUserService {
     Book book = bookService.getBookById(bookId);
     Set<Book> favoriteBooks = user.getFavoriteBooks();
 
-    if (favoriteBooks.contains(book))
+    if (favoriteBooks.contains(book)) {
       throw new DuplicateEntityException(ErrorMessages.USER_FAVORITE_BOOK_EXISTS);
+    }
 
     user.addFavoriteBook(book);
 
@@ -142,6 +144,8 @@ public class UserService implements IUserService {
 
     if (user.getFavoriteBooks().contains(favoriteBook)) {
       user.removeFavoriteBook(favoriteBook);
-    } else throw new NoSuchElementException(ErrorMessages.BOOK_NOT_FOUND);
+    } else {
+      throw new NoSuchElementException(ErrorMessages.BOOK_NOT_FOUND);
+    }
   }
 }

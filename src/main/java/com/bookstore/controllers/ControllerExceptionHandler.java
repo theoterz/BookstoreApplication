@@ -24,10 +24,10 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 public class ControllerExceptionHandler {
 
   /**
-   * This method handles the exceptions thrown in the service layer, when an entity doesn't exist
+   * This method handles the exceptions thrown in the service layer, when an entity doesn't exist.
    *
-   * @param exception A NoSuchElement type exception
-   * @return An error response which contains the exception message
+   * @param exception A NoSuchElement type exception.
+   * @return An error response which contains the exception message.
    */
   @ExceptionHandler(NoSuchElementException.class)
   @ResponseStatus(HttpStatus.NOT_FOUND)
@@ -38,10 +38,10 @@ public class ControllerExceptionHandler {
   }
 
   /**
-   * This method handles the validation exceptions regarding the request parameters
+   * This method handles the validation exceptions regarding the request parameters.
    *
-   * @param exception A HandlerMethodValidationException type exception
-   * @return An error response which contains the exception message
+   * @param exception A HandlerMethodValidationException type exception.
+   * @return An error response which contains the exception message.
    */
   @ExceptionHandler(HandlerMethodValidationException.class)
   @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -53,10 +53,10 @@ public class ControllerExceptionHandler {
 
   /**
    * This method handles the custom exception thrown by the service layer, when an entity already
-   * exists
+   * exists.
    *
-   * @param exception A custom DuplicateEntityException type exception
-   * @return An error response which contains the exception message
+   * @param exception A custom DuplicateEntityException type exception.
+   * @return An error response which contains the exception message.
    */
   @ExceptionHandler(DuplicateEntityException.class)
   @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -99,10 +99,10 @@ public class ControllerExceptionHandler {
 
   /**
    * This method handles the custom exception thrown by the service layer, when a foreign key is
-   * referenced by another entity
+   * referenced by another entity.
    *
-   * @param exception A ForeignKeyReferenceException type exception
-   * @return An error response which contains the exception message
+   * @param exception A ForeignKeyReferenceException type exception.
+   * @return An error response which contains the exception message.
    */
   @ExceptionHandler(ForeignKeyReferenceException.class)
   @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -113,10 +113,10 @@ public class ControllerExceptionHandler {
   }
 
   /**
-   * This method handles the custom exception thrown by the service layer, when a list is empty
+   * This method handles the custom exception thrown by the service layer, when a list is empty.
    *
-   * @param exception A NoEntityInListException type exception
-   * @return An error response which contains the exception message
+   * @param exception A NoEntityInListException type exception.
+   * @return An error response which contains the exception message.
    */
   @ExceptionHandler(NoEntityInListException.class)
   @ResponseStatus(HttpStatus.BAD_REQUEST)
@@ -128,10 +128,10 @@ public class ControllerExceptionHandler {
 
   /**
    * A method that handles all the exceptions thrown by the system, that are not handle by the rest
-   * of the methods
+   * of the methods.
    *
-   * @param exception A general Exception type exception
-   * @return An error response which contains the exception message
+   * @param exception A general Exception type exception.
+   * @return An error response which contains the exception message.
    */
   @ExceptionHandler(Exception.class)
   @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)

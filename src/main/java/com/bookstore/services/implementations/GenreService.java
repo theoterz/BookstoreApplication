@@ -60,8 +60,9 @@ public class GenreService implements IGenreService {
   public GenreRequestDTO createGenre(GenreRequestDTO genreRequestDTO)
       throws DuplicateEntityException {
 
-    if (genreRepository.existsByName(genreRequestDTO.getName()))
+    if (genreRepository.existsByName(genreRequestDTO.getName())) {
       throw new DuplicateEntityException(ErrorMessages.GENRE_ALREADY_EXISTS);
+    }
 
     Genre genre = genreMapper.genreRequestDTOToGenre(genreRequestDTO);
 
@@ -87,8 +88,9 @@ public class GenreService implements IGenreService {
   @Transactional
   public void deleteGenre(int genreId) throws ForeignKeyReferenceException {
 
-    if (genreRepository.genreReferencedByBook(genreId))
+    if (genreRepository.genreReferencedByBook(genreId)) {
       throw new ForeignKeyReferenceException(ErrorMessages.GENRE_REFERENCED_BY_BOOKS);
+    }
 
     genreRepository.deleteById(genreId);
   }

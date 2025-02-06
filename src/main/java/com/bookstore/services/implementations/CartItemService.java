@@ -64,8 +64,9 @@ public class CartItemService implements ICartItemService {
       throws DuplicateEntityException {
 
     if (cartItemRepository.existsByCartCartIdAndBookBookId(
-        cartItemDTO.getCartId(), cartItemDTO.getBookId()))
+        cartItemDTO.getCartId(), cartItemDTO.getBookId())) {
       throw new DuplicateEntityException(ErrorMessages.BOOK_ALREADY_IN_CART);
+    }
 
     CartItem cartItem = cartItemMapper.cartItemRequestDTOToCartItem(cartItemDTO);
 
