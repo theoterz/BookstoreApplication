@@ -4,6 +4,7 @@ import com.bookstore.exceptions.ErrorMessages;
 import com.bookstore.models.validation.OnCreate;
 import com.bookstore.models.validation.OnUpdate;
 import jakarta.validation.constraints.*;
+import java.io.Serializable;
 import java.time.LocalDate;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -14,7 +15,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
-public class BookRequestDTO {
+public class BookRequestDTO implements Serializable {
 
   @Null(groups = OnCreate.class, message = ErrorMessages.BOOK_ID_NOT_REQUIRED)
   @NotNull(groups = OnUpdate.class, message = ErrorMessages.BOOK_ID_REQUIRED) private Integer bookId;

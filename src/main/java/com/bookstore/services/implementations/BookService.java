@@ -1,5 +1,7 @@
 package com.bookstore.services.implementations;
 
+import static com.bookstore.utils.UtilConstants.BOOK_CACHE;
+
 import com.bookstore.exceptions.DuplicateEntityException;
 import com.bookstore.exceptions.ErrorMessages;
 import com.bookstore.models.dtos.requestdtos.BookRequestDTO;
@@ -13,6 +15,7 @@ import com.bookstore.services.interfaces.IGenreService;
 import com.bookstore.specifications.BookSpecifications;
 import java.util.HashSet;
 import java.util.NoSuchElementException;
+import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -21,21 +24,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 public class BookService implements IBookService {
 
   private final BookMapper bookMapper;
+  private final CacheService cacheService;
   private final IGenreService genreService;
   private final BookRepository bookRepository;
 
-  public BookService(
-      BookMapper bookMapper, BookRepository bookRepository, IGenreService genreService) {
-    this.bookMapper = bookMapper;
-    this.genreService = genreService;
-    this.bookRepository = bookRepository;
-  }
-
   @Override
-  @Cacheable(value = "books")
+  @Cacheable(value = BOOK_CACHE)
   @Transactional(readOnly = true)
   public Page<BookResponseDTO> getAllBooks(
       String bookTitle,
@@ -111,6 +109,8 @@ public class BookService implements IBookService {
     fetchedBook.setPublicationYear(book.getPublicationYear());
     fetchedBook.setPublisher(book.getPublisher());
 
+    cacheService.clearCache(BOOK_CACHE);
+
     return bookMapper.bookToBookRequestDTO(fetchedBook);
   }
 
@@ -126,5 +126,6 @@ public class BookService implements IBookService {
     new HashSet<>(book.getFavoriteBy()).forEach(book::removeUser);
 
     bookRepository.deleteById(id);
+    cacheService.clearCache(BOOK_CACHE);
   }
 }
