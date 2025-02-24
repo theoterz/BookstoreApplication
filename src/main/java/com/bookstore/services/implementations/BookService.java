@@ -13,6 +13,7 @@ import com.bookstore.services.interfaces.IGenreService;
 import com.bookstore.specifications.BookSpecifications;
 import java.util.HashSet;
 import java.util.NoSuchElementException;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
@@ -34,6 +35,7 @@ public class BookService implements IBookService {
   }
 
   @Override
+  @Cacheable(value = "books")
   @Transactional(readOnly = true)
   public Page<BookResponseDTO> getAllBooks(
       String bookTitle,

@@ -3,7 +3,12 @@ spring:
     url: jdbc:postgresql://localhost:5432/bookstore
     username: bookstoreApplication
     password: bookstoreApplication
+  data:
+    redis:
+      host: localhost
+      port: 6379
   jpa:
+    show-sql: true
     hibernate:
       ddl-auto: update
     open-in-view: false
