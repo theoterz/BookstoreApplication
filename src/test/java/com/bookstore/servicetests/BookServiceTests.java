@@ -1,6 +1,9 @@
 package com.bookstore.servicetests;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 import com.bookstore.exceptions.DuplicateEntityException;
@@ -10,10 +13,9 @@ import com.bookstore.models.dtos.responsedtos.BookResponseDTO;
 import com.bookstore.models.entities.Book;
 import com.bookstore.models.entities.Genre;
 import com.bookstore.models.modelmappers.BookMapper;
-import com.bookstore.models.modelmappers.BookMapperImpl;
 import com.bookstore.repositories.BookRepository;
 import com.bookstore.services.implementations.BookService;
-import com.bookstore.services.interfaces.IBookService;
+import com.bookstore.services.implementations.CacheService;
 import com.bookstore.services.interfaces.IGenreService;
 import java.time.LocalDate;
 import java.util.*;
@@ -22,26 +24,33 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentMatchers;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-@ExtendWith(SpringExtension.class)
-@SpringBootTest
+@ExtendWith(MockitoExtension.class)
 class BookServiceTests {
 
-  private IBookService sut;
+  @Mock
+  private IGenreService genreService;
 
-  @MockBean private IGenreService genreService;
+  @Mock
+  private BookRepository repository;
 
-  @MockBean private BookRepository repository;
+  @Mock
+  private CacheService cacheService;
 
-  private final BookMapper bookMapper = new BookMapperImpl();
+  @Mock
+  private BookMapper bookMapper;
+
+  @InjectMocks
+  private BookService sut;
 
   private Book book;
   private Genre genre;
@@ -51,8 +60,6 @@ class BookServiceTests {
 
   @BeforeEach
   void setUp() {
-
-    this.sut = new BookService(bookMapper, repository, genreService);
 
     genre = Genre.builder().genreId(1).name("Fantasy").build();
 
@@ -82,7 +89,18 @@ class BookServiceTests {
             .publicationYear(LocalDate.of(1996, 1, 1))
             .build();
 
-    bookDTO = bookMapper.bookToBookRequestDTO(book);
+    bookDTO =
+            BookRequestDTO.builder()
+                    .bookId(book.getBookId())
+                    .title("Book Title")
+                    .author("Book Author")
+                    .description("Description")
+                    .price(9.99)
+                    .available(true)
+                    .genreId(genre.getGenreId())
+                    .isbn("9780452278905")
+                    .publicationYear(LocalDate.of(1996, 1, 1))
+                    .build();
 
     books.add(book);
   }
@@ -94,9 +112,9 @@ class BookServiceTests {
     Pageable pageable = PageRequest.of(0, 10);
     Page<Book> page = new PageImpl<>(books, pageable, pageable.getPageSize());
 
-    doReturn(page)
-        .when(repository)
-        .findAll(ArgumentMatchers.<Specification<Book>>any(), any(Pageable.class));
+    when(bookMapper.bookToBookResponseDTO(any())).thenReturn(Mockito.mock(BookResponseDTO.class));
+    when(repository.findAll(ArgumentMatchers.<Specification<Book>>any(), any(Pageable.class)))
+        .thenReturn(page);
 
     var fetchedPage = sut.getAllBooks("title", "author", "fantasy", 0.00, 10.00, pageable);
 
@@ -107,7 +125,7 @@ class BookServiceTests {
   @DisplayName("Get Book By Id - SUCCESS")
   void getBookByIdSuccess() {
 
-    doReturn(Optional.of(book)).when(repository).findById(book.getBookId());
+    when(repository.findById(anyInt())).thenReturn(Optional.of(book));
 
     Book returnedBook = sut.getBookById(book.getBookId());
 
@@ -151,14 +169,11 @@ class BookServiceTests {
   @DisplayName("Create Book - SUCCESS")
   void createBookSuccess() throws DuplicateEntityException {
 
-    doReturn(false).when(repository).existsByIsbn(postBook.getIsbn());
-    doReturn(book)
-        .when(repository)
-        .save(
-            argThat(
-                bookToBeSaved ->
-                    bookToBeSaved != null && bookToBeSaved.getIsbn().equals(postBook.getIsbn())));
-    doReturn(genre).when(genreService).getGenreById(postBook.getGenreId());
+    when(repository.existsByIsbn(anyString())).thenReturn(false);
+    when(bookMapper.bookRequestDTOToBook(any())).thenReturn(book);
+    when(repository.save(any())).thenReturn(book);
+    when(bookMapper.bookToBookRequestDTO(any())).thenReturn(postBook);
+    when(genreService.getGenreById(anyInt())).thenReturn(genre);
 
     BookRequestDTO returnedBook = sut.createBook(postBook);
 
@@ -193,10 +208,14 @@ class BookServiceTests {
   @DisplayName("Update Book - SUCCESS")
   void updateBookSuccess() {
 
-    doReturn(Optional.of(book)).when(repository).findById(book.getBookId());
-    doReturn(genre).when(genreService).getGenreById(bookDTO.getGenreId());
+    when(repository.findById(book.getBookId())).thenReturn((Optional.of(book)));
+    when(genreService.getGenreById(anyInt())).thenReturn(genre);
+    when(bookMapper.bookRequestDTOToBook(any())).thenReturn(book);
+    when(bookMapper.bookToBookRequestDTO(any())).thenReturn(bookDTO);
 
     BookRequestDTO returnedBook = sut.updateBook(bookDTO);
+
+    verify(cacheService).clearCache(anyString());
 
     assertEquals(bookDTO, returnedBook);
   }
@@ -219,6 +238,7 @@ class BookServiceTests {
 
     sut.deleteBook(1);
 
+    verify(cacheService).clearCache(anyString());
     verify(repository).deleteById(1);
   }
 
