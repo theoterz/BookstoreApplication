@@ -1,5 +1,7 @@
 package com.bookstore.models.dtos.responsedtos;
 
+import java.io.Serializable;
+
 public record BookResponseDTO(
     int bookId,
     String title,
@@ -7,4 +9,5 @@ public record BookResponseDTO(
     String description,
     double price,
     boolean available,
-    String genreName) {}
+    String genreName)
+    implements Serializable {}
