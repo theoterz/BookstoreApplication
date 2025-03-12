@@ -37,20 +37,15 @@ import org.springframework.data.jpa.domain.Specification;
 @ExtendWith(MockitoExtension.class)
 class BookServiceTests {
 
-  @Mock
-  private IGenreService genreService;
+  @Mock private IGenreService genreService;
 
-  @Mock
-  private BookRepository repository;
+  @Mock private BookRepository repository;
 
-  @Mock
-  private CacheService cacheService;
+  @Mock private CacheService cacheService;
 
-  @Mock
-  private BookMapper bookMapper;
+  @Mock private BookMapper bookMapper;
 
-  @InjectMocks
-  private BookService sut;
+  @InjectMocks private BookService sut;
 
   private Book book;
   private Genre genre;
@@ -90,17 +85,17 @@ class BookServiceTests {
             .build();
 
     bookDTO =
-            BookRequestDTO.builder()
-                    .bookId(book.getBookId())
-                    .title("Book Title")
-                    .author("Book Author")
-                    .description("Description")
-                    .price(9.99)
-                    .available(true)
-                    .genreId(genre.getGenreId())
-                    .isbn("9780452278905")
-                    .publicationYear(LocalDate.of(1996, 1, 1))
-                    .build();
+        BookRequestDTO.builder()
+            .bookId(book.getBookId())
+            .title("Book Title")
+            .author("Book Author")
+            .description("Description")
+            .price(9.99)
+            .available(true)
+            .genreId(genre.getGenreId())
+            .isbn("9780452278905")
+            .publicationYear(LocalDate.of(1996, 1, 1))
+            .build();
 
     books.add(book);
   }
