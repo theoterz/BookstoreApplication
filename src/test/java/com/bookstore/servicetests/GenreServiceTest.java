@@ -29,8 +29,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class GenreServiceTest {
 
-  @Mock
-  private GenreRepository genreRepository;
+  @Mock private GenreRepository genreRepository;
 
   @Mock private GenreMapper genreMapper;
 
@@ -49,8 +48,12 @@ class GenreServiceTest {
     genreDTO = new GenreResponseDTO(1, "Fantasy");
     genreRequestDTO = GenreRequestDTO.builder().genreId(1).name("Fantasy").build();
 
-    lenient().when(genreMapper.genreToGenreRequestDTO(any(Genre.class))).thenReturn(genreRequestDTO);
-    lenient().when(genreMapper.genreRequestDTOToGenre(any(GenreRequestDTO.class))).thenReturn(genre);
+    lenient()
+        .when(genreMapper.genreToGenreRequestDTO(any(Genre.class)))
+        .thenReturn(genreRequestDTO);
+    lenient()
+        .when(genreMapper.genreRequestDTOToGenre(any(GenreRequestDTO.class)))
+        .thenReturn(genre);
   }
 
   @Test

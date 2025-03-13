@@ -38,14 +38,13 @@ public class CartItemProvider extends AbstractProvider<BaseProviders> {
         .build();
   }
 
-  public CartItemResponseDTO geneateCartItemResponseDTO()
-  {
+  public CartItemResponseDTO geneateCartItemResponseDTO() {
     return CartItemResponseDTO.builder()
-            .cartItemId(faker.number().numberBetween(1, 99))
-            .cartId(faker.number().numberBetween(1, 99))
-            .bookTitle(faker.book().title())
-            .quantity(faker.number().numberBetween(1, 10))
-            .totalPrice(faker.number().randomDouble(2, 1, 100))
-            .build();
+        .cartItemId(faker.number().numberBetween(1, 99))
+        .cartId(faker.number().numberBetween(1, 99))
+        .bookTitle(faker.book().title())
+        .quantity(faker.number().numberBetween(1, 10))
+        .totalPrice(faker.number().randomDouble(2, 1, 100))
+        .build();
   }
 }

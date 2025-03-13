@@ -11,12 +11,11 @@ import com.bookstore.data.fakers.CustomFaker;
 import com.bookstore.exceptions.DuplicateEntityException;
 import com.bookstore.models.dtos.requestdtos.BookRequestDTO;
 import com.bookstore.models.dtos.responsedtos.BookResponseDTO;
+import com.bookstore.services.interfaces.IBookService;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
-
-import com.bookstore.services.interfaces.IBookService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -66,8 +65,9 @@ class BooksControllerTests {
 
     Page<BookResponseDTO> page = new PageImpl<>(books, pageable, books.size());
 
-    when(bookService.getAllBooks(anyString(), anyString(), anyString(), anyDouble(), anyDouble(), any(Pageable.class)))
-            .thenReturn(page);
+    when(bookService.getAllBooks(
+            anyString(), anyString(), anyString(), anyDouble(), anyDouble(), any(Pageable.class)))
+        .thenReturn(page);
 
     mockMvc
         .perform(

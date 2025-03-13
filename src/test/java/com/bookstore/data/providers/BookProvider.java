@@ -26,7 +26,7 @@ public class BookProvider extends AbstractProvider<BaseProviders> {
         .available(faker.bool().bool())
         .genre(genre)
         .isbn(generateIsbn())
-            .favoriteBy(new HashSet<>())
+        .favoriteBy(new HashSet<>())
         .publicationYear(faker.date().birthdayLocalDate())
         .publisher(faker.book().publisher())
         .build();

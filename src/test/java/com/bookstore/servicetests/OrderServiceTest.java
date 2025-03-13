@@ -40,15 +40,13 @@ import org.springframework.data.domain.Pageable;
 @ExtendWith(MockitoExtension.class)
 class OrderServiceTest {
 
-  @InjectMocks
-  private OrderService sut;
+  @InjectMocks private OrderService sut;
 
   @Mock OrderMapper orderMapper = new OrderMapperImpl();
 
   @Mock private ICartService cartService;
   @Mock private OrderRepository orderRepository;
-  @Mock
-  private ICartItemService cartItemService;
+  @Mock private ICartItemService cartItemService;
   @Mock private IOrderItemService orderItemService;
 
   private Order order;
@@ -93,7 +91,8 @@ class OrderServiceTest {
 
     orderItems = List.of(mock(OrderItemResponseDTO.class));
 
-    var orderResponse = OrderResponseDTO.builder().orderId(1).userId(1).orderDate(LocalDate.now()).build();
+    var orderResponse =
+        OrderResponseDTO.builder().orderId(1).userId(1).orderDate(LocalDate.now()).build();
 
     lenient().when(orderMapper.orderToOrderRequestDTO(any())).thenReturn(updateOrderDto);
     lenient().when(orderMapper.orderRequestDTOToOrder(any())).thenReturn(order);

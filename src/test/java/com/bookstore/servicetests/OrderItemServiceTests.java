@@ -19,11 +19,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class OrderItemServiceTests {
 
-  @InjectMocks
-  private OrderItemService sut;
+  @InjectMocks private OrderItemService sut;
 
-  @Mock
-  private OrderItemRepository orderItemRepository;
+  @Mock private OrderItemRepository orderItemRepository;
 
   private List<OrderItemResponseDTO> orderItems;
 

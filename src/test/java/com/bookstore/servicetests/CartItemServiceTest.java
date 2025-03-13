@@ -20,7 +20,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
-
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -151,7 +150,8 @@ class CartItemServiceTest {
 
     when(cartItemRepository.existsByCartCartIdAndBookBookId(anyInt(), anyInt())).thenReturn(true);
 
-    Assertions.assertThatThrownBy(() -> sut.createCartItem(createCartItemRequestDTO)).isInstanceOf(DuplicateEntityException.class);
+    Assertions.assertThatThrownBy(() -> sut.createCartItem(createCartItemRequestDTO))
+        .isInstanceOf(DuplicateEntityException.class);
   }
 
   @Test
@@ -160,7 +160,8 @@ class CartItemServiceTest {
 
     when(cartService.getCartById(anyInt())).thenThrow(NoSuchElementException.class);
 
-    Assertions.assertThatThrownBy(() -> sut.createCartItem(createCartItemRequestDTO)).isInstanceOf(NoSuchElementException.class);
+    Assertions.assertThatThrownBy(() -> sut.createCartItem(createCartItemRequestDTO))
+        .isInstanceOf(NoSuchElementException.class);
   }
 
   @Test
@@ -180,7 +181,8 @@ class CartItemServiceTest {
 
     when(cartItemRepository.findById(anyInt())).thenReturn(Optional.empty());
 
-    Assertions.assertThatThrownBy(() -> sut.updateCartItem(updateCartItemRequestDTO)).isInstanceOf(NoSuchElementException.class);
+    Assertions.assertThatThrownBy(() -> sut.updateCartItem(updateCartItemRequestDTO))
+        .isInstanceOf(NoSuchElementException.class);
   }
 
   @Test

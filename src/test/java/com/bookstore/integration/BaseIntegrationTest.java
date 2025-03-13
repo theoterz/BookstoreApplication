@@ -10,22 +10,17 @@ import org.testcontainers.utility.DockerImageName;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
-public class BaseIntegrationTest
-{
+public class BaseIntegrationTest {
 
-  @Container
-  @ServiceConnection
+  @Container @ServiceConnection
   static PostgreSQLContainer<?> postgreSQLContainer =
-          new PostgreSQLContainer<>(DockerImageName.parse("postgres"));
+      new PostgreSQLContainer<>(DockerImageName.parse("postgres"));
 
-  @Container
-  @ServiceConnection
+  @Container @ServiceConnection
   static RedisContainer redisContainer = new RedisContainer(DockerImageName.parse("redis:latest"));
 
-  static
-  {
+  static {
     postgreSQLContainer.start();
     redisContainer.start();
   }
-
 }

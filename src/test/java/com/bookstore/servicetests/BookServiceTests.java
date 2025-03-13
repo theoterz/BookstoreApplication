@@ -19,7 +19,6 @@ import com.bookstore.services.implementations.BookService;
 import com.bookstore.services.implementations.CacheService;
 import com.bookstore.services.interfaces.IGenreService;
 import java.util.*;
-
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -109,7 +108,8 @@ class BookServiceTests {
 
     when(repository.findById(anyInt())).thenReturn(Optional.empty());
 
-    Assertions.assertThatThrownBy(() -> sut.getBookById(1)).isInstanceOf(NoSuchElementException.class);
+    Assertions.assertThatThrownBy(() -> sut.getBookById(1))
+        .isInstanceOf(NoSuchElementException.class);
   }
 
   @Test
@@ -131,7 +131,8 @@ class BookServiceTests {
 
     when(repository.findById(anyInt())).thenReturn(Optional.empty());
 
-    Assertions.assertThatThrownBy(() -> sut.getBookDTOById(1)).isInstanceOf(NoSuchElementException.class);
+    Assertions.assertThatThrownBy(() -> sut.getBookDTOById(1))
+        .isInstanceOf(NoSuchElementException.class);
   }
 
   @Test
@@ -153,7 +154,8 @@ class BookServiceTests {
 
     when(repository.existsByIsbn(anyString())).thenReturn(true);
 
-    Assertions.assertThatThrownBy(() -> sut.createBook(postBook)).isInstanceOf(DuplicateEntityException.class);
+    Assertions.assertThatThrownBy(() -> sut.createBook(postBook))
+        .isInstanceOf(DuplicateEntityException.class);
   }
 
   @Test
@@ -162,7 +164,8 @@ class BookServiceTests {
 
     when(genreService.getGenreById(anyInt())).thenThrow(NoSuchElementException.class);
 
-    Assertions.assertThatThrownBy(() -> sut.createBook(postBook)).isInstanceOf(NoSuchElementException.class);
+    Assertions.assertThatThrownBy(() -> sut.createBook(postBook))
+        .isInstanceOf(NoSuchElementException.class);
   }
 
   @Test
@@ -185,7 +188,8 @@ class BookServiceTests {
 
     when(repository.findById(anyInt())).thenReturn(Optional.empty());
 
-    Assertions.assertThatThrownBy(() -> sut.updateBook(bookDTO)).isInstanceOf(NoSuchElementException.class);
+    Assertions.assertThatThrownBy(() -> sut.updateBook(bookDTO))
+        .isInstanceOf(NoSuchElementException.class);
   }
 
   @Test

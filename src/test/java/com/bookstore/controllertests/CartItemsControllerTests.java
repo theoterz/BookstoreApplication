@@ -69,7 +69,8 @@ class CartItemsControllerTests {
   @DisplayName("Create Cart Item - NOT FOUND")
   void createCartItemThrowsNoSuchElementException() throws Exception {
 
-    when(cartItemService.createCartItem(any(CartItemRequestDTO.class))).thenThrow(NoSuchElementException.class);
+    when(cartItemService.createCartItem(any(CartItemRequestDTO.class)))
+        .thenThrow(NoSuchElementException.class);
 
     mockMvc
         .perform(
@@ -84,7 +85,8 @@ class CartItemsControllerTests {
   @DisplayName("Create Cart Item - DUPLICATE")
   void createCartItemThrowsDuplicateEntityException() throws Exception {
 
-    when(cartItemService.createCartItem(any(CartItemRequestDTO.class))).thenThrow(DuplicateEntityException.class);
+    when(cartItemService.createCartItem(any(CartItemRequestDTO.class)))
+        .thenThrow(DuplicateEntityException.class);
 
     mockMvc
         .perform(
@@ -127,7 +129,8 @@ class CartItemsControllerTests {
   @DisplayName("Update Cart Item - NOT FOUND")
   void updateCartItemThrowsNoSuchElementException() throws Exception {
 
-    when(cartItemService.updateCartItem(any(CartItemRequestDTO.class))).thenThrow(NoSuchElementException.class);
+    when(cartItemService.updateCartItem(any(CartItemRequestDTO.class)))
+        .thenThrow(NoSuchElementException.class);
 
     mockMvc
         .perform(
