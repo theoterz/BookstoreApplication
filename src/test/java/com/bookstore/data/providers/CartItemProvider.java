@@ -1,6 +1,7 @@
 package com.bookstore.data.providers;
 
 import com.bookstore.models.dtos.requestdtos.CartItemRequestDTO;
+import com.bookstore.models.dtos.responsedtos.CartItemResponseDTO;
 import com.bookstore.models.entities.Book;
 import com.bookstore.models.entities.Cart;
 import com.bookstore.models.entities.CartItem;
@@ -35,5 +36,16 @@ public class CartItemProvider extends AbstractProvider<BaseProviders> {
         .cartItemId(cartItemId)
         .quantity(faker.number().numberBetween(1, 10))
         .build();
+  }
+
+  public CartItemResponseDTO geneateCartItemResponseDTO()
+  {
+    return CartItemResponseDTO.builder()
+            .cartItemId(faker.number().numberBetween(1, 99))
+            .cartId(faker.number().numberBetween(1, 99))
+            .bookTitle(faker.book().title())
+            .quantity(faker.number().numberBetween(1, 10))
+            .totalPrice(faker.number().randomDouble(2, 1, 100))
+            .build();
   }
 }

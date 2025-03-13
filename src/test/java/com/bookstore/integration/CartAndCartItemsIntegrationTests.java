@@ -71,7 +71,7 @@ class CartAndCartItemsIntegrationTests extends BaseIntegrationTest {
 
     assertTrue(
         cartItemRepository.existsByCartCartIdAndBookBookId(
-            postRequest.getBookId(), postRequest.getCartId()));
+            postRequest.getCartId(), postRequest.getBookId()));
 
     // Attempt to add the same book to the cart again
     mockMvc

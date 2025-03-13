@@ -10,7 +10,7 @@ import net.datafaker.providers.base.BaseProviders;
 
 public class BookProvider extends AbstractProvider<BaseProviders> {
 
-  private static final String pattern = "\\d{13}";
+  private static final String PATTERN = "\\d{13}";
   private static final Set<String> createdIsbn = new HashSet<>();
 
   public BookProvider(BaseProviders faker) {
@@ -26,6 +26,7 @@ public class BookProvider extends AbstractProvider<BaseProviders> {
         .available(faker.bool().bool())
         .genre(genre)
         .isbn(generateIsbn())
+            .favoriteBy(new HashSet<>())
         .publicationYear(faker.date().birthdayLocalDate())
         .publisher(faker.book().publisher())
         .build();
@@ -61,7 +62,7 @@ public class BookProvider extends AbstractProvider<BaseProviders> {
   private String generateIsbn() {
     String isbn;
     do {
-      isbn = faker.regexify(pattern);
+      isbn = faker.regexify(PATTERN);
     } while (createdIsbn.contains(isbn));
     createdIsbn.add(isbn);
 

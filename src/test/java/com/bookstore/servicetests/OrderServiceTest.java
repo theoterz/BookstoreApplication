@@ -21,7 +21,6 @@ import com.bookstore.services.implementations.OrderService;
 import com.bookstore.services.interfaces.ICartItemService;
 import com.bookstore.services.interfaces.ICartService;
 import com.bookstore.services.interfaces.IOrderItemService;
-import com.bookstore.services.interfaces.IOrderService;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -30,26 +29,27 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-@ExtendWith(SpringExtension.class)
-@SpringBootTest
+@ExtendWith(MockitoExtension.class)
 class OrderServiceTest {
 
-  private IOrderService sut;
+  @InjectMocks
+  private OrderService sut;
 
-  OrderMapper orderMapper = new OrderMapperImpl();
+  @Mock OrderMapper orderMapper = new OrderMapperImpl();
 
-  @MockBean private ICartService cartService;
-  @MockBean private OrderRepository orderRepository;
-  @MockBean private ICartItemService cartItemService;
-  @MockBean private IOrderItemService orderItemService;
+  @Mock private ICartService cartService;
+  @Mock private OrderRepository orderRepository;
+  @Mock
+  private ICartItemService cartItemService;
+  @Mock private IOrderItemService orderItemService;
 
   private Order order;
   private OrderRequestDTO createOrderDto;
@@ -92,6 +92,12 @@ class OrderServiceTest {
             .build();
 
     orderItems = List.of(mock(OrderItemResponseDTO.class));
+
+    var orderResponse = OrderResponseDTO.builder().orderId(1).userId(1).orderDate(LocalDate.now()).build();
+
+    lenient().when(orderMapper.orderToOrderRequestDTO(any())).thenReturn(updateOrderDto);
+    lenient().when(orderMapper.orderRequestDTOToOrder(any())).thenReturn(order);
+    lenient().when(orderMapper.orderToOrderResponseDTO(any())).thenReturn(orderResponse);
   }
 
   @Test

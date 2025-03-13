@@ -1,31 +1,31 @@
 package com.bookstore.integration;
 
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
+import com.redis.testcontainers.RedisContainer;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
-import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.ActiveProfiles;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@DirtiesContext
-@Testcontainers
-public class BaseIntegrationTest {
+@ActiveProfiles("test")
+public class BaseIntegrationTest
+{
 
-  @Container @ServiceConnection
+  @Container
+  @ServiceConnection
   static PostgreSQLContainer<?> postgreSQLContainer =
-      new PostgreSQLContainer<>(DockerImageName.parse("postgres"));
+          new PostgreSQLContainer<>(DockerImageName.parse("postgres"));
 
-  @BeforeAll
-  static void beforeAll() {
+  @Container
+  @ServiceConnection
+  static RedisContainer redisContainer = new RedisContainer(DockerImageName.parse("redis:latest"));
+
+  static
+  {
     postgreSQLContainer.start();
+    redisContainer.start();
   }
 
-  @AfterAll
-  static void afterAll() {
-    postgreSQLContainer.stop();
-  }
 }
