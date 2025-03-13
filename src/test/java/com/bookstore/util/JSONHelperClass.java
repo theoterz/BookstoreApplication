@@ -1,15 +1,13 @@
 package com.bookstore.util;
 
-import com.bookstore.exceptions.ErrorMessages;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class JSONHelperClass {
-
-  private JSONHelperClass() {
-    throw new IllegalStateException(ErrorMessages.UTIL_CLASS);
-  }
 
   private static final ObjectMapper mapper =
       new ObjectMapper().registerModule(new JavaTimeModule());

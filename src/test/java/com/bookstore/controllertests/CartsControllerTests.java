@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.bookstore.controllers.CartsController;
 import com.bookstore.controllers.ControllerExceptionHandler;
+import com.bookstore.data.fakers.CustomFaker;
 import com.bookstore.models.dtos.responsedtos.CartItemResponseDTO;
 import com.bookstore.models.dtos.responsedtos.CartResponseDTO;
 import com.bookstore.services.implementations.CartItemService;
@@ -19,27 +20,27 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-@ExtendWith(SpringExtension.class)
-@SpringBootTest
+@ExtendWith(MockitoExtension.class)
 @AutoConfigureMockMvc
 class CartsControllerTests {
 
-  @MockBean private ICartService cartService;
+  @Mock private ICartService cartService;
 
-  @MockBean private CartItemService cartItemService;
+  @Mock private CartItemService cartItemService;
 
   private MockMvc mockMvc;
   private CartResponseDTO response;
   private CartResponseDTO cartResponseDTO;
   private final List<CartItemResponseDTO> cartItems = new ArrayList<>();
+
+  private final CustomFaker faker = new CustomFaker();
 
   @BeforeEach
   void setUp() {
@@ -52,8 +53,8 @@ class CartsControllerTests {
     cartResponseDTO =
         CartResponseDTO.builder().cartId(1).userId(1).createdAt(LocalDate.now()).build();
 
-    cartItems.add(new CartItemResponseDTO(1, 1, "Book Title", 3, 60.0));
-    cartItems.add(new CartItemResponseDTO(2, 1, "Another Title", 1, 9.99));
+    cartItems.add(faker.cartItem().geneateCartItemResponseDTO());
+    cartItems.add(faker.cartItem().geneateCartItemResponseDTO());
 
     response =
         CartResponseDTO.builder()
@@ -68,8 +69,8 @@ class CartsControllerTests {
   @DisplayName("Get All Carts")
   void getAllCarts() throws Exception {
 
-    doReturn(List.of(cartResponseDTO)).when(cartService).getAllCarts();
-    doReturn(cartItems).when(cartItemService).getAllCartItemDTOs();
+    when(cartService.getAllCarts()).thenReturn(List.of(cartResponseDTO));
+    when(cartItemService.getAllCartItemDTOs()).thenReturn(cartItems);
 
     // This is a void method mapping cartItems to a cart.
     doCallRealMethod().when(cartItemService).mapCartItemsToCarts(any(), anyList());
@@ -77,15 +78,15 @@ class CartsControllerTests {
     mockMvc
         .perform(get("/carts"))
         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-        .andExpect(content().json(toJson(List.of(response))));
+        .andExpect(content().json(toJson(List.of(cartResponseDTO))));
   }
 
   @Test
   @DisplayName("Get Cart By Id - FOUND")
   void getCartByIdFound() throws Exception {
 
-    doReturn(cartResponseDTO).when(cartService).getCartDTOById(cartResponseDTO.getCartId());
-    doReturn(cartItems).when(cartItemService).getCartItemDTOsByCartId(cartResponseDTO.getCartId());
+    when(cartService.getCartDTOById(anyInt())).thenReturn(cartResponseDTO);
+    when(cartItemService.getCartItemDTOsByCartId(anyInt())).thenReturn(cartItems);
 
     mockMvc
         .perform(get("/carts/{id}", cartResponseDTO.getCartId()))
@@ -98,9 +99,7 @@ class CartsControllerTests {
   @DisplayName("Get Cart By Id - NOT FOUND")
   void getCartByIdThrowsNoSuchElementException() throws Exception {
 
-    doThrow(NoSuchElementException.class)
-        .when(cartService)
-        .getCartDTOById(cartResponseDTO.getCartId());
+    when(cartService.getCartDTOById(anyInt())).thenThrow(NoSuchElementException.class);
 
     mockMvc
         .perform(get("/carts/{id}", cartResponseDTO.getCartId()))
@@ -111,8 +110,8 @@ class CartsControllerTests {
   @DisplayName("Get Cart By User Id - FOUND")
   void getCartByUserIdFound() throws Exception {
 
-    doReturn(cartResponseDTO).when(cartService).getCartByUserId(cartResponseDTO.getUserId());
-    doReturn(cartItems).when(cartItemService).getCartItemDTOsByUserId(cartResponseDTO.getUserId());
+    when(cartService.getCartByUserId(anyInt())).thenReturn(cartResponseDTO);
+    when(cartItemService.getCartItemDTOsByUserId(anyInt())).thenReturn(cartItems);
 
     mockMvc
         .perform(get("/carts/user/{id}", cartResponseDTO.getUserId()))
@@ -125,9 +124,7 @@ class CartsControllerTests {
   @DisplayName("Get Cart By User Id - NOT FOUND")
   void getCartByUserIdThrowsNoSuchElementException() throws Exception {
 
-    doThrow(NoSuchElementException.class)
-        .when(cartService)
-        .getCartByUserId(cartResponseDTO.getUserId());
+    when(cartService.getCartByUserId(anyInt())).thenThrow(NoSuchElementException.class);
 
     mockMvc
         .perform(get("/carts/user/{id}", cartResponseDTO.getUserId()))

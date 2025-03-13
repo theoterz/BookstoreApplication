@@ -9,10 +9,8 @@ import com.bookstore.models.dtos.responsedtos.CartResponseDTO;
 import com.bookstore.models.entities.Cart;
 import com.bookstore.models.entities.User;
 import com.bookstore.models.modelmappers.CartMapper;
-import com.bookstore.models.modelmappers.CartMapperImpl;
 import com.bookstore.repositories.CartRepository;
 import com.bookstore.services.implementations.CartService;
-import com.bookstore.services.interfaces.ICartService;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -21,19 +19,18 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-@ExtendWith(SpringExtension.class)
-@SpringBootTest
+@ExtendWith(MockitoExtension.class)
 class CartServiceTests {
 
-  private ICartService sut;
+  @InjectMocks private CartService sut;
 
-  @MockBean private CartRepository repository;
+  @Mock private CartRepository repository;
 
-  private final CartMapper cartMapper = new CartMapperImpl();
+  @Mock private CartMapper cartMapper;
 
   private Cart cart;
   private User user;
@@ -42,13 +39,14 @@ class CartServiceTests {
   @BeforeEach
   void setUp() {
 
-    sut = new CartService(cartMapper, repository);
-
     user = User.builder().userId(1).build();
 
     cart = Cart.builder().cartId(1).user(user).createdAt(LocalDate.now()).build();
 
-    cartResponseDTO = cartMapper.cartToCartResponseDTO(cart);
+    cartResponseDTO =
+        CartResponseDTO.builder().cartId(1).userId(1).createdAt(LocalDate.now()).build();
+
+    lenient().when(cartMapper.cartToCartResponseDTO(any())).thenReturn(cartResponseDTO);
   }
 
   @Test

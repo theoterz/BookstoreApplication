@@ -3,6 +3,7 @@ package com.bookstore.servicetests;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
 
 import com.bookstore.exceptions.DuplicateEntityException;
@@ -14,7 +15,6 @@ import com.bookstore.models.entities.Genre;
 import com.bookstore.models.modelmappers.GenreMapper;
 import com.bookstore.repositories.GenreRepository;
 import com.bookstore.services.implementations.GenreService;
-import com.bookstore.services.interfaces.IGenreService;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -22,21 +22,20 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-@ExtendWith(SpringExtension.class)
-@SpringBootTest
+@ExtendWith(MockitoExtension.class)
 class GenreServiceTest {
 
-  @MockBean private GenreRepository genreRepository;
+  @Mock private GenreRepository genreRepository;
 
-  @Autowired private GenreMapper genreMapper;
+  @Mock private GenreMapper genreMapper;
+
+  @InjectMocks private GenreService sut;
 
   private Genre genre;
-  private IGenreService sut;
   private GenreResponseDTO genreDTO;
   private GenreRequestDTO genreRequestDTO;
 
@@ -47,7 +46,14 @@ class GenreServiceTest {
 
     genre = Genre.builder().genreId(1).name("Fantasy").build();
     genreDTO = new GenreResponseDTO(1, "Fantasy");
-    genreRequestDTO = genreMapper.genreToGenreRequestDTO(genre);
+    genreRequestDTO = GenreRequestDTO.builder().genreId(1).name("Fantasy").build();
+
+    lenient()
+        .when(genreMapper.genreToGenreRequestDTO(any(Genre.class)))
+        .thenReturn(genreRequestDTO);
+    lenient()
+        .when(genreMapper.genreRequestDTOToGenre(any(GenreRequestDTO.class)))
+        .thenReturn(genre);
   }
 
   @Test

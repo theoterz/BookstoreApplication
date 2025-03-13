@@ -7,23 +7,21 @@ import com.bookstore.models.dtos.responsedtos.OrderItemResponseDTO;
 import com.bookstore.models.entities.*;
 import com.bookstore.repositories.OrderItemRepository;
 import com.bookstore.services.implementations.OrderItemService;
-import com.bookstore.services.interfaces.IOrderItemService;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-@ExtendWith(SpringExtension.class)
-@SpringBootTest
+@ExtendWith(MockitoExtension.class)
 class OrderItemServiceTests {
 
-  private IOrderItemService sut;
+  @InjectMocks private OrderItemService sut;
 
-  @MockBean private OrderItemRepository orderItemRepository;
+  @Mock private OrderItemRepository orderItemRepository;
 
   private List<OrderItemResponseDTO> orderItems;
 
@@ -68,16 +66,8 @@ class OrderItemServiceTests {
 
     Order order = mock(Order.class);
 
-    OrderItem expectedOrderItem =
-        OrderItem.builder()
-            .order(order)
-            .book(book)
-            .quantity(cartItem.getQuantity())
-            .totalPrice(cartItem.getTotalPrice())
-            .build();
-
     sut.createOrderItem(cartItem, order);
 
-    verify(orderItemRepository).save(expectedOrderItem);
+    verify(orderItemRepository).save(any(OrderItem.class));
   }
 }

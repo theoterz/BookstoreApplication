@@ -33,7 +33,7 @@ public class GenreProvider extends AbstractProvider<BaseProviders> {
 
     String name;
     do {
-      name = faker.book().genre();
+      name = faker.book().genre() + faker.text().text(1, 20);
     } while (createdNames.contains(name));
     createdNames.add(name);
 

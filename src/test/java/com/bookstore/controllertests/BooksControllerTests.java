@@ -7,13 +7,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.bookstore.controllers.BooksController;
 import com.bookstore.controllers.ControllerExceptionHandler;
+import com.bookstore.data.fakers.CustomFaker;
 import com.bookstore.exceptions.DuplicateEntityException;
 import com.bookstore.models.dtos.requestdtos.BookRequestDTO;
 import com.bookstore.models.dtos.responsedtos.BookResponseDTO;
 import com.bookstore.services.interfaces.IBookService;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.ObjectWriter;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,28 +20,28 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.domain.*;
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-@ExtendWith(SpringExtension.class)
-@SpringBootTest
+@ExtendWith(MockitoExtension.class)
 @AutoConfigureMockMvc
 class BooksControllerTests {
 
-  @MockBean private IBookService bookService;
+  @Mock private IBookService bookService;
 
   private MockMvc mockMvc;
 
   private BookRequestDTO putBookRequest;
   private BookRequestDTO postBookRequest;
   private final List<BookResponseDTO> books = new ArrayList<>();
+
+  private final CustomFaker faker = new CustomFaker();
 
   @BeforeEach
   void setUp() {
@@ -54,29 +52,9 @@ class BooksControllerTests {
             .setCustomArgumentResolvers(new PageableHandlerMethodArgumentResolver())
             .build();
 
-    postBookRequest =
-        BookRequestDTO.builder()
-            .title("Book Title")
-            .author("Book Author")
-            .description("Description")
-            .price(12.99)
-            .available(true)
-            .genreId(1)
-            .isbn("9780452278905")
-            .publicationYear(LocalDate.of(1996, 1, 1))
-            .build();
+    postBookRequest = faker.bookProvider().generatePostRequestDTO(1);
 
-    putBookRequest =
-        BookRequestDTO.builder()
-            .bookId(1)
-            .title("Another Title")
-            .author("Book Author")
-            .description("Description")
-            .price(12.99)
-            .available(true)
-            .genreId(1)
-            .publicationYear(LocalDate.of(1996, 1, 1))
-            .build();
+    putBookRequest = faker.bookProvider().generatePutRequestDTO(1, 1);
   }
 
   @Test
@@ -87,13 +65,9 @@ class BooksControllerTests {
 
     Page<BookResponseDTO> page = new PageImpl<>(books, pageable, books.size());
 
-    ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
-    ObjectWriter ow = mapper.writer().withDefaultPrettyPrinter();
-    String expectedResponse = ow.writeValueAsString(page);
-
-    doReturn(page)
-        .when(bookService)
-        .getAllBooks("Book", "Author", "Fantasy", 9.99, 20.00, pageable);
+    when(bookService.getAllBooks(
+            anyString(), anyString(), anyString(), anyDouble(), anyDouble(), any(Pageable.class)))
+        .thenReturn(page);
 
     mockMvc
         .perform(
@@ -107,7 +81,7 @@ class BooksControllerTests {
                 .param("size", "2")
                 .param("sort", "title,asc"))
         .andExpect(status().isOk())
-        .andExpect(content().json(expectedResponse));
+        .andExpect(content().json(toJson(page)));
   }
 
   @Test
@@ -117,7 +91,7 @@ class BooksControllerTests {
     BookResponseDTO book =
         new BookResponseDTO(1, "Book Title", "Book Author", "Description", 9.99, true, "Fantasy");
 
-    doReturn(book).when(bookService).getBookDTOById(1);
+    when(bookService.getBookDTOById(anyInt())).thenReturn(book);
 
     mockMvc
         .perform(get("/books/{id}", 1))
@@ -130,7 +104,7 @@ class BooksControllerTests {
   @DisplayName("Get book by Id - NOT FOUND")
   void getBookByIdThrowsNoSuchElementException() throws Exception {
 
-    doThrow(NoSuchElementException.class).when(bookService).getBookDTOById(1);
+    when(bookService.getBookDTOById(anyInt())).thenThrow(NoSuchElementException.class);
 
     mockMvc.perform(get("/books/{id}", 1)).andExpect(status().isNotFound());
   }
@@ -139,20 +113,9 @@ class BooksControllerTests {
   @DisplayName("Create Book - SUCCESS")
   void createBookSuccess() throws Exception {
 
-    BookRequestDTO createdBook =
-        BookRequestDTO.builder()
-            .bookId(1)
-            .title("Book Title")
-            .author("Book Author")
-            .description("Description")
-            .price(12.99)
-            .available(true)
-            .genreId(1)
-            .isbn("9780452278905")
-            .publicationYear(LocalDate.of(1996, 1, 1))
-            .build();
+    BookRequestDTO createdBook = faker.bookProvider().generatePostRequestDTO(1);
 
-    doReturn(createdBook).when(bookService).createBook(postBookRequest);
+    when(bookService.createBook(any())).thenReturn(createdBook);
 
     mockMvc
         .perform(
@@ -166,7 +129,7 @@ class BooksControllerTests {
   @DisplayName("Create Book - DUPLICATE BOOK")
   void createBookThrowsDuplicateEntityException() throws Exception {
 
-    doThrow(DuplicateEntityException.class).when(bookService).createBook(postBookRequest);
+    when(bookService.createBook(any())).thenThrow(DuplicateEntityException.class);
 
     mockMvc
         .perform(
@@ -178,7 +141,7 @@ class BooksControllerTests {
   @DisplayName("Create Book - GENRE NOT FOUND")
   void createBookThrowsNoSuchElementException() throws Exception {
 
-    doThrow(NoSuchElementException.class).when(bookService).createBook(postBookRequest);
+    when(bookService.createBook(any())).thenThrow(NoSuchElementException.class);
 
     mockMvc
         .perform(
@@ -214,20 +177,9 @@ class BooksControllerTests {
   @DisplayName("Update Book - SUCCESS")
   void updateBookSuccess() throws Exception {
 
-    BookRequestDTO updatedBook =
-        BookRequestDTO.builder()
-            .bookId(1)
-            .title("Another Title")
-            .author("Book Author")
-            .description("Description")
-            .price(12.99)
-            .available(true)
-            .genreId(1)
-            .isbn("9780452278905")
-            .publicationYear(LocalDate.of(1996, 1, 1))
-            .build();
+    BookRequestDTO updatedBook = faker.bookProvider().generatePutRequestDTO(1, 1);
 
-    doReturn(updatedBook).when(bookService).updateBook(putBookRequest);
+    when(bookService.updateBook(any(BookRequestDTO.class))).thenReturn(updatedBook);
 
     mockMvc
         .perform(
@@ -242,7 +194,7 @@ class BooksControllerTests {
   @DisplayName("Update Book - NOT FOUND")
   void updateBookThrowsNoSuchElementException() throws Exception {
 
-    doThrow(NoSuchElementException.class).when(bookService).updateBook(putBookRequest);
+    when(bookService.updateBook(any(BookRequestDTO.class))).thenThrow(NoSuchElementException.class);
 
     mockMvc
         .perform(
@@ -275,8 +227,8 @@ class BooksControllerTests {
   @DisplayName("Delete Book")
   void deleteBook() throws Exception {
 
-    doNothing().when(bookService).deleteBook(1);
-
     mockMvc.perform(delete("/books/{id}", 1)).andExpect(status().isNoContent());
+
+    verify(bookService).deleteBook(anyInt());
   }
 }

@@ -2,51 +2,49 @@ package com.bookstore.controllertests;
 
 import static com.bookstore.util.JSONHelperClass.toJson;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.doThrow;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import com.bookstore.controllers.ControllerExceptionHandler;
 import com.bookstore.controllers.OrdersController;
+import com.bookstore.data.fakers.CustomFaker;
 import com.bookstore.enums.Status;
 import com.bookstore.exceptions.NoEntityInListException;
 import com.bookstore.models.dtos.requestdtos.OrderRequestDTO;
 import com.bookstore.models.dtos.responsedtos.OrderResponseDTO;
 import com.bookstore.services.interfaces.IOrderService;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.ObjectWriter;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.util.List;
 import java.util.NoSuchElementException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-@ExtendWith(SpringExtension.class)
-@SpringBootTest
+@ExtendWith(MockitoExtension.class)
 @AutoConfigureMockMvc
 class OrdersControllerTests {
 
-  @MockBean private IOrderService orderService;
+  @Mock private IOrderService orderService;
 
   private MockMvc mockMvc;
   private OrderRequestDTO orderDTO;
   private OrderRequestDTO postDTO;
   private OrderResponseDTO orderResponseDTO;
+
+  private final CustomFaker faker = new CustomFaker();
 
   @BeforeEach
   void setUp() {
@@ -59,20 +57,9 @@ class OrdersControllerTests {
 
     orderResponseDTO = OrderResponseDTO.builder().orderId(1).build();
 
-    postDTO =
-        OrderRequestDTO.builder()
-            .cartId(1)
-            .billingAddress("Test Street 1")
-            .shippingAddress("Test Street 1")
-            .build();
+    postDTO = faker.order().generatePostRequest(1);
 
-    orderDTO =
-        OrderRequestDTO.builder()
-            .orderId(1)
-            .status(Status.PROCESSING)
-            .billingAddress("Test Street 1")
-            .shippingAddress("Test Street 1")
-            .build();
+    orderDTO = faker.order().generatePutRequest(1);
   }
 
   @Test
@@ -83,23 +70,19 @@ class OrdersControllerTests {
     Pageable pageable = PageRequest.of(0, 2);
     Page<OrderResponseDTO> page = new PageImpl<>(orderList, pageable, orderList.size());
 
-    ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
-    ObjectWriter ow = mapper.writer().withDefaultPrettyPrinter();
-    String expectedResponse = ow.writeValueAsString(page);
-
-    doReturn(page).when(orderService).getAllOrders(any(Pageable.class));
+    when(orderService.getAllOrders(any(Pageable.class))).thenReturn(page);
 
     mockMvc
         .perform(get("/orders").param("page", "0").param("size", "2"))
         .andExpect(status().isOk())
-        .andExpect(content().json(expectedResponse));
+        .andExpect(content().json(toJson(page)));
   }
 
   @Test
   @DisplayName("Get Order By Id")
   void getOrderById() throws Exception {
 
-    doReturn(orderResponseDTO).when(orderService).getOrderById(orderResponseDTO.getOrderId());
+    when(orderService.getOrderById(anyInt())).thenReturn(orderResponseDTO);
 
     mockMvc
         .perform(get("/orders/{id}", orderResponseDTO.getOrderId()))
@@ -111,7 +94,7 @@ class OrdersControllerTests {
   @DisplayName("Get Order By Id - NOT FOUND")
   void getOrderByIdThrowsNoSuchElementException() throws Exception {
 
-    doThrow(NoSuchElementException.class).when(orderService).getOrderById(1);
+    when(orderService.getOrderById(anyInt())).thenThrow(NoSuchElementException.class);
 
     mockMvc.perform(get("/orders/{id}", 1)).andExpect(status().isNotFound());
   }
@@ -120,20 +103,20 @@ class OrdersControllerTests {
   @DisplayName("Create Order")
   void createOrder() throws Exception {
 
-    doReturn(postDTO).when(orderService).createOrder(any());
+    when(orderService.createOrder(any(OrderRequestDTO.class))).thenReturn(orderDTO);
 
     mockMvc
         .perform(post("/orders").contentType(MediaType.APPLICATION_JSON).content(toJson(postDTO)))
         .andExpect(status().isCreated())
         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-        .andExpect(content().json(toJson(postDTO)));
+        .andExpect(content().json(toJson(orderDTO)));
   }
 
   @Test
   @DisplayName("Create Order - EMPTY CART")
   void createOrderThrowsNoEntityInListException() throws Exception {
 
-    doThrow(NoEntityInListException.class).when(orderService).createOrder(any());
+    when(orderService.createOrder(any())).thenThrow(NoEntityInListException.class);
 
     mockMvc
         .perform(post("/orders").contentType(MediaType.APPLICATION_JSON).content(toJson(postDTO)))
@@ -159,7 +142,8 @@ class OrdersControllerTests {
   @Test
   @DisplayName("Update Order")
   void updateOrder() throws Exception {
-    doReturn(orderDTO).when(orderService).updateOrder(orderDTO);
+
+    when(orderService.updateOrder(any(OrderRequestDTO.class))).thenReturn(orderDTO);
 
     mockMvc
         .perform(put("/orders").contentType(MediaType.APPLICATION_JSON).content(toJson(orderDTO)))
