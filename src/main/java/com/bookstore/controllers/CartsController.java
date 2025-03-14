@@ -2,6 +2,8 @@ package com.bookstore.controllers;
 
 import com.bookstore.models.dtos.responsedtos.CartItemResponseDTO;
 import com.bookstore.models.dtos.responsedtos.CartResponseDTO;
+import com.bookstore.security.annotations.IsAdmin;
+import com.bookstore.security.annotations.IsUser;
 import com.bookstore.services.interfaces.ICartItemService;
 import com.bookstore.services.interfaces.ICartService;
 import java.util.List;
@@ -20,6 +22,7 @@ public class CartsController {
     this.cartItemService = cartItemService;
   }
 
+  @IsAdmin
   @GetMapping
   public ResponseEntity<List<CartResponseDTO>> getAllCarts() {
 
@@ -33,6 +36,7 @@ public class CartsController {
     return ResponseEntity.ok().body(carts);
   }
 
+  @IsUser
   @GetMapping("/user/{userId}")
   public ResponseEntity<CartResponseDTO> getCartByUserId(@PathVariable int userId) {
 
@@ -44,6 +48,7 @@ public class CartsController {
     return ResponseEntity.ok().body(cart);
   }
 
+  @IsAdmin
   @GetMapping("/{id}")
   public ResponseEntity<CartResponseDTO> getCartById(@PathVariable int id) {
 

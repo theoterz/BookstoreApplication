@@ -5,6 +5,8 @@ import com.bookstore.models.dtos.requestdtos.BookRequestDTO;
 import com.bookstore.models.dtos.responsedtos.BookResponseDTO;
 import com.bookstore.models.validation.OnCreate;
 import com.bookstore.models.validation.OnUpdate;
+import com.bookstore.security.annotations.IsAdmin;
+import com.bookstore.security.annotations.IsUser;
 import com.bookstore.services.interfaces.IBookService;
 import jakarta.validation.constraints.Positive;
 import org.springframework.data.domain.Page;
@@ -24,6 +26,7 @@ public class BooksController {
     this.bookService = bookService;
   }
 
+  @IsUser
   @GetMapping
   public ResponseEntity<Page<BookResponseDTO>> getBooks(
       @RequestParam(name = "bookTitle", required = false) String bookTitle,
@@ -38,12 +41,14 @@ public class BooksController {
                 bookTitle, authorName, genreName, minPrice, maxPrice, pageable));
   }
 
+  @IsUser
   @GetMapping("/{id}")
   public ResponseEntity<BookResponseDTO> getBookById(@PathVariable int id) {
 
     return ResponseEntity.ok().body(bookService.getBookDTOById(id));
   }
 
+  @IsAdmin
   @PostMapping
   public ResponseEntity<BookRequestDTO> createBook(
       @Validated(OnCreate.class) @RequestBody BookRequestDTO bookDTO)
@@ -59,6 +64,7 @@ public class BooksController {
         .body(newBook);
   }
 
+  @IsAdmin
   @DeleteMapping("/{id}")
   public ResponseEntity<BookResponseDTO> deleteBook(@PathVariable int id) {
     bookService.deleteBook(id);
@@ -66,6 +72,7 @@ public class BooksController {
     return ResponseEntity.noContent().build();
   }
 
+  @IsAdmin
   @PutMapping
   public ResponseEntity<BookRequestDTO> updateBook(
       @Validated(OnUpdate.class) @RequestBody BookRequestDTO bookDTO) {

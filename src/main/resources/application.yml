@@ -1,3 +1,6 @@
+server:
+  port: 8080
+
 spring:
   datasource:
     url: jdbc:postgresql://localhost:5432/bookstore
@@ -7,6 +10,20 @@ spring:
     redis:
       host: localhost
       port: 6379
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8088/realms/bookstore-application-realm
+      client:
+        registration:
+          keycloak:
+            client-id: bookstore-client
+            client-secret: zbd1g3ftyHKumhgYIRPMP9m6OvNLiP8Z
+            scope: openid,profile,email
+        provider:
+          keycloak:
+            issuer-uri: http://localhost:8088/realms/bookstore-application-realm
   jpa:
     show-sql: true
     hibernate:
@@ -16,4 +33,7 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
 
-
+logging:
+  level:
+    org.springframework.security: DEBUG
+    org.springframework.security.oauth2: DEBUG
