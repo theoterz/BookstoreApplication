@@ -1,5 +1,6 @@
 package com.bookstore.integration;
 
+import com.bookstore.data.fakers.CustomFaker;
 import com.redis.testcontainers.RedisContainer;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
@@ -8,9 +9,13 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.utility.DockerImageName;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public class BaseIntegrationTest {
+
+  protected static final String HOST = "http://localhost:";
+
+  protected final CustomFaker faker = new CustomFaker();
 
   @Container @ServiceConnection
   static PostgreSQLContainer<?> postgreSQLContainer =
