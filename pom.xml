@@ -18,6 +18,8 @@
 
         <!--Dependency Versions-->
         <datafaker.version>2.4.2</datafaker.version>
+        <flyway-core.version>11.4.0</flyway-core.version>
+        <flyway-database-postgresql.version>11.4.0</flyway-database-postgresql.version>
         <jackson-datatype-jsr310.version>2.18.3</jackson-datatype-jsr310.version>
         <lombok.version>1.18.36</lombok.version>
         <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
@@ -70,6 +72,17 @@
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
             <version>${postgresql.version}</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-core</artifactId>
+            <version>${flyway-core.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
+            <version>${flyway-database-postgresql.version}</version>
             <scope>runtime</scope>
         </dependency>
         <dependency>
