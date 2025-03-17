@@ -6,6 +6,7 @@ spring:
     url: jdbc:postgresql://localhost:5432/bookstore
     username: bookstoreApplication
     password: bookstoreApplication
+  flyway.baseline-on-migrate: true
   data:
     redis:
       host: localhost
