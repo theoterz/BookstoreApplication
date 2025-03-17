@@ -5,6 +5,8 @@ import com.bookstore.models.dtos.requestdtos.OrderRequestDTO;
 import com.bookstore.models.dtos.responsedtos.OrderResponseDTO;
 import com.bookstore.models.validation.OnCreate;
 import com.bookstore.models.validation.OnUpdate;
+import com.bookstore.security.annotations.IsAdmin;
+import com.bookstore.security.annotations.IsUser;
 import com.bookstore.services.interfaces.IOrderService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -23,16 +25,19 @@ public class OrdersController {
     this.orderService = orderService;
   }
 
+  @IsAdmin
   @GetMapping
   public ResponseEntity<Page<OrderResponseDTO>> getAllOrders(Pageable pageable) {
     return ResponseEntity.ok().body(orderService.getAllOrders(pageable));
   }
 
+  @IsUser
   @GetMapping("/{orderId}")
   public ResponseEntity<OrderResponseDTO> getOrderById(@PathVariable int orderId) {
     return ResponseEntity.ok().body(orderService.getOrderById(orderId));
   }
 
+  @IsUser
   @PostMapping
   public ResponseEntity<OrderRequestDTO> placeOrder(
       @Validated(OnCreate.class) @RequestBody OrderRequestDTO orderDTO)
@@ -48,12 +53,14 @@ public class OrdersController {
         .body(newOrder);
   }
 
+  @IsAdmin
   @PutMapping
   public ResponseEntity<OrderRequestDTO> updateOrder(
       @Validated(OnUpdate.class) @RequestBody OrderRequestDTO orderDTO) {
     return ResponseEntity.ok().body(orderService.updateOrder(orderDTO));
   }
 
+  @IsAdmin
   @DeleteMapping("/{id}")
   public ResponseEntity<OrderRequestDTO> deleteOrder(@PathVariable int id) {
     orderService.deleteOrder(id);

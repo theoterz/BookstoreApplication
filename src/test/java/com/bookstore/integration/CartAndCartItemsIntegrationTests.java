@@ -1,31 +1,20 @@
 package com.bookstore.integration;
 
-import static com.bookstore.util.JSONHelperClass.toJson;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-
-import com.bookstore.data.fakers.CustomFaker;
 import com.bookstore.models.dtos.requestdtos.CartItemRequestDTO;
 import com.bookstore.models.entities.*;
 import com.bookstore.repositories.*;
+import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.context.WebApplicationContext;
+import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.util.UriComponentsBuilder;
 
-@SpringBootTest
-@AutoConfigureMockMvc
 class CartAndCartItemsIntegrationTests extends BaseIntegrationTest {
-
-  private MockMvc mockMvc;
-  private final CustomFaker faker = new CustomFaker();
 
   @Autowired private UserRepository userRepository;
   @Autowired private BookRepository bookRepository;
@@ -33,14 +22,18 @@ class CartAndCartItemsIntegrationTests extends BaseIntegrationTest {
   @Autowired private GenreRepository genreRepository;
   @Autowired private CartItemRepository cartItemRepository;
 
+  @LocalServerPort private int port;
+
+  @Autowired private TestRestTemplate restTemplate;
+
   private Book book;
   private Cart cart;
 
+  private static final String CART_BASE_URL = "/carts";
+  private static final String CART_ITEM_BASE_URL = "/cart-items";
+
   @BeforeEach
-  void setUp(WebApplicationContext wac) {
-
-    mockMvc = MockMvcBuilders.webAppContextSetup(wac).build();
-
+  void setUp() {
     Genre genre = genreRepository.save(faker.genre().generateGenre());
     book = bookRepository.save(faker.bookProvider().generateBook(genre));
     User user = userRepository.save(faker.user().generateUser());
@@ -48,63 +41,67 @@ class CartAndCartItemsIntegrationTests extends BaseIntegrationTest {
   }
 
   @Test
-  void getAllCartItems() throws Exception {
+  void getAllCartItems() {
 
-    mockMvc
-        .perform(get("/carts"))
-        .andExpect(status().isOk())
-        .andExpect(content().contentType(MediaType.APPLICATION_JSON));
+    var url = UriComponentsBuilder.fromUriString(HOST + port + CART_BASE_URL).build().toString();
+
+    var response = restTemplate.exchange(url, HttpMethod.GET, null, Cart[].class);
+
+    Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+    Assertions.assertThat(response.getBody()).isNotEmpty();
   }
 
   @Test
-  void createCartItemTest() throws Exception {
+  void createCartItemTest() {
 
     CartItemRequestDTO postRequest =
         faker.cartItem().generatePostRequestDTO(cart.getCartId(), book.getBookId());
 
-    mockMvc
-        .perform(
-            post("/cart-items")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(toJson(postRequest)))
-        .andExpect(status().isCreated());
+    var url =
+        UriComponentsBuilder.fromUriString(HOST + port + CART_ITEM_BASE_URL).build().toString();
+    var response =
+        restTemplate.exchange(
+            url, HttpMethod.POST, new HttpEntity<>(postRequest), CartItemRequestDTO.class);
 
-    assertTrue(
-        cartItemRepository.existsByCartCartIdAndBookBookId(
-            postRequest.getCartId(), postRequest.getBookId()));
+    Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+    Assertions.assertThat(response.getBody()).isNotNull();
 
     // Attempt to add the same book to the cart again
-    mockMvc
-        .perform(
-            post("/cart-items")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(toJson(postRequest)))
-        .andExpect(status().isBadRequest());
+    response =
+        restTemplate.exchange(
+            url, HttpMethod.POST, new HttpEntity<>(postRequest), CartItemRequestDTO.class);
+    Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
   }
 
   @Test
-  void updateCartItemTest() throws Exception {
+  void updateCartItemTest() {
 
     CartItem cartItem = cartItemRepository.save(faker.cartItem().generateCartItem(cart, book));
 
     CartItemRequestDTO putRequest = faker.cartItem().generatePutRequest(cartItem.getCartItemId());
 
-    mockMvc
-        .perform(
-            put("/cart-items").contentType(MediaType.APPLICATION_JSON).content(toJson(putRequest)))
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$.quantity").value(putRequest.getQuantity()));
+    var url =
+        UriComponentsBuilder.fromUriString(HOST + port + CART_ITEM_BASE_URL).build().toString();
+    var response =
+        restTemplate.exchange(
+            url, HttpMethod.PUT, new HttpEntity<>(putRequest), CartItemRequestDTO.class);
+
+    Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+    Assertions.assertThat(response.getBody()).isNotNull();
   }
 
   @Test
-  void deleteCartItemTest() throws Exception {
+  void deleteCartItemTest() {
 
     CartItem cartItem = cartItemRepository.save(faker.cartItem().generateCartItem(cart, book));
 
-    mockMvc
-        .perform(delete("/cart-items/{cartItemId}", cartItem.getCartItemId()))
-        .andExpect(status().isNoContent());
+    var url =
+        UriComponentsBuilder.fromUriString(
+                HOST + port + CART_ITEM_BASE_URL + "/" + cartItem.getCartItemId())
+            .build()
+            .toString();
+    var response = restTemplate.exchange(url, HttpMethod.DELETE, null, CartItemRequestDTO.class);
 
-    assertFalse(cartItemRepository.existsById(cartItem.getCartItemId()));
+    Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
   }
 }

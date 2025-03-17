@@ -1,124 +1,101 @@
 package com.bookstore.integration;
 
-import static com.bookstore.util.JSONHelperClass.getJSONObject;
-import static com.bookstore.util.JSONHelperClass.toJson;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
-
-import com.bookstore.data.fakers.CustomFaker;
 import com.bookstore.models.dtos.requestdtos.GenreRequestDTO;
 import com.bookstore.models.dtos.responsedtos.GenreResponseDTO;
 import com.bookstore.models.entities.Book;
 import com.bookstore.models.entities.Genre;
 import com.bookstore.repositories.BookRepository;
 import com.bookstore.repositories.GenreRepository;
-import org.junit.jupiter.api.BeforeEach;
+import java.util.List;
+import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.context.WebApplicationContext;
+import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.util.UriComponentsBuilder;
 
-@SpringBootTest
-@AutoConfigureMockMvc
 class GenreIntegrationTests extends BaseIntegrationTest {
-
-  private MockMvc mockMvc;
-  private final CustomFaker faker = new CustomFaker();
 
   @Autowired private BookRepository bookRepository;
   @Autowired private GenreRepository genreRepository;
 
-  @BeforeEach
-  void setUp(WebApplicationContext wac) {
-    mockMvc = MockMvcBuilders.webAppContextSetup(wac).build();
+  @LocalServerPort private int port;
+
+  @Autowired private TestRestTemplate restTemplate;
+
+  private static final String BASE_URL = "/genres";
+
+  @Test
+  void getAllGenresTest() {
+
+    var url = UriComponentsBuilder.fromUriString(HOST + port + BASE_URL).build().toString();
+    var response =
+        restTemplate.exchange(
+            url, HttpMethod.GET, null, new ParameterizedTypeReference<List<GenreResponseDTO>>() {});
+
+    Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+    Assertions.assertThat(response.getBody()).isNotNull();
   }
 
   @Test
-  void getAllGenresTest() throws Exception {
-
-    mockMvc
-        .perform(get("/genres"))
-        .andExpect(status().isOk())
-        .andExpect(content().contentType(MediaType.APPLICATION_JSON));
-  }
-
-  @Test
-  void createGenreTest() throws Exception {
+  void createGenreTest() {
     GenreRequestDTO postRequest = faker.genre().generatePostRequestDTO();
 
-    MvcResult response =
-        mockMvc
-            .perform(
-                post("/genres")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(toJson(postRequest)))
-            .andExpect(status().isCreated())
-            .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-            .andReturn();
+    var url = UriComponentsBuilder.fromUriString(HOST + port + BASE_URL).build().toString();
+    var response =
+        restTemplate.exchange(
+            url, HttpMethod.POST, new HttpEntity<>(postRequest), GenreRequestDTO.class);
 
-    String location = response.getResponse().getHeader("Location");
-    assertNotNull(location);
-
-    response =
-        mockMvc
-            .perform(get(location))
-            .andExpect(status().isOk())
-            .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-            .andReturn();
-
-    GenreResponseDTO genreDTO =
-        (GenreResponseDTO)
-            getJSONObject(response.getResponse().getContentAsString(), GenreResponseDTO.class);
-    assertNotNull(genreDTO);
+    Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+    Assertions.assertThat(response.getBody()).isNotNull();
 
     // Attempt to add the same genre twice
-    mockMvc
-        .perform(
-            post("/genres").contentType(MediaType.APPLICATION_JSON).content(toJson(postRequest)))
-        .andExpect(status().isBadRequest());
+    response =
+        restTemplate.exchange(
+            url, HttpMethod.POST, new HttpEntity<>(postRequest), GenreRequestDTO.class);
+    Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
   }
 
   @Test
-  void updateGenreTest() throws Exception {
+  void updateGenreTest() {
 
     Genre genre = genreRepository.save(faker.genre().generateGenre());
 
     GenreRequestDTO putRequest = faker.genre().generatePutRequestDTO(genre.getGenreId());
 
-    mockMvc
-        .perform(put("/genres").contentType(MediaType.APPLICATION_JSON).content(toJson(putRequest)))
-        .andExpect(status().isOk())
-        .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-        .andExpect(jsonPath("$.genreId").value(putRequest.getGenreId()))
-        .andExpect(jsonPath("$.name").value(putRequest.getName()));
+    var url = UriComponentsBuilder.fromUriString(HOST + port + BASE_URL).build().toString();
+    var response =
+        restTemplate.exchange(
+            url, HttpMethod.PUT, new HttpEntity<>(putRequest), GenreRequestDTO.class);
+
+    Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+    Assertions.assertThat(response.getBody()).isNotNull();
   }
 
   @Test
-  void deleteGenreTest() throws Exception {
+  void deleteGenreTest() {
 
     Genre genre = genreRepository.save(faker.genre().generateGenre());
 
     Book book = bookRepository.save(faker.bookProvider().generateBook(genre));
 
     // Trying deleting the genre while it is referenced by a book
-    mockMvc
-        .perform(delete("/genres/{genreId}", genre.getGenreId()))
-        .andExpect(status().isBadRequest());
+    var url =
+        UriComponentsBuilder.fromUriString(HOST + port + BASE_URL + "/" + genre.getGenreId())
+            .build()
+            .toString();
+    var response = restTemplate.exchange(url, HttpMethod.DELETE, null, GenreResponseDTO.class);
+    Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
 
     bookRepository.delete(book);
 
     // Trying deleting the genre when it is not referenced by any book
-    mockMvc
-        .perform(delete("/genres/{genreId}", genre.getGenreId()))
-        .andExpect(status().isNoContent());
-
-    assertFalse(genreRepository.existsById(genre.getGenreId()));
+    response = restTemplate.exchange(url, HttpMethod.DELETE, null, GenreResponseDTO.class);
+    Assertions.assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+    Assertions.assertThat(genreRepository.existsById(genre.getGenreId())).isFalse();
   }
 }

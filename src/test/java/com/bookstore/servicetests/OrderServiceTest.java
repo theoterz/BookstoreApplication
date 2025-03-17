@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+import com.bookstore.data.fakers.CustomFaker;
 import com.bookstore.enums.Status;
 import com.bookstore.exceptions.ErrorMessages;
 import com.bookstore.exceptions.NoEntityInListException;
@@ -53,6 +54,8 @@ class OrderServiceTest {
   private OrderRequestDTO createOrderDto;
   private OrderRequestDTO updateOrderDto;
   private List<OrderItemResponseDTO> orderItems;
+
+  private final CustomFaker faker = new CustomFaker();
 
   @BeforeEach
   void setUp() {

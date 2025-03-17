@@ -6,6 +6,8 @@ import com.bookstore.models.dtos.requestdtos.GenreRequestDTO;
 import com.bookstore.models.dtos.responsedtos.GenreResponseDTO;
 import com.bookstore.models.validation.OnCreate;
 import com.bookstore.models.validation.OnUpdate;
+import com.bookstore.security.annotations.IsAdmin;
+import com.bookstore.security.annotations.IsUser;
 import com.bookstore.services.interfaces.IGenreService;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
@@ -24,10 +26,12 @@ public class GenresController {
   }
 
   @GetMapping
+  @IsUser
   public ResponseEntity<List<GenreResponseDTO>> getAllGenres() {
     return ResponseEntity.ok().body(genreService.getGenres());
   }
 
+  @IsUser
   @GetMapping("/{genreId}")
   public ResponseEntity<GenreResponseDTO> getGenreById(@PathVariable int genreId) {
 
@@ -36,6 +40,7 @@ public class GenresController {
     return ResponseEntity.ok().body(genre);
   }
 
+  @IsAdmin
   @PostMapping
   public ResponseEntity<GenreRequestDTO> createGenre(
       @Validated(OnCreate.class) @RequestBody GenreRequestDTO genreRequestDTO)
@@ -51,6 +56,7 @@ public class GenresController {
         .body(createdGenre);
   }
 
+  @IsAdmin
   @PutMapping
   public ResponseEntity<GenreRequestDTO> updateGenre(
       @Validated(OnUpdate.class) @RequestBody GenreRequestDTO genreRequestDTO) {
@@ -58,6 +64,7 @@ public class GenresController {
     return ResponseEntity.ok().body(genreService.updateGenre(genreRequestDTO));
   }
 
+  @IsAdmin
   @DeleteMapping("/{genreId}")
   public ResponseEntity<GenreResponseDTO> deleteGenre(@PathVariable int genreId)
       throws ForeignKeyReferenceException {

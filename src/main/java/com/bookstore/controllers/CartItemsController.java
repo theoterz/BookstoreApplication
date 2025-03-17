@@ -5,6 +5,7 @@ import com.bookstore.models.dtos.requestdtos.CartItemRequestDTO;
 import com.bookstore.models.dtos.responsedtos.CartItemResponseDTO;
 import com.bookstore.models.validation.OnCreate;
 import com.bookstore.models.validation.OnUpdate;
+import com.bookstore.security.annotations.IsUser;
 import com.bookstore.services.interfaces.ICartItemService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -21,6 +22,7 @@ public class CartItemsController {
     this.cartItemService = cartItemService;
   }
 
+  @IsUser
   @PostMapping
   public ResponseEntity<CartItemRequestDTO> createCartItem(
       @Validated(OnCreate.class) @RequestBody CartItemRequestDTO cartItemDTO)
@@ -36,6 +38,7 @@ public class CartItemsController {
         .body(newCartItem);
   }
 
+  @IsUser
   @PutMapping
   public ResponseEntity<CartItemRequestDTO> updateCartItem(
       @Validated(OnUpdate.class) @RequestBody CartItemRequestDTO cartItemDTO) {
@@ -43,6 +46,7 @@ public class CartItemsController {
     return ResponseEntity.ok().body(cartItemService.updateCartItem(cartItemDTO));
   }
 
+  @IsUser
   @DeleteMapping("/{id}")
   public ResponseEntity<CartItemResponseDTO> deleteCartItem(@PathVariable int id) {
 
