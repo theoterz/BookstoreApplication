@@ -100,7 +100,7 @@ class BookIntegrationTests extends BaseIntegrationTest {
     User user = userRepository.save(faker.user().generateUser());
     userService.addFavouriteBook(user.getUserId(), book.getBookId());
 
-    var url = UriComponentsBuilder.fromUriString(HOST + port + BASE_URL + "/1").build().toString();
+    var url = UriComponentsBuilder.fromUriString(HOST + port + BASE_URL + "/" + book.getBookId()).build().toString();
 
     var response =
         restTemplate.exchange(url, HttpMethod.DELETE, null, new ParameterizedTypeReference<>() {});
