@@ -7,9 +7,6 @@ create table if not exists public.genres
     unique
     );
 
-alter table public.genres
-    owner to "bookstoreApplication";
-
 create table if not exists public.books
 (
     book_id          serial
@@ -29,9 +26,6 @@ create table if not exists public.books
     references public.genres
     );
 
-alter table public.books
-    owner to "bookstoreApplication";
-
 create table if not exists public.users
 (
     user_id  serial
@@ -39,15 +33,12 @@ create table if not exists public.users
     email    varchar(255) not null
     constraint uk_6dotkott2kjsp8vw4d0m25fb7
     unique,
-    password varchar(255) not null,
-    role     smallint     not null
+    password varchar(255),
+    role     smallint
     constraint users_role_check
     check ((role >= 0) AND (role <= 1)),
     username varchar(255) not null
     );
-
-alter table public.users
-    owner to "bookstoreApplication";
 
 create table if not exists public.carts
 (
@@ -61,9 +52,6 @@ create table if not exists public.carts
     references public.users
     on delete cascade
 );
-
-alter table public.carts
-    owner to "bookstoreApplication";
 
 create table if not exists public.cart_items
 (
@@ -83,9 +71,6 @@ create table if not exists public.cart_items
     unique (cart_id, book_id)
     );
 
-alter table public.cart_items
-    owner to "bookstoreApplication";
-
 create table if not exists public.orders
 (
     order_id         serial
@@ -103,9 +88,6 @@ create table if not exists public.orders
     on delete set null
     );
 
-alter table public.orders
-    owner to "bookstoreApplication";
-
 create table if not exists public.order_items
 (
     order_item_id serial
@@ -122,9 +104,6 @@ create table if not exists public.order_items
     on delete cascade
 );
 
-alter table public.order_items
-    owner to "bookstoreApplication";
-
 create table if not exists public.user_favorite_books
 (
     user_id integer not null
@@ -135,6 +114,3 @@ create table if not exists public.user_favorite_books
     references public.books,
     primary key (user_id, book_id)
     );
-
-alter table public.user_favorite_books
-    owner to "bookstoreApplication";
