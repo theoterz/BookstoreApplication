@@ -7,11 +7,16 @@ import com.bookstore.security.annotations.IsUser;
 import com.bookstore.services.interfaces.ICartItemService;
 import com.bookstore.services.interfaces.ICartService;
 import java.util.List;
+
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
+@Tag(name = "Carts")
 @RequestMapping("/carts")
+@SecurityRequirement(name = "oauth2")
 public class CartsController {
 
   private final ICartService cartService;

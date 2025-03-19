@@ -13,10 +13,13 @@ import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 @Configuration
 @EnableMethodSecurity
 @RequiredArgsConstructor
-@Profile(value = {"local", "prod"})
+@Profile(value = {"local"})
 public class SecurityConfig {
 
   private final JwtConverter converter;
+
+  private static final String[] SWAGGER_RESOURCES =
+      new String[] {"/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html"};
 
   @Bean
   SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -28,6 +31,8 @@ public class SecurityConfig {
                     .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                     // Allows Spring Security to expect CSRF tokens in the request headers
                     .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
+        .authorizeHttpRequests(
+            authorizeRequests -> authorizeRequests.requestMatchers(SWAGGER_RESOURCES).permitAll())
         .authorizeHttpRequests(authorizeRequests -> authorizeRequests.anyRequest().authenticated())
         .oauth2ResourceServer(
             oath2Configurer ->

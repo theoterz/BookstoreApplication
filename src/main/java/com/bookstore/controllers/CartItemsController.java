@@ -7,13 +7,17 @@ import com.bookstore.models.validation.OnCreate;
 import com.bookstore.models.validation.OnUpdate;
 import com.bookstore.security.annotations.IsUser;
 import com.bookstore.services.interfaces.ICartItemService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 @RestController
+@Tag(name = "Cart Items")
 @RequestMapping("/cart-items")
+@SecurityRequirement(name = "oauth2")
 public class CartItemsController {
 
   private final ICartItemService cartItemService;
