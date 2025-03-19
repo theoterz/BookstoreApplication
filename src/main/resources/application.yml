@@ -2,6 +2,8 @@ server:
   port: 8080
 
 spring:
+  profiles:
+    active: local
   datasource:
     url: jdbc:postgresql://localhost:5432/bookstore
     username: bookstoreApplication
@@ -21,6 +23,22 @@ spring:
     hibernate:
       ddl-auto: update
     open-in-view: false
-    properties:
-      hibernate:
-        dialect: org.hibernate.dialect.PostgreSQLDialect
+com:
+  bookstore:
+    swagger:
+      api:
+        information:
+          tokenUrl: http://localhost:8088/realms/bookstore-application-realm/protocol/openid-connect/token
+          authorizationUrl: http://localhost:8088/realms/bookstore-application-realm/protocol/openid-connect/auth
+          title: Bookstore Application API
+          version: 1.0.0
+springdoc:
+  swagger-ui:
+    oauth:
+      client-id: bookstore-client
+      client-secret: zbd1g3ftyHKumhgYIRPMP9m6OvNLiP8Z
+logging:
+  level:
+    org:
+      springframework:
+        security: DEBUG

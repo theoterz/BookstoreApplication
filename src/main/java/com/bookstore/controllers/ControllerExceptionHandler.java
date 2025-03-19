@@ -6,12 +6,15 @@ import com.bookstore.exceptions.ForeignKeyReferenceException;
 import com.bookstore.exceptions.NoEntityInListException;
 import com.bookstore.models.validation.ConstrainViolation;
 import com.bookstore.models.validation.ValidationErrorResponse;
+
+import java.nio.file.AccessDeniedException;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -124,6 +127,15 @@ public class ControllerExceptionHandler {
       NoEntityInListException exception) {
     return ResponseEntity.status(HttpStatus.BAD_REQUEST)
         .body(ErrorResponse.create(exception, HttpStatus.BAD_REQUEST, exception.getMessage()));
+  }
+
+  @ExceptionHandler(AuthorizationDeniedException.class)
+  @ResponseStatus(HttpStatus.FORBIDDEN)
+  public ResponseEntity<ErrorResponse> handleAuthorizationDeniedException(
+          NoEntityInListException exception)
+  {
+    return ResponseEntity.status(HttpStatus.FORBIDDEN)
+            .body(ErrorResponse.create(exception, HttpStatus.FORBIDDEN, exception.getMessage()));
   }
 
   /**

@@ -10,13 +10,18 @@ import com.bookstore.security.annotations.IsAdmin;
 import com.bookstore.security.annotations.IsUser;
 import com.bookstore.services.interfaces.IGenreService;
 import java.util.List;
+
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 @RestController
+@Tag(name = "Genres")
 @RequestMapping("/genres")
+@SecurityRequirement(name = "oauth2")
 public class GenresController {
 
   private final IGenreService genreService;
