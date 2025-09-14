@@ -9,10 +9,9 @@ import com.bookstore.models.validation.OnUpdate;
 import com.bookstore.security.annotations.IsAdmin;
 import com.bookstore.security.annotations.IsUser;
 import com.bookstore.services.interfaces.IGenreService;
-import java.util.List;
-
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
