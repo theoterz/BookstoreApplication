@@ -6,8 +6,6 @@ import com.bookstore.exceptions.ForeignKeyReferenceException;
 import com.bookstore.exceptions.NoEntityInListException;
 import com.bookstore.models.validation.ConstrainViolation;
 import com.bookstore.models.validation.ValidationErrorResponse;
-
-import java.nio.file.AccessDeniedException;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
@@ -132,10 +130,9 @@ public class ControllerExceptionHandler {
   @ExceptionHandler(AuthorizationDeniedException.class)
   @ResponseStatus(HttpStatus.FORBIDDEN)
   public ResponseEntity<ErrorResponse> handleAuthorizationDeniedException(
-          NoEntityInListException exception)
-  {
+      NoEntityInListException exception) {
     return ResponseEntity.status(HttpStatus.FORBIDDEN)
-            .body(ErrorResponse.create(exception, HttpStatus.FORBIDDEN, exception.getMessage()));
+        .body(ErrorResponse.create(exception, HttpStatus.FORBIDDEN, exception.getMessage()));
   }
 
   /**
