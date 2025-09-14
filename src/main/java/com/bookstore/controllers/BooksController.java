@@ -43,9 +43,12 @@ public class BooksController {
   @GetMapping
   @Operation(summary = "Get all books")
   public ResponseEntity<Page<BookResponseDTO>> getBooks(
-      @Parameter(example = "Lord") @RequestParam(name = "bookTitle", required = false) String bookTitle,
-      @Parameter(example = "Tolkien") @RequestParam(name = "authorName", required = false) String authorName,
-      @Parameter(example = "Fantasy") @RequestParam(name = "genreName", required = false) String genreName,
+      @Parameter(example = "Lord") @RequestParam(name = "bookTitle", required = false)
+          String bookTitle,
+      @Parameter(example = "Tolkien") @RequestParam(name = "authorName", required = false)
+          String authorName,
+      @Parameter(example = "Fantasy") @RequestParam(name = "genreName", required = false)
+          String genreName,
       @Parameter(example = "9.99") @RequestParam(name = "minPrice", required = false) @Positive Double minPrice,
       @Parameter(example = "19.99") @RequestParam(name = "maxPrice", required = false) @Positive Double maxPrice,
       Pageable pageable) {
@@ -58,7 +61,8 @@ public class BooksController {
   @IsUser
   @GetMapping("/{id}")
   @Operation(summary = "Get a book by id")
-  public ResponseEntity<BookResponseDTO> getBookById(@Parameter(required = true, example = "1")@PathVariable int id) {
+  public ResponseEntity<BookResponseDTO> getBookById(
+      @Parameter(required = true, example = "1") @PathVariable int id) {
 
     return ResponseEntity.ok().body(bookService.getBookDTOById(id));
   }
@@ -67,34 +71,36 @@ public class BooksController {
   @PostMapping
   @Operation(summary = "Create a book")
   @ApiResponses(
-          value = {
-                  @ApiResponse(
-                          responseCode = "200"
-                  ),
-                  @ApiResponse(
-                          responseCode = "400",
-                          description = "Bad Request",
-                          content = {
-                                  @Content(
-                                          mediaType = MediaType.APPLICATION_JSON_VALUE,
-                                          schema = @Schema(implementation = ErrorResponse.class)
-                                  )
-                          }
-                  ),
-                  @ApiResponse(
-                          responseCode = "403",
-                          description = "Forbidden",
-                          content = {
-                                  @Content(
-                                          mediaType = MediaType.APPLICATION_JSON_VALUE,
-                                          schema = @Schema(implementation = ErrorResponse.class)
-                                  )}
-                  )
-          })
+      value = {
+        @ApiResponse(responseCode = "200"),
+        @ApiResponse(
+            responseCode = "400",
+            description = "Bad Request",
+            content = {
+              @Content(
+                  mediaType = MediaType.APPLICATION_JSON_VALUE,
+                  schema = @Schema(implementation = ErrorResponse.class))
+            }),
+        @ApiResponse(
+            responseCode = "403",
+            description = "Forbidden",
+            content = {
+              @Content(
+                  mediaType = MediaType.APPLICATION_JSON_VALUE,
+                  schema = @Schema(implementation = ErrorResponse.class))
+            })
+      })
   public ResponseEntity<BookRequestDTO> createBook(
-          @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Book to be created", required = true,
-                  content = @Content(schema = @Schema(implementation = BookRequestDTO.class), examples = {
-                          @ExampleObject(value = """
+      @io.swagger.v3.oas.annotations.parameters.RequestBody(
+              description = "Book to be created",
+              required = true,
+              content =
+                  @Content(
+                      schema = @Schema(implementation = BookRequestDTO.class),
+                      examples = {
+                        @ExampleObject(
+                            value =
+                                """
                                   {
                                   "title": "The Lord of the Rings",
                                   "author": "R. R. Tolkien",
@@ -103,26 +109,27 @@ public class BooksController {
                                   "isbn": "8318139481941"
                                   }
                                   """)
-                  })
-          )
-          @Validated(OnCreate.class) @RequestBody BookRequestDTO bookDTO)
-          throws DuplicateEntityException
-  {
+                      }))
+          @Validated(OnCreate.class)
+          @RequestBody
+          BookRequestDTO bookDTO)
+      throws DuplicateEntityException {
 
     BookRequestDTO newBook = bookService.createBook(bookDTO);
 
     return ResponseEntity.created(
-                    ServletUriComponentsBuilder.fromCurrentRequest()
-                            .path("/{id}")
-                            .buildAndExpand(newBook.getBookId())
-                            .toUri())
-            .body(newBook);
+            ServletUriComponentsBuilder.fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(newBook.getBookId())
+                .toUri())
+        .body(newBook);
   }
 
   @IsAdmin
   @DeleteMapping("/{id}")
   @Operation(summary = "Delete a book")
-  public ResponseEntity<BookResponseDTO> deleteBook(@Parameter(required = true, example = "1")@PathVariable int id) {
+  public ResponseEntity<BookResponseDTO> deleteBook(
+      @Parameter(required = true, example = "1") @PathVariable int id) {
     bookService.deleteBook(id);
 
     return ResponseEntity.noContent().build();
