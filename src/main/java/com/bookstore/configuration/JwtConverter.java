@@ -36,9 +36,8 @@ public class JwtConverter implements Converter<Jwt, AbstractAuthenticationToken>
   private static List<SimpleGrantedAuthority> getRoles(final Map<String, Object> claims) {
 
     try {
-      var resourceAccess = (LinkedTreeMap<?, ?>) getClaim(claims, "resource_access");
-      var client = (LinkedTreeMap<?, ?>) resourceAccess.get("bookstore-client");
-      var roleList = (ArrayList<?>) client.get("roles");
+      var resourceAccess = (LinkedTreeMap<?, ?>) getClaim(claims, "realm_access");
+      var roleList = (ArrayList<?>) resourceAccess.get("roles");
 
       return roleList.stream().map(role -> new SimpleGrantedAuthority(role.toString())).toList();
     } catch (ClassCastException e) {

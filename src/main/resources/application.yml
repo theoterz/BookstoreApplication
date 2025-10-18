@@ -17,7 +17,7 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: http://localhost:8088/realms/bookstore-application-realm
+          issuer-uri: http://localhost:8088/realms/bookstore
   jpa:
     show-sql: true
     hibernate:
@@ -28,15 +28,15 @@ com:
     swagger:
       api:
         information:
-          tokenUrl: http://localhost:8088/realms/bookstore-application-realm/protocol/openid-connect/token
-          authorizationUrl: http://localhost:8088/realms/bookstore-application-realm/protocol/openid-connect/auth
+          tokenUrl: http://localhost:8088/realms/bookstore/protocol/openid-connect/token
+          authorizationUrl: http://localhost:8088/realms/bookstore/protocol/openid-connect/auth
           title: Bookstore Application API
           version: 1.0.0
 springdoc:
   swagger-ui:
     oauth:
       client-id: bookstore-client
-      client-secret: zbd1g3ftyHKumhgYIRPMP9m6OvNLiP8Z
+      client-secret: a56CcJ5jau4OLGLd6GafRe4bxPD6cUfC
 logging:
   level:
     org:
