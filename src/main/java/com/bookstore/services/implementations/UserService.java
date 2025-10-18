@@ -1,0 +1,151 @@
+package com.bookstore.services.implementations;
+
+import com.bookstore.exceptions.DuplicateEntityException;
+import com.bookstore.exceptions.ErrorMessages;
+import com.bookstore.models.dtos.requestdtos.UserRequestDTO;
+import com.bookstore.models.dtos.responsedtos.BookResponseDTO;
+import com.bookstore.models.dtos.responsedtos.UserResponseDTO;
+import com.bookstore.models.entities.Book;
+import com.bookstore.models.entities.User;
+import com.bookstore.models.modelmappers.UserMapper;
+import com.bookstore.repositories.UserRepository;
+import com.bookstore.services.interfaces.IBookService;
+import com.bookstore.services.interfaces.ICartService;
+import com.bookstore.services.interfaces.IUserService;
+import java.util.HashSet;
+import java.util.NoSuchElementException;
+import java.util.Set;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class UserService implements IUserService {
+
+  private final UserMapper userMapper;
+  private final ICartService cartService;
+  private final IBookService bookService;
+  private final UserRepository userRepository;
+
+  public UserService(
+      UserMapper userMapper,
+      ICartService cartService,
+      IBookService bookService,
+      UserRepository userRepository) {
+    this.userMapper = userMapper;
+    this.cartService = cartService;
+    this.bookService = bookService;
+    this.userRepository = userRepository;
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public Page<UserResponseDTO> getAllUsers(Pageable pageable) {
+    return userRepository.findAll(pageable).map(userMapper::userToUserResponseDTO);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public UserResponseDTO getUserDTOById(Integer id) {
+    return userMapper.userToUserResponseDTO(
+        userRepository
+            .findById(id)
+            .orElseThrow(() -> new NoSuchElementException(ErrorMessages.USER_NOT_FOUND)));
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public User getUserById(Integer id) {
+    return userRepository
+        .findById(id)
+        .orElseThrow(() -> new NoSuchElementException(ErrorMessages.USER_NOT_FOUND));
+  }
+
+  @Override
+  @Transactional
+  public UserRequestDTO createUser(UserRequestDTO userDTO) throws DuplicateEntityException {
+
+    if (userRepository.existsByEmail(userDTO.getEmail())) {
+      throw new DuplicateEntityException(ErrorMessages.USER_EMAIL_ASSIGNED);
+    }
+
+    User user = userMapper.userRequestDTOToUser(userDTO);
+    User newUser = userRepository.save(user);
+
+    cartService.createCart(newUser);
+
+    return userMapper.userToUserRequestDTO(newUser);
+  }
+
+  @Override
+  @Transactional
+  public void deleteUser(Integer id) {
+
+    User user =
+        userRepository
+            .findById(id)
+            .orElseThrow(() -> new NoSuchElementException(ErrorMessages.USER_NOT_FOUND));
+
+    new HashSet<>(user.getFavoriteBooks()).forEach(user::removeFavoriteBook);
+
+    userRepository.deleteById(id);
+  }
+
+  @Override
+  @Transactional
+  public UserRequestDTO updateUser(UserRequestDTO userDTO) {
+
+    User user = userMapper.userRequestDTOToUser(userDTO);
+
+    var fetchedUser =
+        userRepository
+            .findById(user.getUserId())
+            .orElseThrow(() -> new NoSuchElementException(ErrorMessages.USER_NOT_FOUND));
+
+    fetchedUser.setUsername(user.getUsername());
+    fetchedUser.setEmail(user.getEmail());
+
+    return userMapper.userToUserRequestDTO(fetchedUser);
+  }
+
+  @Override
+  @Transactional
+  public BookResponseDTO addFavouriteBook(Integer userId, Integer bookId)
+      throws DuplicateEntityException {
+
+    User user =
+        userRepository
+            .findById(userId)
+            .orElseThrow(() -> new NoSuchElementException(ErrorMessages.USER_NOT_FOUND));
+
+    Book book = bookService.getBookById(bookId);
+    Set<Book> favoriteBooks = user.getFavoriteBooks();
+
+    if (favoriteBooks.contains(book)) {
+      throw new DuplicateEntityException(ErrorMessages.USER_FAVORITE_BOOK_EXISTS);
+    }
+
+    user.addFavoriteBook(book);
+
+    return bookService.getBookDTOById(bookId);
+  }
+
+  @Override
+  @Transactional
+  public void deleteFavoriteBook(Integer userId, Integer bookId) {
+
+    User user =
+        userRepository
+            .findById(userId)
+            .orElseThrow(() -> new NoSuchElementException(ErrorMessages.USER_NOT_FOUND));
+
+    Book favoriteBook = bookService.getBookById(bookId);
+
+    if (user.getFavoriteBooks().contains(favoriteBook)) {
+      user.removeFavoriteBook(favoriteBook);
+    } else {
+      throw new NoSuchElementException(ErrorMessages.BOOK_NOT_FOUND);
+    }
+  }
+}

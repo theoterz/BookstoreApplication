@@ -1,0 +1,26 @@
+services:
+  postgres:
+    image: postgres
+    environment:
+      POSTGRES_DB: bookstore
+      POSTGRES_USER: bookstoreApplication
+      POSTGRES_PASSWORD: bookstoreApplication
+    ports:
+      - '5432:5432'
+
+  redis:
+    image: redis/redis-stack
+    command: ["redis-server", "--maxmemory", "512mb", "--maxmemory-policy", "allkeys-lru",  "--protected-mode", "no"]
+    ports:
+      - '6379:6379'
+      - '8002:8002'
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:latest
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+    ports:
+      - "8088:8080"
+    command:
+      - start-dev
